@@ -36,3 +36,30 @@ React 18, Vite, Ant Design, Recharts, Node.js, Express, SQLite (node:sqlite), Gr
 =======
 # QuantSentinel-AI
 >>>>>>> e557baea8a8849500292dadabb5ae5bb862a3080
+
+<!-- QS-SCOPE -->
+## What is built and what is not
+
+**Built**
+- React + Vite + Ant Design + Recharts frontend, Express + SQLite backend.
+- End-of-day prices from Upstox daily candles. There is no live feed.
+- Rule-based signals (SMA, EMA, RSI, MACD, Bollinger Bands, ATR, volume) with reasons. This is an educational explainer, not a profitable strategy.
+- Portfolio tracking, screener, risk math, goals, alerts, and practice trading (simulated money, 0.1% fee per side).
+- Quanty, a Groq-powered assistant, with a small ChromaDB knowledge base (glossary, app limits, real backtest results). Answers list the notes they used.
+- Backtester (`node server/features/backtest/run.js`): signal at close, trade at next open, 0.1% fee, long-only, no look-ahead. Results in `backtest-results.json` and on the Backtest page.
+- FinBERT news sentiment (`ml-service/`): Google News headlines from roughly the last 7 days, scored by ProsusAI/finbert.
+- LSTM next-day direction experiment with walk-forward validation, always shown next to simple baselines (`ml-service/lstm_eval.py`).
+- Signal Review (human in the loop): agree/disagree reviews stored in a local SQLite file. Reviews are collected for study and do not change the rules.
+- LangGraph consensus page: checks whether rule signal, LSTM and sentiment agree. The agreement itself has not been backtested.
+
+**Not built (future work)**
+TimescaleDB, Redis, Dhan API, tick-level real-time data, retraining the models from the review data, backtesting the consensus.
+
+**Limitations**
+10 large NSE stocks only, survivorship bias, one market phase, rules not tuned, sentiment covers only the last 7 days, buy-and-hold shown without fees. Not investment advice.
+
+## Run it
+1. `npm install`, then `npm run server` and `npm run dev`
+2. ML service: activate the Python venv, `cd ml-service`, `uvicorn main:app --port 8000`
+3. Build the knowledge base once: `Invoke-RestMethod -Method Post http://localhost:8000/rag/index`
+4. Optional data for the LSTM: `node server/features/backtest/exportCandles.js`, then `python lstm_eval.py` inside `ml-service`
