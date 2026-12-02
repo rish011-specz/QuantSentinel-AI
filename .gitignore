@@ -15,3 +15,5 @@ Thumbs.db
 __pycache__/
 
 server/data/feedback.db
+
+ml-service/chroma_db/

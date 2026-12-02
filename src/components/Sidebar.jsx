@@ -26,6 +26,7 @@ const menuItems = [
   { key: 'paper', icon: <ExperimentOutlined />, label: 'Practice Trading' },
   { key: 'ai-signals', icon: <RobotOutlined />, label: 'AI Signals' },
   { key: 'analytics', icon: <LineChartOutlined />, label: 'Analytics' },
+  { key: 'consensus', icon: <ThunderboltOutlined />, label: 'Consensus' },
   { key: 'review', icon: <BookOutlined />, label: 'Signal Review' },
   { key: 'prediction', icon: <RobotOutlined />, label: 'AI Prediction' },
   { key: 'backtest', icon: <BarChartOutlined />, label: 'Backtest' },

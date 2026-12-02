@@ -17,6 +17,7 @@ import GuidePage from './features/guide/GuidePage.jsx';
 import CautionPage from './features/caution/CautionPage.jsx';
 import ProfilePage from './features/profile/ProfilePage.jsx';
 import PaperTradingPage from './features/paper/PaperTradingPage.jsx';
+import ConsensusPage from './features/consensus/ConsensusPage.jsx';
 import FeedbackPage from './features/feedback/FeedbackPage.jsx';
 import PredictionPage from './features/prediction/PredictionPage.jsx';
 import BacktestPage from './features/backtest/BacktestPage.jsx';
@@ -45,6 +46,7 @@ function AppInner() {
       case 'caution': return <CautionPage />;
       case 'profile': return <ProfilePage />;
       case 'paper': return <PaperTradingPage />;
+      case 'consensus': return <ConsensusPage />;
       case 'review': return <FeedbackPage />;
       case 'prediction': return <PredictionPage />;
       case 'backtest': return <BacktestPage />;

@@ -46,3 +46,13 @@ def sentiment(company: str = Query(..., min_length=2, description="e.g. Reliance
 from lstm_api import router as lstm_router
 app.include_router(lstm_router)
 
+
+
+from rag import router as rag_router
+app.include_router(rag_router)
+
+
+
+from consensus import router as consensus_router
+app.include_router(consensus_router)
+

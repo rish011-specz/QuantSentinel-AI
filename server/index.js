@@ -126,6 +126,15 @@ try {
     console.error('Feedback routes NOT loaded:', error?.message || error);
 }
 
+// Consensus (LangGraph in the ML service): loaded safely so a problem here cannot stop the rest of the backend.
+try {
+    const { createConsensusRouter } = await import('./features/consensus/routes.js');
+    app.use('/api/consensus', createConsensusRouter());
+    console.log('Consensus routes loaded at /api/consensus');
+} catch (error) {
+    console.error('Consensus routes NOT loaded:', error?.message || error);
+}
+
 // Old market routes: loaded safely. If a file they need is missing, /api/market answers with a clear message.
 try {
     const { default: marketRoutes } = await import('./routes/market.js');
@@ -171,6 +180,18 @@ app.post('/api/chat', async (req, res) => {
 
         const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
         const { prompt, usedPortfolioData, usedProfile } = buildSystemPrompt(cleanMessage);
+        let ragText = '';
+        let ragSources = [];
+        try {
+            const r = await fetch(`http://localhost:8000/rag/search?q=${encodeURIComponent(cleanMessage)}&k=3`, { signal: AbortSignal.timeout(3000) });
+            if (r.ok) {
+                const { hits } = await r.json();
+                ragSources = [...new Set(hits.map((h) => h.source))];
+                if (hits.length) {
+                    ragText = '\n\nReference notes from the app knowledge base. Use them only if relevant, and say the source name when you use one:\n' + hits.map((h) => `[${h.source}] ${h.text}`).join('\n');
+                }
+            }
+        } catch { /* ML service not running: Quanty works without it */ }
 
         let history = [];
         try {
@@ -185,7 +206,7 @@ app.post('/api/chat', async (req, res) => {
 
         const completion = await groq.chat.completions.create({
             messages: [
-                { role: 'system', content: prompt },
+                { role: 'system', content: prompt + ragText },
                 ...history,
                 { role: 'user', content: cleanMessage }
             ],
@@ -195,7 +216,8 @@ app.post('/api/chat', async (req, res) => {
         });
 
         const content = completion.choices[0]?.message?.content;
-        const reply = content || 'I could not generate a response.';
+        const reply = (content || 'I could not generate a response.') + (content && ragSources.length ? `n
+Knowledge-base notes consulted: ${ragSources.join(', ')}` : '');
 
         if (content) {
             try {
