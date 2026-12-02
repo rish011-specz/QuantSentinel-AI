@@ -13,3 +13,5 @@ signals-files.txt
 Thumbs.db
 .venv/
 __pycache__/
+
+server/data/feedback.db

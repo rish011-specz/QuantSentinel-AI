@@ -41,3 +41,8 @@ def sentiment(company: str = Query(..., min_length=2, description="e.g. Reliance
     return {"company": company, "headlines": len(headlines), "model": "ProsusAI/finbert",
             "news_source": "Google News RSS", **result,
             "disclaimer": "For learning only. Not investment advice."}
+
+
+from lstm_api import router as lstm_router
+app.include_router(lstm_router)
+

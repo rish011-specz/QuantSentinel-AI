@@ -117,6 +117,15 @@ try {
     console.error('Backtest routes NOT loaded:', error?.message || error);
 }
 
+// Signal review (human in the loop): loaded safely so a problem here cannot stop the rest of the backend.
+try {
+    const { createFeedbackRouter } = await import('./features/feedback/routes.js');
+    app.use('/api/feedback', createFeedbackRouter());
+    console.log('Feedback routes loaded at /api/feedback');
+} catch (error) {
+    console.error('Feedback routes NOT loaded:', error?.message || error);
+}
+
 // Old market routes: loaded safely. If a file they need is missing, /api/market answers with a clear message.
 try {
     const { default: marketRoutes } = await import('./routes/market.js');
