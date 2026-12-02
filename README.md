@@ -43,7 +43,7 @@ React 18, Vite, Ant Design, Recharts, Node.js, Express, SQLite (node:sqlite), Gr
 **Built**
 - React + Vite + Ant Design + Recharts frontend, Express + SQLite backend.
 - End-of-day prices from Upstox daily candles. There is no live feed.
-- Rule-based signals (SMA, EMA, RSI, MACD, Bollinger Bands, ATR, volume) with reasons. This is an educational explainer, not a profitable strategy.
+- Rule-based signals scored from SMA 50/200, RSI, MACD, Bollinger Bands, ATR and the 52-week range, each with a plain-English reason. Volume and the 20-day SMA are shown for context but do not change the score. This is an educational explainer, not a profitable strategy.
 - Portfolio tracking, screener, risk math, goals, alerts, and practice trading (simulated money, 0.1% fee per side).
 - Quanty, a Groq-powered assistant, with a small ChromaDB knowledge base (glossary, app limits, real backtest results). Answers list the notes they used.
 - Backtester (`node server/features/backtest/run.js`): signal at close, trade at next open, 0.1% fee, long-only, no look-ahead. Results in `backtest-results.json` and on the Backtest page.
