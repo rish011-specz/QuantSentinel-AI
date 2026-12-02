@@ -14,6 +14,7 @@ import {
   BookOutlined,
   WarningOutlined,
   ExperimentOutlined,
+  BarChartOutlined,
 } from '@ant-design/icons';
 
 const { Sider } = Layout;
@@ -25,6 +26,7 @@ const menuItems = [
   { key: 'paper', icon: <ExperimentOutlined />, label: 'Practice Trading' },
   { key: 'ai-signals', icon: <RobotOutlined />, label: 'AI Signals' },
   { key: 'analytics', icon: <LineChartOutlined />, label: 'Analytics' },
+  { key: 'backtest', icon: <BarChartOutlined />, label: 'Backtest' },
   { key: 'risk', icon: <SafetyOutlined />, label: 'Risk Manager' },
   { type: 'divider' },
   { key: 'screener', icon: <ThunderboltOutlined />, label: 'Stock Screener' },

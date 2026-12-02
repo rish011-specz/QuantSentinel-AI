@@ -108,6 +108,15 @@ try {
     console.error('Screener routes NOT loaded:', error?.message || error);
 }
 
+// Backtest results: loaded safely so a problem here cannot stop the rest of the backend.
+try {
+    const { createBacktestRouter } = await import('./features/backtest/routes.js');
+    app.use('/api/backtest', createBacktestRouter());
+    console.log('Backtest routes loaded at /api/backtest');
+} catch (error) {
+    console.error('Backtest routes NOT loaded:', error?.message || error);
+}
+
 // Old market routes: loaded safely. If a file they need is missing, /api/market answers with a clear message.
 try {
     const { default: marketRoutes } = await import('./routes/market.js');

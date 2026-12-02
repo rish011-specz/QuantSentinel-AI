@@ -1,0 +1,72 @@
+{
+  "seq": 30,
+  "test_days": 60,
+  "epochs": 15,
+  "per_symbol": {
+    "BHARTIARTL": {
+      "folds": 11,
+      "lstm": 0.5242424242424243,
+      "always_majority": 0.5287878787878788,
+      "persistence": 0.47727272727272735
+    },
+    "HDFCBANK": {
+      "folds": 11,
+      "lstm": 0.48181818181818187,
+      "always_majority": 0.48636363636363633,
+      "persistence": 0.4924242424242424
+    },
+    "HINDUNILVR": {
+      "folds": 11,
+      "lstm": 0.49545454545454537,
+      "always_majority": 0.5272727272727273,
+      "persistence": 0.45909090909090916
+    },
+    "ICICIBANK": {
+      "folds": 11,
+      "lstm": 0.5136363636363637,
+      "always_majority": 0.5212121212121213,
+      "persistence": 0.5060606060606061
+    },
+    "INFY": {
+      "folds": 11,
+      "lstm": 0.5136363636363636,
+      "always_majority": 0.4984848484848485,
+      "persistence": 0.47121212121212125
+    },
+    "ITC": {
+      "folds": 11,
+      "lstm": 0.5,
+      "always_majority": 0.4621212121212121,
+      "persistence": 0.5
+    },
+    "LT": {
+      "folds": 11,
+      "lstm": 0.47424242424242424,
+      "always_majority": 0.49393939393939396,
+      "persistence": 0.48636363636363633
+    },
+    "RELIANCE": {
+      "folds": 11,
+      "lstm": 0.5227272727272728,
+      "always_majority": 0.5,
+      "persistence": 0.4681818181818182
+    },
+    "SBIN": {
+      "folds": 11,
+      "lstm": 0.5393939393939394,
+      "always_majority": 0.5272727272727272,
+      "persistence": 0.4863636363636364
+    },
+    "TCS": {
+      "folds": 11,
+      "lstm": 0.4984848484848485,
+      "always_majority": 0.5424242424242424,
+      "persistence": 0.5075757575757576
+    }
+  },
+  "average": {
+    "lstm": 0.5063636363636362,
+    "always_majority": 0.5087878787878788,
+    "persistence": 0.4854545454545455
+  }
+}

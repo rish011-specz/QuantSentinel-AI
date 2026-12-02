@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { Layout, ConfigProvider, theme } from 'antd';
 import { SettingsProvider, useSettings } from './context/SettingsContext';
 import Sidebar from './components/Sidebar';
@@ -17,6 +17,7 @@ import GuidePage from './features/guide/GuidePage.jsx';
 import CautionPage from './features/caution/CautionPage.jsx';
 import ProfilePage from './features/profile/ProfilePage.jsx';
 import PaperTradingPage from './features/paper/PaperTradingPage.jsx';
+import BacktestPage from './features/backtest/BacktestPage.jsx';
 import WelcomeModal from './features/guide/WelcomeModal.jsx';
 import QuantyAssistant from './components/QuantyAssistant';
 
@@ -42,6 +43,7 @@ function AppInner() {
       case 'caution': return <CautionPage />;
       case 'profile': return <ProfilePage />;
       case 'paper': return <PaperTradingPage />;
+      case 'backtest': return <BacktestPage />;
       case 'settings': return <SettingsPage onNavigate={setSelectedKey} />;
       default: return <Dashboard />;
     }
