@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # QuantSentinel-AI
 
 Educational web app for Indian (NSE) stock analysis: portfolio tracking, risk analysis, screener, rule-based signals, an AI assistant (Quanty) and a simulated practice-trading account.
@@ -32,3 +33,6 @@ Educational web app for Indian (NSE) stock analysis: portfolio tracking, risk an
 
 ## Tech
 React 18, Vite, Ant Design, Recharts, Node.js, Express, SQLite (node:sqlite), Groq SDK
+=======
+# QuantSentinel-AI
+>>>>>>> e557baea8a8849500292dadabb5ae5bb862a3080
