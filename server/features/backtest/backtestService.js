@@ -61,6 +61,7 @@ export async function backtestSymbol({
         finalEquity: r.finalEquity,
         totalReturn: r.totalReturn,
         buyAndHoldReturn: r.buyAndHoldReturn,
+        buyAndHoldMaxDrawdown: r.buyAndHoldMaxDrawdown,
         cagr: r.cagr,
         sharpe: r.sharpe,
         maxDrawdown: r.maxDrawdown,

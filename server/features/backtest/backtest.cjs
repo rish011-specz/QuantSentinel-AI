@@ -176,6 +176,10 @@ function runBacktest(candles, opts = {}) {
     const bhStart = candles[startIdx].close;
     const bhEnd = candles[candles.length - 1].close;
 
+    const bhCloses = candles.slice(startIdx).map((c) => c.close);
+    const buyAndHoldMaxDrawdown = maxDrawdown(bhCloses);
+
+
     return {
         period: { from: candles[startIdx].date, to: candles[candles.length - 1].date, days: eq.length },
         initialCapital,
@@ -189,6 +193,7 @@ function runBacktest(candles, opts = {}) {
         avgTradeReturn: trades.length ? mean(trades.map((t) => t.returnPct)) : 0,
         profitFactor: grossLoss > 0 ? grossWin / grossLoss : grossWin > 0 ? Infinity : 0,
         buyAndHoldReturn: bhEnd / bhStart - 1,
+        buyAndHoldMaxDrawdown,
         tradeList: trades,
         equityCurve,
     };
@@ -201,6 +206,7 @@ function formatReport(r) {
         `Final equity      : ${r.finalEquity.toFixed(2)} (start ${r.initialCapital})`,
         `Total return      : ${pct(r.totalReturn)}`,
         `Buy & hold return : ${pct(r.buyAndHoldReturn)}`,
+        `Buy & hold max DD : ${pct(r.buyAndHoldMaxDrawdown)}`,
         `CAGR              : ${pct(r.cagr)}`,
         `Sharpe ratio      : ${r.sharpe.toFixed(2)}`,
         `Max drawdown      : ${pct(r.maxDrawdown)}`,

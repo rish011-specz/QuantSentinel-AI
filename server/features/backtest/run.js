@@ -41,10 +41,10 @@ for (const symbol of symbols) {
     await sleep(500); // be gentle with Upstox rate limits
 }
 
-console.log('\nSYMBOL       STRATEGY  BUY&HOLD   SHARPE   MAX DD  TRADES  WIN RATE');
+console.log('\nSYMBOL       STRATEGY  BUY&HOLD   SHARPE  STRAT DD   B&H DD  TRADES  WIN RATE');
 for (const r of results) {
     console.log(
-        `${r.symbol.padEnd(12)}${pct(r.totalReturn)} ${pct(r.buyAndHoldReturn)}  ${r.sharpe.toFixed(2).padStart(7)} ${pct(r.maxDrawdown)}  ${String(r.trades).padStart(6)} ${pct(r.winRate)}`
+        `${r.symbol.padEnd(12)}${pct(r.totalReturn)} ${pct(r.buyAndHoldReturn)}  ${r.sharpe.toFixed(2).padStart(7)} ${pct(r.maxDrawdown)} ${pct(r.buyAndHoldMaxDrawdown)}  ${String(r.trades).padStart(6)} ${pct(r.winRate)}`
     );
 }
 
@@ -54,6 +54,10 @@ if (results.length > 0) {
     console.log(`\nAverage strategy return : ${pct(mean((r) => r.totalReturn))}`);
     console.log(`Average buy-and-hold    : ${pct(mean((r) => r.buyAndHoldReturn))}`);
     console.log(`Average Sharpe          : ${mean((r) => r.sharpe).toFixed(2)}`);
+    console.log(`Average strategy max DD : ${pct(mean((r) => r.maxDrawdown))}`);
+    console.log(`Average buy-and-hold DD : ${pct(mean((r) => r.buyAndHoldMaxDrawdown))}`);
+    const lessRisk = results.filter((r) => r.maxDrawdown > r.buyAndHoldMaxDrawdown).length;
+    console.log(`Strategy had a shallower drawdown in ${lessRisk} of ${results.length} stocks`);
     console.log(`Strategy beat buy-and-hold in ${beat} of ${results.length} stocks`);
 }
 
