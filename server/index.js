@@ -1,0 +1,209 @@
+import express from 'express';
+import cors from 'cors';
+import dotenv from 'dotenv';
+import Groq from 'groq-sdk';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import portfolioRoutes from './routes/portfolio.js';
+import performanceRoutes from './routes/performance.js';
+import goalsAlertsRoutes from './routes/goalsAlerts.js';
+import db from './db/database.js';
+import { buildPortfolioContext, formatPortfolioContext } from './services/portfolioContext.js';
+import { createMarketDataRouter } from './features/marketdata/routes.js';
+import { createAssistantRouter } from './features/assistant/routes.js';
+import { addMessage, getProfile, getRecentMessages, redactSensitive } from './features/assistant/store.js';
+import { buildPartnerPrompt } from './features/assistant/prompt.js';
+import { createPaperRouter } from './features/paper/routes.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const envPath = path.join(__dirname, '.env');
+const envResult = dotenv.config({ path: envPath, override: true });
+console.log('.env path:', envPath, '| loaded:', !envResult.error);
+console.log('GROQ_API_KEY detected at startup:', Boolean(process.env.GROQ_API_KEY));
+
+const MODEL = 'openai/gpt-oss-20b';
+console.log('Using model:', MODEL);
+
+// Questions matching this get a summary of the user's portfolio attached (a simple keyword check).
+const PORTFOLIO_QUESTION =
+    /portfolio|holding|my stocks?|my shares?|my investments?|invested|invest|p&l|pnl|profit|loss|diversif|allocation|sector|exposure|realized|unrealized|nifty|buy|sell|sip|rebalanc|risk|my money/i;
+
+function buildSystemPrompt(message) {
+    let profile = null;
+    try {
+        profile = getProfile(db);
+    } catch (error) {
+        console.error('Quanty: could not read the profile:', error?.message || error);
+    }
+
+    let portfolioText = null;
+    let usedPortfolioData = false;
+    if (PORTFOLIO_QUESTION.test(message)) {
+        try {
+            portfolioText = formatPortfolioContext(buildPortfolioContext(db));
+            usedPortfolioData = true;
+        } catch (error) {
+            console.error('Quanty: could not load portfolio data:', error?.message || error);
+            portfolioText =
+                "The user's portfolio data could not be loaded right now. If they ask about their portfolio, say you could not read it and do not guess any numbers.";
+        }
+    }
+
+    return {
+        prompt: buildPartnerPrompt({ profile, portfolioText }),
+        usedPortfolioData,
+        usedProfile: Boolean(profile)
+    };
+}
+
+const app = express();
+const PORT = process.env.PORT || 3001;
+
+app.use(cors());
+app.use(express.json());
+
+app.use('/api/data', createMarketDataRouter({ db }));
+app.use('/api/portfolio/performance', performanceRoutes);
+app.use('/api/portfolio', goalsAlertsRoutes);
+app.use('/api/assistant', createAssistantRouter({ db }));
+app.use('/api/portfolio', portfolioRoutes);
+
+
+// Practice trading (simulated money, real end-of-day prices). Quanty's review uses the same AI service as the chat.
+async function askQuanty({ system, user }) {
+    if (!process.env.GROQ_API_KEY) throw new Error('AI API key is not configured on the server.');
+    const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+    const completion = await groq.chat.completions.create({
+        messages: [
+            { role: 'system', content: system },
+            { role: 'user', content: user }
+        ],
+        model: MODEL,
+        temperature: 0.5,
+        max_tokens: 1500
+    });
+    const text = completion.choices[0]?.message?.content;
+    if (!text) throw new Error('Quanty could not generate a response.');
+    return text;
+}
+app.use('/api/paper', createPaperRouter({ db, askQuanty }));
+
+// AI Signals: loaded safely so a problem here cannot stop the rest of the backend.
+try {
+    const { createSignalsRouter } = await import('./features/signals/routes.js');
+    app.use('/api/signals', createSignalsRouter({ db }));
+    console.log('Signals routes loaded at /api/signals');
+} catch (error) {
+    console.error('Signals routes NOT loaded:', error?.message || error);
+}
+
+// Screener: loaded safely so a problem here cannot stop the rest of the backend.
+try {
+    const { createScreenerRouter } = await import('./features/screener/routes.js');
+    app.use('/api/screener', createScreenerRouter({ db }));
+    console.log('Screener routes loaded at /api/screener');
+} catch (error) {
+    console.error('Screener routes NOT loaded:', error?.message || error);
+}
+
+// Old market routes: loaded safely. If a file they need is missing, /api/market answers with a clear message.
+try {
+    const { default: marketRoutes } = await import('./routes/market.js');
+    app.use('/api/market', marketRoutes);
+    console.log('Market routes loaded at /api/market');
+} catch (error) {
+    console.error('Market routes NOT loaded:', error?.message || error);
+    app.use('/api/market', (req, res) => {
+        res.status(503).json({
+            error: 'Market data is not set up yet on the server.',
+            code: 'NOT_AVAILABLE',
+            detail: error?.message || String(error)
+        });
+    });
+}
+
+app.get('/api/health', (req, res) => {
+    res.json({
+        status: 'online',
+        assistant: 'Quanty',
+        message: 'Quanty backend is running!'
+    });
+});
+
+app.post('/api/chat', async (req, res) => {
+    try {
+        const { message } = req.body ?? {};
+
+        if (!message || typeof message !== 'string') {
+            return res.status(400).json({ error: 'Please provide a message.' });
+        }
+        if (message.length > 4000) {
+            return res.status(400).json({ error: 'Message is too long (maximum 4000 characters).' });
+        }
+        if (!process.env.GROQ_API_KEY) {
+            return res.status(500).json({
+                error: 'AI API key is not configured on the server.'
+            });
+        }
+
+        // Card numbers, PAN, IFSC, OTPs and passwords are masked before anything is saved or sent.
+        const cleanMessage = redactSensitive(message).trim();
+
+        const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+        const { prompt, usedPortfolioData, usedProfile } = buildSystemPrompt(cleanMessage);
+
+        let history = [];
+        try {
+            history = getRecentMessages(db, 12);
+        } catch (error) {
+            console.error('Quanty: could not read chat memory:', error?.message || error);
+        }
+
+        console.log(
+            `Quanty: calling Groq AI (portfolio data: ${usedPortfolioData}, profile: ${usedProfile}, memory: ${history.length})...`
+        );
+
+        const completion = await groq.chat.completions.create({
+            messages: [
+                { role: 'system', content: prompt },
+                ...history,
+                { role: 'user', content: cleanMessage }
+            ],
+            model: MODEL,
+            temperature: 0.6,
+            max_tokens: 1500
+        });
+
+        const content = completion.choices[0]?.message?.content;
+        const reply = content || 'I could not generate a response.';
+
+        if (content) {
+            try {
+                addMessage(db, 'user', cleanMessage);
+                addMessage(db, 'assistant', content);
+            } catch (error) {
+                console.error('Quanty: could not save chat memory:', error?.message || error);
+            }
+        }
+
+        res.json({ reply, usedPortfolioData, usedProfile });
+    } catch (error) {
+        console.error('Quanty AI error:', error?.stack || error);
+
+        res.status(500).json({
+            error: 'Quanty could not get an AI response.',
+            detail: error?.message || String(error)
+        });
+    }
+});
+
+app.listen(PORT, (error) => {
+    if (error) {
+        console.error('Server failed to start:', error.message);
+        process.exit(1);
+    }
+    console.log(`Quanty backend running at http://localhost:${PORT}`);
+    console.log(`Running file: ${__filename}`);
+});
