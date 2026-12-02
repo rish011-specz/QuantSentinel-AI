@@ -11,3 +11,5 @@ server/data/
 _archive/
 signals-files.txt
 Thumbs.db
+.venv/
+__pycache__/
