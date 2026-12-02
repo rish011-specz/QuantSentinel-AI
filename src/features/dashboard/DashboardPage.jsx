@@ -23,6 +23,7 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 import dayjs from 'dayjs';
 import { fetchHoldings } from '../../services/portfolioApi';
 import { fetchIndexHistory, fetchIndices, fetchPortfolioAnalytics, refreshPrices } from '../marketdata/dataApi';
+import NewsSentimentPanel from '../../components/NewsSentimentPanel';
 
 const { Title, Text } = Typography;
 
@@ -53,11 +54,18 @@ function pnlColor(value) {
 
 function KpiCard({ title, value, color, caption }) {
     return (
-        <Card size="small" style={{ height: '100%' }}>
-            <Text type="secondary" style={{ fontSize: 12 }}>
+        <Card
+            size="small"
+            style={{
+                height: '100%',
+                borderLeft: `4px solid ${color || '#1677ff'}`,
+                boxShadow: '0 4px 16px rgba(22,119,255,0.15)',
+            }}
+        >
+            <Text type="secondary" style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.6 }}>
                 {title}
             </Text>
-            <div style={{ fontSize: 22, fontWeight: 700, marginTop: 4, color }}>{value}</div>
+            <div style={{ fontSize: 26, fontWeight: 800, marginTop: 4, color }}>{value}</div>
             {caption ? (
                 <Text type="secondary" style={{ fontSize: 12 }}>
                     {caption}
@@ -372,6 +380,45 @@ function TopHoldings({ holdingsState }) {
     );
 }
 
+function FeaturedSection({ title, subtitle, children }) {
+    const { token } = theme.useToken();
+    return (
+        <div
+            style={{
+                marginBottom: 24,
+                padding: 2,
+                borderRadius: 16,
+                background: 'linear-gradient(135deg, #1677ff, #00d4ff, #7c4dff)',
+                boxShadow: '0 8px 32px rgba(22,119,255,0.3)',
+            }}
+        >
+            <div style={{ borderRadius: 14, padding: 20, background: token.colorBgContainer }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                    <Title level={4} style={{ margin: 0 }}>
+                        {title}
+                    </Title>
+                    <span
+                        style={{
+                            padding: '2px 10px',
+                            borderRadius: 999,
+                            fontSize: 11,
+                            fontWeight: 700,
+                            color: '#fff',
+                            background: 'linear-gradient(90deg, #1677ff, #7c4dff)',
+                        }}
+                    >
+                        AI · FinBERT
+                    </span>
+                </div>
+                <Text type="secondary" style={{ display: 'block', margin: '4px 0 12px', fontSize: 13 }}>
+                    {subtitle}
+                </Text>
+                {children}
+            </div>
+        </div>
+    );
+}
+
 export default function DashboardPage() {
     const [holdingsState, setHoldingsState] = useState({
         loading: true,
@@ -434,9 +481,20 @@ export default function DashboardPage() {
 
     return (
         <div className="qs-content fade-in">
-            <Title level={3} style={{ marginTop: 0 }}>
-                Dashboard
-            </Title>
+            <div style={{ marginBottom: 16 }}>
+                <Title
+                    level={2}
+                    style={{
+                        margin: 0,
+                        background: 'linear-gradient(90deg, #1677ff, #00d4ff)',
+                        WebkitBackgroundClip: 'text',
+                        WebkitTextFillColor: 'transparent',
+                    }}
+                >
+                    Dashboard
+                </Title>
+                <Text type="secondary">Your portfolio, market closes and AI news sentiment in one place</Text>
+            </div>
             <Alert
                 type="info"
                 showIcon
@@ -444,6 +502,13 @@ export default function DashboardPage() {
                 message="Prices here are end-of-day closes from Upstox's public data. There is no live feed."
                 description="Everything on this page comes from your own portfolio records and real index closes. Nothing is simulated."
             />
+
+            <FeaturedSection
+                title="📰 AI News Sentiment"
+                subtitle="Latest Google News headlines scored by FinBERT. Pick a company to see the mood."
+            >
+                <NewsSentimentPanel />
+            </FeaturedSection>
 
             <div style={{ marginBottom: 20 }}>
                 <PortfolioSection
@@ -468,8 +533,11 @@ export default function DashboardPage() {
                 </Col>
             </Row>
 
+
+
             <Text type="secondary" style={{ display: 'block', marginTop: 24, fontSize: 12 }}>
-                Educational information only. This is not investment advice. Data: Upstox daily candles, end of day.
+                Educational information only. This is not investment advice. Prices: Upstox daily candles, end of day. News sentiment: Google News headlines scored by FinBERT (last 7 days).
+
             </Text>
         </div>
     );

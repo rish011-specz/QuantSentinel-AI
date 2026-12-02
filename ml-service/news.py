@@ -53,3 +53,20 @@ def fetch_headlines(company, limit=10, days=7, timeout=10):
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         xml_text = resp.read().decode("utf-8", errors="replace")
     return parse_rss(xml_text, limit)
+
+
+NOISE_PHRASES = ("live nse", "news, quote and history")
+
+
+def filter_relevant(items, keywords):
+    """Keep only headlines that mention the company (any keyword) and drop price-page noise."""
+    kws = [k.strip().lower() for k in keywords if k and k.strip()]
+    out = []
+    for item in items:
+        title = item["title"].lower()
+        if any(p in title for p in NOISE_PHRASES):
+            continue
+        if kws and not any(k in title for k in kws):
+            continue
+        out.append(item)
+    return out
