@@ -135,6 +135,16 @@ try {
     console.error('Consensus routes NOT loaded:', error?.message || error);
 }
 
+// Backtest V2 results (read only). Loaded safely so a problem here cannot stop the rest of the backend.
+try {
+    const { createBacktestRouter } = await import('./features/backtest/routes.js');
+    app.use('/api/backtest-v2', createBacktestRouter());
+    console.log('Backtest V2 routes loaded at /api/backtest-v2');
+} catch (error) {
+    console.error('Backtest V2 routes NOT loaded:', error?.message || error);
+}
+
+
 // Old market routes: loaded safely. If a file they need is missing, /api/market answers with a clear message.
 try {
     const { default: marketRoutes } = await import('./routes/market.js');

@@ -16,18 +16,20 @@ import { explainSignal } from './explain.js';
 
 const HISTORY_DAYS = 420;
 
+
 export function createSignalsRouter({
     db,
     fetchCandles = fetchDailyCandles,
     loadEquities = downloadNseEquities,
     getToday = () => todayIst(),
     explainer = explainSignal,
+    universeSymbols = UNIVERSE_SYMBOLS,
 }) {
     initMarketDataTables(db);
 
     // Build the scan list: UNIVERSE_SYMBOLS + portfolio NSE stocks
     function getSymbols() {
-        const set = new Set(UNIVERSE_SYMBOLS);
+        const set = new Set(universeSymbols);
         try {
             const rows = db.prepare("SELECT DISTINCT symbol FROM stocks WHERE exchange = 'NSE'").all();
             for (const row of rows) set.add(row.symbol);

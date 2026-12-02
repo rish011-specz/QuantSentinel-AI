@@ -19,6 +19,7 @@ const TITLES = {
   alerts: 'Alerts',
   guide: 'Guide',
   paper: 'Practice Trading',
+  backtest: 'Backtest V2',
   profile: 'My profile',
   caution: 'Caution',
   settings: 'Settings',

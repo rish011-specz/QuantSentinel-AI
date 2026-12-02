@@ -17,3 +17,10 @@ __pycache__/
 server/data/feedback.db
 
 ml-service/chroma_db/
+
+# Generated backtest cache
+backtest-cache/
+
+# Temporary component backups
+src/features/backtest/*.bak
+src/features/backtest/*.bak*

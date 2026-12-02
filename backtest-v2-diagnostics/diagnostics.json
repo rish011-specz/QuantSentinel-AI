@@ -1,0 +1,3839 @@
+{
+  "meta": {
+    "generatedOn": "2026-12-02",
+    "mcRuns": 100,
+    "cashYield": 0.06,
+    "stocks": 30
+  },
+  "reproduction": [
+    {
+      "strategy": "Baseline (rules.js)",
+      "storedAvgReturn": -0.06028227968932856,
+      "recomputed": -0.06028227968932856,
+      "matches": true
+    },
+    {
+      "strategy": "Trend following",
+      "storedAvgReturn": -0.10915100672574492,
+      "recomputed": -0.10915100672574492,
+      "matches": true
+    },
+    {
+      "strategy": "Momentum breakout",
+      "storedAvgReturn": -0.09551811984441025,
+      "recomputed": -0.09551811984441025,
+      "matches": true
+    },
+    {
+      "strategy": "Mean reversion",
+      "storedAvgReturn": -0.029186711866587136,
+      "recomputed": -0.029186711866587136,
+      "matches": true
+    },
+    {
+      "strategy": "Regime-aware hybrid",
+      "storedAvgReturn": -0.046505632112496094,
+      "recomputed": -0.046505632112496094,
+      "matches": true
+    }
+  ],
+  "benchmark": {
+    "checks": 450,
+    "dateMismatches": 0,
+    "sameCapital": 100000,
+    "fee": 0.001,
+    "slip": 0.0005,
+    "buyAndHoldEntryDateExample": "2024-12-03",
+    "noStrategyEntersBeforeBuyAndHold": true
+  },
+  "averageMeaning": {
+    "buyAndHold": {
+      "meanOfStockReturns": 0.05799429441908508,
+      "medianStockReturn": 0.04340370442875019,
+      "staticEqualWeightPortfolioReturn": 0.05799429441908499,
+      "portfolioSharpe": 0.2908750393836013,
+      "portfolioMaxDrawdown": -0.11894155122596894,
+      "meanOfPerStockSharpe": 0.17059088614677728,
+      "meanOfPerStockMaxDD": -0.2829122689087207
+    },
+    "baseline": {
+      "meanOfStockReturns": -0.06028227968932856,
+      "medianStockReturn": -0.0666895949238735,
+      "staticEqualWeightPortfolioReturn": -0.06028227968932842,
+      "portfolioSharpe": -0.4595813684699622,
+      "portfolioMaxDrawdown": -0.10228689489858389,
+      "meanOfPerStockSharpe": -0.21212363587202188,
+      "meanOfPerStockMaxDD": -0.229080943547513
+    },
+    "trend": {
+      "meanOfStockReturns": -0.10915100672574492,
+      "medianStockReturn": -0.13758238655750266,
+      "staticEqualWeightPortfolioReturn": -0.10915100672574485,
+      "portfolioSharpe": -1.0328660264838372,
+      "portfolioMaxDrawdown": -0.13685622447062096,
+      "meanOfPerStockSharpe": -0.38707444848710787,
+      "meanOfPerStockMaxDD": -0.21854515381173734
+    },
+    "momentum": {
+      "meanOfStockReturns": -0.09551811984441025,
+      "medianStockReturn": -0.13416573665532028,
+      "staticEqualWeightPortfolioReturn": -0.09551811984441005,
+      "portfolioSharpe": -1.1848868156965198,
+      "portfolioMaxDrawdown": -0.10849882838082281,
+      "meanOfPerStockSharpe": -0.4209871900020944,
+      "meanOfPerStockMaxDD": -0.18654922933408358
+    },
+    "meanrev": {
+      "meanOfStockReturns": -0.029186711866587136,
+      "medianStockReturn": -0.03424716197626537,
+      "staticEqualWeightPortfolioReturn": -0.029186711866587278,
+      "portfolioSharpe": -1.162252107109939,
+      "portfolioMaxDrawdown": -0.03639447102028426,
+      "meanOfPerStockSharpe": -0.2568877129231387,
+      "meanOfPerStockMaxDD": -0.07739455325423068
+    },
+    "hybrid": {
+      "meanOfStockReturns": -0.046505632112496094,
+      "medianStockReturn": -0.041485396814600284,
+      "staticEqualWeightPortfolioReturn": -0.04650563211249603,
+      "portfolioSharpe": -0.6272657399415169,
+      "portfolioMaxDrawdown": -0.06311872264691187,
+      "meanOfPerStockSharpe": -0.3095651535085981,
+      "meanOfPerStockMaxDD": -0.1386179080650404
+    }
+  },
+  "perStock": [
+    {
+      "symbol": "BAJFINANCE",
+      "buyAndHold": 0.6148764488984997,
+      "baseline": 0.07013579365425193,
+      "trend": -0.0310700685851536,
+      "momentum": 0.277936128821372,
+      "meanrev": 0.07635096407250086,
+      "hybrid": -0.06758008984342467
+    },
+    {
+      "symbol": "ADANIPORTS",
+      "buyAndHold": 0.5446066699552501,
+      "baseline": 0.1353479738190011,
+      "trend": 0.0037320250775358943,
+      "momentum": 0.15400162564778141,
+      "meanrev": -0.08433348450263711,
+      "hybrid": -0.1431135359899438
+    },
+    {
+      "symbol": "KOTAKBANK",
+      "buyAndHold": 0.4699018560502497,
+      "baseline": 0.13862284473225217,
+      "trend": 0.013488244575918573,
+      "momentum": -0.03526054248540722,
+      "meanrev": 0.03182264196300055,
+      "hybrid": -0.11547206054583659
+    },
+    {
+      "symbol": "TITAN",
+      "buyAndHold": 0.389659381605,
+      "baseline": 0.053222560990501266,
+      "trend": -0.13856688981269583,
+      "momentum": -0.08158487625560307,
+      "meanrev": -0.06379165779758134,
+      "hybrid": 0.11361527158479356
+    },
+    {
+      "symbol": "SBIN",
+      "buyAndHold": 0.34812604832249994,
+      "baseline": 0.13783793347950146,
+      "trend": -0.048603092255661284,
+      "momentum": -0.052016844147624086,
+      "meanrev": -0.06681998447803517,
+      "hybrid": 0.14017920761308167
+    },
+    {
+      "symbol": "JSWSTEEL",
+      "buyAndHold": 0.32402391375000006,
+      "baseline": 0.07292704313925125,
+      "trend": -0.28847493990538975,
+      "momentum": -0.26348698618023103,
+      "meanrev": 0.14582221381800053,
+      "hybrid": -0.07837911848383472
+    },
+    {
+      "symbol": "ICICIBANK",
+      "buyAndHold": 0.2596306284990002,
+      "baseline": 0.06629081637450196,
+      "trend": 0.039981920630077994,
+      "momentum": -0.13234012820807273,
+      "meanrev": -0.03324431712509279,
+      "hybrid": -0.20491642129329135
+    },
+    {
+      "symbol": "BHARTIARTL",
+      "buyAndHold": 0.23492750913000005,
+      "baseline": -0.055472477764498374,
+      "trend": 0.06047903450202741,
+      "momentum": -0.035353679751256584,
+      "meanrev": 0.01206546147891241,
+      "hybrid": -0.08773363800907596
+    },
+    {
+      "symbol": "AXISBANK",
+      "buyAndHold": 0.22669618901400002,
+      "baseline": 0.22202352569250094,
+      "trend": -0.1550075826326759,
+      "momentum": -0.08479279753874869,
+      "meanrev": -0.014654286522304605,
+      "hybrid": 0.05416304114145776
+    },
+    {
+      "symbol": "MARUTI",
+      "buyAndHold": 0.1882132956,
+      "baseline": -0.03264050527499818,
+      "trend": -0.02825413004726196,
+      "momentum": 0.021435267204237496,
+      "meanrev": -0.07828515635372912,
+      "hybrid": 0.07029684792769109
+    },
+    {
+      "symbol": "NESTLEIND",
+      "buyAndHold": 0.13373683646400014,
+      "baseline": -0.11819819348849803,
+      "trend": -0.09179507279563359,
+      "momentum": -0.1583364309957913,
+      "meanrev": -0.1677518919601072,
+      "hybrid": -0.041526785349701
+    },
+    {
+      "symbol": "DRREDDY",
+      "buyAndHold": 0.10765537340399978,
+      "baseline": -0.22205244197399787,
+      "trend": -0.2554253311326049,
+      "momentum": -0.1428810619302905,
+      "meanrev": -0.03525000682743795,
+      "hybrid": -0.3035032692081574
+    },
+    {
+      "symbol": "LT",
+      "buyAndHold": 0.09808596057000041,
+      "baseline": -0.18532402937624848,
+      "trend": -0.1365978833023095,
+      "momentum": -0.1659732540887009,
+      "meanrev": -0.1395307673053957,
+      "hybrid": -0.12297071591442976
+    },
+    {
+      "symbol": "TATASTEEL",
+      "buyAndHold": 0.09647691981000017,
+      "baseline": -0.06854094533174748,
+      "trend": 0.03076552613962158,
+      "momentum": -0.2908265153656435,
+      "meanrev": 0.01831525198563755,
+      "hybrid": 0.10791636884414268
+    },
+    {
+      "symbol": "ULTRACEMCO",
+      "buyAndHold": 0.05513105901000026,
+      "baseline": -0.04486897998299855,
+      "trend": -0.17017973091530003,
+      "momentum": -0.17090714839610766,
+      "meanrev": 0.04614262596000018,
+      "hybrid": -0.07877448073794335
+    },
+    {
+      "symbol": "SUNPHARMA",
+      "buyAndHold": 0.03167634984750012,
+      "baseline": -0.17403540973574882,
+      "trend": -0.21287878486121958,
+      "momentum": -0.20614287438895773,
+      "meanrev": 0.03381633244350035,
+      "hybrid": -0.13845998126569248
+    },
+    {
+      "symbol": "ASIANPAINT",
+      "buyAndHold": 0.02887933596000014,
+      "baseline": 0.13554271261200168,
+      "trend": 0.07481971260944342,
+      "momentum": -0.007955219208430897,
+      "meanrev": -0.09646222405572946,
+      "hybrid": -0.016466364191938032
+    },
+    {
+      "symbol": "TECHM",
+      "buyAndHold": 0.026916897472500256,
+      "baseline": -0.097890430633499,
+      "trend": -0.24630175184351788,
+      "momentum": -0.19793071568686738,
+      "meanrev": -0.10583139066742708,
+      "hybrid": -0.1424100525286638
+    },
+    {
+      "symbol": "RELIANCE",
+      "buyAndHold": 0.021075649537499963,
+      "baseline": -0.06483824451599951,
+      "trend": 0.030528228660314127,
+      "momentum": 0.0854845620779694,
+      "meanrev": -0.08359409623829595,
+      "hybrid": 0.036837614909710936
+    },
+    {
+      "symbol": "HDFCBANK",
+      "buyAndHold": -0.06093574327124984,
+      "baseline": 0.024122476211251298,
+      "trend": 0.029359029800196668,
+      "momentum": 0.0654478263017797,
+      "meanrev": -0.03569675691095253,
+      "hybrid": -0.09306253394663488
+    },
+    {
+      "symbol": "COALINDIA",
+      "buyAndHold": -0.07985405949299984,
+      "baseline": -0.20773083420224892,
+      "trend": -0.201784664905026,
+      "momentum": -0.26767596015690176,
+      "meanrev": 0.019408684765500395,
+      "hybrid": 0.041179964385359646
+    },
+    {
+      "symbol": "NTPC",
+      "buyAndHold": -0.09737232725999978,
+      "baseline": -0.06935543408024814,
+      "trend": -0.18361062959538144,
+      "momentum": -0.13866523457882185,
+      "meanrev": -0.019498458265499785,
+      "hybrid": -0.033584801481022386
+    },
+    {
+      "symbol": "HINDUNILVR",
+      "buyAndHold": -0.13465824593999964,
+      "baseline": -0.22229832208649924,
+      "trend": -0.1507659220099934,
+      "momentum": -0.030674447238356106,
+      "meanrev": -0.029704570967999944,
+      "hybrid": -0.08494605225801655
+    },
+    {
+      "symbol": "ONGC",
+      "buyAndHold": -0.1536677184509999,
+      "baseline": -0.228925967453249,
+      "trend": -0.09176114627694532,
+      "momentum": -0.13599134510256783,
+      "meanrev": -0.052563422966438234,
+      "hybrid": 0.03685862081341784
+    },
+    {
+      "symbol": "POWERGRID",
+      "buyAndHold": -0.18154569066375004,
+      "baseline": -0.2043349651034987,
+      "trend": -0.1559460414136885,
+      "momentum": -0.21833974032565462,
+      "meanrev": -0.06571444968373297,
+      "hybrid": -0.025460019805795042
+    },
+    {
+      "symbol": "HCLTECH",
+      "buyAndHold": -0.25683774713999996,
+      "baseline": -0.009969814327498883,
+      "trend": -0.27503604376936996,
+      "momentum": -0.19701077824343116,
+      "meanrev": -0.07171850755799958,
+      "hybrid": -0.034044696007735964
+    },
+    {
+      "symbol": "WIPRO",
+      "buyAndHold": -0.3483516088377,
+      "baseline": -0.2692458220673982,
+      "trend": -0.1840976245211159,
+      "momentum": -0.2759070522262733,
+      "meanrev": -0.08613345094527092,
+      "hybrid": -0.04144400827949957
+    },
+    {
+      "symbol": "ITC",
+      "buyAndHold": -0.3502202688749999,
+      "baseline": -0.07070084704124935,
+      "trend": -0.035241132631473326,
+      "momentum": 0.0002610105525002737,
+      "meanrev": 0,
+      "hybrid": -0.04037960472299995
+    },
+    {
+      "symbol": "INFY",
+      "buyAndHold": -0.38249373005999987,
+      "baseline": -0.2202634857194984,
+      "trend": -0.2186103423122503,
+      "momentum": -0.16258565260552027,
+      "meanrev": 0.06380838572775027,
+      "hybrid": -0.021973918771269085
+    },
+    {
+      "symbol": "TCS",
+      "buyAndHold": -0.4145303503357498,
+      "baseline": -0.2978549212252487,
+      "trend": -0.25767511824281564,
+      "momentum": -0.01747073083268802,
+      "meanrev": 0.007424962919250211,
+      "hybrid": -0.08001375195963167
+    }
+  ],
+  "buyAndHoldBreadth": {
+    "mean": 0.05799429441908508,
+    "median": 0.04340370442875019,
+    "meanWithoutTop3": 0.004090513246983441,
+    "positiveStocks": 19,
+    "of": 30
+  },
+  "dataQuality": [
+    {
+      "symbol": "RELIANCE",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.14724199288256212,
+      "maxDown": -0.13150571988044923,
+      "daysOver10pct": 7,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "TCS",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.09845082042350373,
+      "maxDown": -0.09410349593079803,
+      "daysOver10pct": 0,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "HDFCBANK",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.1162063574778529,
+      "maxDown": -0.12596284549161751,
+      "daysOver10pct": 5,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "INFY",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.12033431474973866,
+      "maxDown": -0.16188057563326175,
+      "daysOver10pct": 3,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "ICICIBANK",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.1376242804814236,
+      "maxDown": -0.17847844952270753,
+      "daysOver10pct": 5,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "SBIN",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.13828786453433684,
+      "maxDown": -0.14404019212720143,
+      "daysOver10pct": 7,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "ITC",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.0843373493975903,
+      "maxDown": -0.12079772079772078,
+      "daysOver10pct": 2,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "LT",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.09435194253999346,
+      "maxDown": -0.16265756909910967,
+      "daysOver10pct": 2,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "BHARTIARTL",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.11284672914891614,
+      "maxDown": -0.11946707773618148,
+      "daysOver10pct": 3,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "HINDUNILVR",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.13499837519149538,
+      "maxDown": -0.08870692596383478,
+      "daysOver10pct": 2,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "KOTAKBANK",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.12032462949894152,
+      "maxDown": -0.1302970297029703,
+      "daysOver10pct": 5,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "AXISBANK",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.19480719004455382,
+      "maxDown": -0.27910778932617075,
+      "daysOver10pct": 6,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "ASIANPAINT",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.08852735448413696,
+      "maxDown": -0.14027941134283828,
+      "daysOver10pct": 1,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "MARUTI",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.13514894677801315,
+      "maxDown": -0.1690915892266498,
+      "daysOver10pct": 5,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "SUNPHARMA",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.1101210267322783,
+      "maxDown": -0.1115674195756331,
+      "daysOver10pct": 3,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "TITAN",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.10991296732169253,
+      "maxDown": -0.12255978282566171,
+      "daysOver10pct": 4,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "ULTRACEMCO",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.12880403025852383,
+      "maxDown": -0.14522153979601826,
+      "daysOver10pct": 3,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "NESTLEIND",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.1280455508474576,
+      "maxDown": -0.08497101654177852,
+      "daysOver10pct": 1,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "WIPRO",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.16800000000000015,
+      "maxDown": -0.09224694903086872,
+      "daysOver10pct": 2,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "HCLTECH",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.11175455889600783,
+      "maxDown": -0.1081737441021372,
+      "daysOver10pct": 4,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "BAJFINANCE",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.10633307271305714,
+      "maxDown": -0.23220338983050848,
+      "daysOver10pct": 9,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "NTPC",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.09136490250696383,
+      "maxDown": -0.15454313425216948,
+      "daysOver10pct": 1,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "POWERGRID",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.0891935483870967,
+      "maxDown": -0.12350066637050194,
+      "daysOver10pct": 2,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "ONGC",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.20433996383363473,
+      "maxDown": -0.1794294294294294,
+      "daysOver10pct": 11,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "TATASTEEL",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.1356521739130434,
+      "maxDown": -0.12601452370781718,
+      "daysOver10pct": 3,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "COALINDIA",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.09981447124304266,
+      "maxDown": -0.16563944530046237,
+      "daysOver10pct": 2,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "TECHM",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.0875471698113206,
+      "maxDown": -0.15475364330326158,
+      "daysOver10pct": 1,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "ADANIPORTS",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.1530188357138793,
+      "maxDown": -0.21149657501815078,
+      "daysOver10pct": 13,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "JSWSTEEL",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.12366737739872069,
+      "maxDown": -0.17837837837837833,
+      "daysOver10pct": 5,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    },
+    {
+      "symbol": "DRREDDY",
+      "candles": 1982,
+      "first": "2018-12-05",
+      "last": "2026-12-02",
+      "maxUp": 0.13871454675458805,
+      "maxDown": -0.10496650496650495,
+      "daysOver10pct": 4,
+      "gapsOver7d": 0,
+      "zeroVolumeDays": 0,
+      "badOhlcRows": 0,
+      "suspectedSplits": []
+    }
+  ],
+  "strategies": {
+    "baseline": {
+      "name": "Baseline (rules.js)",
+      "params": {
+        "v": 1
+      },
+      "parts": {
+        "train": {
+          "trades": 631,
+          "perStockPerYear": 10.516666666666667,
+          "reasons": [
+            {
+              "reason": "signal",
+              "share": 0.9635499207606973,
+              "n": 608,
+              "winRate": 0.30756578947368424,
+              "avgReturn": 0.022417839136839996,
+              "totalPnl": 1244016.297115433
+            },
+            {
+              "reason": "end",
+              "share": 0.03645007923930269,
+              "n": 23,
+              "winRate": 0.9130434782608695,
+              "avgReturn": 0.07976977155329133,
+              "totalPnl": 250277.09643750038
+            }
+          ],
+          "holding": [
+            {
+              "bucket": "1-5d",
+              "n": 178,
+              "winRate": 0.08426966292134831,
+              "avgReturn": -0.019226444807249582,
+              "totalPnl": -447255.58605689666
+            },
+            {
+              "bucket": "6-30d",
+              "n": 251,
+              "winRate": 0.15139442231075698,
+              "avgReturn": -0.02089788771901855,
+              "totalPnl": -716649.4276357468
+            },
+            {
+              "bucket": "31-90d",
+              "n": 144,
+              "winRate": 0.6944444444444444,
+              "avgReturn": 0.035473642522401976,
+              "totalPnl": 619183.4577558766
+            },
+            {
+              "bucket": "91d+",
+              "n": 58,
+              "winRate": 0.9482758620689655,
+              "avgReturn": 0.32800385191142445,
+              "totalPnl": 2039014.9494897015
+            }
+          ],
+          "stopShare": 0,
+          "avgMFE": 0.09839172800621376,
+          "avgMAE": -0.035241845828965224,
+          "losersThatWereUp3pct": 0.34515366430260047,
+          "stopExits": {
+            "n": 0,
+            "meanReturn20dAfterStop": 0,
+            "shareRecovered": 0
+          },
+          "avgReturnWinners": 0.13026020459045068,
+          "avgReturnLosers": -0.027492604288154397,
+          "explicitFeesPaid": 158908.01552207483
+        },
+        "val": {
+          "trades": 473,
+          "perStockPerYear": 7.883333333333334,
+          "reasons": [
+            {
+              "reason": "signal",
+              "share": 0.9704016913319239,
+              "n": 459,
+              "winRate": 0.30718954248366015,
+              "avgReturn": 0.011630278819719696,
+              "totalPnl": 465710.28973178
+            },
+            {
+              "reason": "end",
+              "share": 0.02959830866807611,
+              "n": 14,
+              "winRate": 0.6428571428571429,
+              "avgReturn": 0.014857805612998836,
+              "totalPnl": 26252.812531650183
+            }
+          ],
+          "holding": [
+            {
+              "bucket": "1-5d",
+              "n": 123,
+              "winRate": 0.08943089430894309,
+              "avgReturn": -0.015945724424094296,
+              "totalPnl": -198789.77929448866
+            },
+            {
+              "bucket": "6-30d",
+              "n": 215,
+              "winRate": 0.13023255813953488,
+              "avgReturn": -0.02191968873345974,
+              "totalPnl": -496182.36452660715
+            },
+            {
+              "bucket": "31-90d",
+              "n": 87,
+              "winRate": 0.735632183908046,
+              "avgReturn": 0.019831198998214193,
+              "totalPnl": 172296.26780692575
+            },
+            {
+              "bucket": "91d+",
+              "n": 48,
+              "winRate": 0.9791666666666666,
+              "avgReturn": 0.21864687762179436,
+              "totalPnl": 1014638.9782776006
+            }
+          ],
+          "stopShare": 0,
+          "avgMFE": 0.06930056132465612,
+          "avgMAE": -0.02971775275374246,
+          "losersThatWereUp3pct": 0.2631578947368421,
+          "stopExits": {
+            "n": 0,
+            "meanReturn20dAfterStop": 0,
+            "shareRecovered": 0
+          },
+          "avgReturnWinners": 0.08927966245085346,
+          "avgReturnLosers": -0.024289913655711162,
+          "explicitFeesPaid": 98115.72530157492
+        },
+        "test": {
+          "trades": 432,
+          "perStockPerYear": 7.2,
+          "reasons": [
+            {
+              "reason": "signal",
+              "share": 0.9375,
+              "n": 405,
+              "winRate": 0.25679012345679014,
+              "avgReturn": -0.007582261409924166,
+              "totalPnl": -309568.8607934512
+            },
+            {
+              "reason": "end",
+              "share": 0.0625,
+              "n": 27,
+              "winRate": 0.8148148148148148,
+              "avgReturn": 0.053507374422197086,
+              "totalPnl": 128722.02172546527
+            }
+          ],
+          "holding": [
+            {
+              "bucket": "1-5d",
+              "n": 120,
+              "winRate": 0.075,
+              "avgReturn": -0.021241186815103723,
+              "totalPnl": -237347.9660850888
+            },
+            {
+              "bucket": "6-30d",
+              "n": 218,
+              "winRate": 0.19724770642201836,
+              "avgReturn": -0.019190920398343435,
+              "totalPnl": -401374.3676088728
+            },
+            {
+              "bucket": "31-90d",
+              "n": 69,
+              "winRate": 0.7101449275362319,
+              "avgReturn": 0.026943527137042043,
+              "totalPnl": 163114.60454557562
+            },
+            {
+              "bucket": "91d+",
+              "n": 25,
+              "winRate": 1,
+              "avgReturn": 0.12989371722301798,
+              "totalPnl": 294760.8900804003
+            }
+          ],
+          "stopShare": 0,
+          "avgMFE": 0.050386584988754306,
+          "avgMAE": -0.03211188115309506,
+          "losersThatWereUp3pct": 0.2581699346405229,
+          "stopExits": {
+            "n": 0,
+            "meanReturn20dAfterStop": 0,
+            "shareRecovered": 0
+          },
+          "avgReturnWinners": 0.055597735804177185,
+          "avgReturnLosers": -0.028207292395249328,
+          "explicitFeesPaid": 80793.91598799003
+        }
+      },
+      "signalForward": {
+        "train": [
+          {
+            "horizon": 5,
+            "signalDays": 12408,
+            "signalMean": 0.003137291277666019,
+            "signalMedian": 0.0013834113666655323,
+            "signalHitRate": 0.5174081237911026,
+            "allDaysMean": 0.002960212427609836,
+            "allDaysHitRate": 0.5233076263924593
+          },
+          {
+            "horizon": 20,
+            "signalDays": 12408,
+            "signalMean": 0.012395168317879499,
+            "signalMedian": 0.007582472456927891,
+            "signalHitRate": 0.5402159896840748,
+            "allDaysMean": 0.016246013555142106,
+            "allDaysHitRate": 0.5658526135389889
+          },
+          {
+            "horizon": 60,
+            "signalDays": 12408,
+            "signalMean": 0.039367896063106235,
+            "signalMedian": 0.03232004743100325,
+            "signalHitRate": 0.5988072211476467,
+            "allDaysMean": 0.05058287969935674,
+            "allDaysHitRate": 0.6227934875749785
+          }
+        ],
+        "val": [
+          {
+            "horizon": 5,
+            "signalDays": 9323,
+            "signalMean": 0.0019833209865965182,
+            "signalMedian": 0.0014989989735667564,
+            "signalHitRate": 0.5219349994636919,
+            "allDaysMean": 0.00234803499454575,
+            "allDaysHitRate": 0.5311111111111111
+          },
+          {
+            "horizon": 20,
+            "signalDays": 9323,
+            "signalMean": 0.01421432332583574,
+            "signalMedian": 0.012558139534883717,
+            "signalHitRate": 0.5778182988308485,
+            "allDaysMean": 0.013891136746122072,
+            "allDaysHitRate": 0.5839730639730639
+          },
+          {
+            "horizon": 60,
+            "signalDays": 9323,
+            "signalMean": 0.04204110603160784,
+            "signalMedian": 0.03719230999580758,
+            "signalHitRate": 0.6368121849190175,
+            "allDaysMean": 0.04444226996165774,
+            "allDaysHitRate": 0.6468013468013468
+          }
+        ],
+        "test": [
+          {
+            "horizon": 5,
+            "signalDays": 6029,
+            "signalMean": -0.0008433045395022379,
+            "signalMedian": -0.0012546125461254665,
+            "signalHitRate": 0.4780228893680544,
+            "allDaysMean": 0.0004943352092871217,
+            "allDaysHitRate": 0.489159891598916
+          },
+          {
+            "horizon": 20,
+            "signalDays": 5750,
+            "signalMean": -0.006712632221415927,
+            "signalMedian": -0.004810326079998595,
+            "signalHitRate": 0.47130434782608693,
+            "allDaysMean": 0.003095245726597108,
+            "allDaysHitRate": 0.5037735849056604
+          },
+          {
+            "horizon": 60,
+            "signalDays": 5548,
+            "signalMean": -0.01164294630059964,
+            "signalMedian": -0.011498077047964628,
+            "signalHitRate": 0.45583994232155733,
+            "allDaysMean": 0.004678356237594008,
+            "allDaysHitRate": 0.5014492753623189
+          }
+        ]
+      },
+      "randomControl": {
+        "train": {
+          "actualAvgReturn": 0.498097797850978,
+          "randomEntryMean": 0.301193332979411,
+          "randomP5": 0.19912323986072836,
+          "randomP95": 0.4169530031140539,
+          "actualPercentileVsRandom": 1
+        },
+        "val": {
+          "actualAvgReturn": 0.16398770075447686,
+          "randomEntryMean": 0.14157887376078204,
+          "randomP5": 0.10876585288365227,
+          "randomP95": 0.18285522963498743,
+          "actualPercentileVsRandom": 0.83
+        },
+        "test": {
+          "actualAvgReturn": -0.06028227968932856,
+          "randomEntryMean": -0.0699853342332976,
+          "randomP5": -0.09738956297883326,
+          "randomP95": -0.03898810267494332,
+          "actualPercentileVsRandom": 0.67
+        }
+      },
+      "entryConditions": {
+        "trainPlusVal": {
+          "regimeAtEntry": [
+            {
+              "bucket": "bear",
+              "n": 58,
+              "winRate": 0.6206896551724138,
+              "avgReturn": 0.08475888326296822,
+              "totalPnl": 536993.9998636503
+            },
+            {
+              "bucket": "bull",
+              "n": 950,
+              "winRate": 0.30105263157894735,
+              "avgReturn": 0.013746125551772867,
+              "totalPnl": 1172274.569764063
+            },
+            {
+              "bucket": "side",
+              "n": 96,
+              "winRate": 0.375,
+              "avgReturn": 0.0316273301491808,
+              "totalPnl": 276987.92618865136
+            }
+          ],
+          "adx": [
+            {
+              "bucket": "ADX 20-30",
+              "n": 388,
+              "winRate": 0.33505154639175255,
+              "avgReturn": 0.01849897034550799,
+              "totalPnl": 637406.0713679446
+            },
+            {
+              "bucket": "ADX<20",
+              "n": 622,
+              "winRate": 0.31511254019292606,
+              "avgReturn": 0.015737651096608078,
+              "totalPnl": 879009.7173473329
+            },
+            {
+              "bucket": "ADX>30",
+              "n": 94,
+              "winRate": 0.3404255319148936,
+              "avgReturn": 0.04302807150649368,
+              "totalPnl": 469840.7071010865
+            }
+          ],
+          "rsi14": [
+            {
+              "bucket": "RSI 40-60",
+              "n": 893,
+              "winRate": 0.3113101903695409,
+              "avgReturn": 0.014291424147052235,
+              "totalPnl": 1218627.3874977275
+            },
+            {
+              "bucket": "RSI<40",
+              "n": 42,
+              "winRate": 0.47619047619047616,
+              "avgReturn": 0.0011275543408287851,
+              "totalPnl": 2829.7284141454875
+            },
+            {
+              "bucket": "RSI>60",
+              "n": 169,
+              "winRate": 0.35502958579881655,
+              "avgReturn": 0.04852934409541592,
+              "totalPnl": 764799.3799044921
+            }
+          ],
+          "extensionAboveSma50": [
+            {
+              "bucket": ">5% above",
+              "n": 123,
+              "winRate": 0.3902439024390244,
+              "avgReturn": 0.05515732027017639,
+              "totalPnl": 647379.8538365265
+            },
+            {
+              "bucket": "0-5% above",
+              "n": 613,
+              "winRate": 0.30179445350734097,
+              "avgReturn": 0.01639418607076503,
+              "totalPnl": 920019.8541133722
+            },
+            {
+              "bucket": "below SMA50",
+              "n": 368,
+              "winRate": 0.33967391304347827,
+              "avgReturn": 0.011350738432464893,
+              "totalPnl": 418856.7878664648
+            }
+          ],
+          "atrPercent": [
+            {
+              "bucket": "ATR 1.5-2.5%",
+              "n": 637,
+              "winRate": 0.3092621664050236,
+              "avgReturn": 0.011936719817783948,
+              "totalPnl": 821193.3433880634
+            },
+            {
+              "bucket": "ATR<1.5%",
+              "n": 41,
+              "winRate": 0.34146341463414637,
+              "avgReturn": 0.008708719707708352,
+              "totalPnl": 30383.625324900306
+            },
+            {
+              "bucket": "ATR>2.5%",
+              "n": 426,
+              "winRate": 0.34507042253521125,
+              "avgReturn": 0.030634530905665095,
+              "totalPnl": 1134679.5271034008
+            }
+          ]
+        },
+        "test": {
+          "regimeAtEntry": [
+            {
+              "bucket": "bear",
+              "n": 153,
+              "winRate": 0.35947712418300654,
+              "avgReturn": -0.000010433198588150605,
+              "totalPnl": -16282.099185208383
+            },
+            {
+              "bucket": "bull",
+              "n": 188,
+              "winRate": 0.22872340425531915,
+              "avgReturn": -0.004807677528478896,
+              "totalPnl": -94710.95325602828
+            },
+            {
+              "bucket": "side",
+              "n": 91,
+              "winRate": 0.3076923076923077,
+              "avgReturn": -0.007919528647054336,
+              "totalPnl": -69853.78662674905
+            }
+          ],
+          "adx": [
+            {
+              "bucket": "ADX 20-30",
+              "n": 172,
+              "winRate": 0.32558139534883723,
+              "avgReturn": -0.003033460460341231,
+              "totalPnl": -63128.74908563841
+            },
+            {
+              "bucket": "ADX<20",
+              "n": 219,
+              "winRate": 0.2694063926940639,
+              "avgReturn": -0.002698440325128671,
+              "totalPnl": -69589.65543434788
+            },
+            {
+              "bucket": "ADX>30",
+              "n": 41,
+              "winRate": 0.2682926829268293,
+              "avgReturn": -0.012522027591172998,
+              "totalPnl": -48128.43454799942
+            }
+          ],
+          "rsi14": [
+            {
+              "bucket": "RSI 40-60",
+              "n": 313,
+              "winRate": 0.2747603833865815,
+              "avgReturn": -0.00141155932906589,
+              "totalPnl": -70256.79975526192
+            },
+            {
+              "bucket": "RSI<40",
+              "n": 14,
+              "winRate": 0.14285714285714285,
+              "avgReturn": -0.005494458348385241,
+              "totalPnl": -10615.092124199859
+            },
+            {
+              "bucket": "RSI>60",
+              "n": 105,
+              "winRate": 0.3619047619047619,
+              "avgReturn": -0.010546440711856637,
+              "totalPnl": -99974.94718852393
+            }
+          ],
+          "extensionAboveSma50": [
+            {
+              "bucket": ">5% above",
+              "n": 48,
+              "winRate": 0.4375,
+              "avgReturn": -0.0032138287303821954,
+              "totalPnl": -15079.245311159408
+            },
+            {
+              "bucket": "0-5% above",
+              "n": 282,
+              "winRate": 0.2553191489361702,
+              "avgReturn": -0.004931839688526182,
+              "totalPnl": -143325.70448890235
+            },
+            {
+              "bucket": "below SMA50",
+              "n": 102,
+              "winRate": 0.3235294117647059,
+              "avgReturn": -0.0007948450038944605,
+              "totalPnl": -22441.889267923936
+            }
+          ],
+          "atrPercent": [
+            {
+              "bucket": "ATR 1.5-2.5%",
+              "n": 300,
+              "winRate": 0.27,
+              "avgReturn": -0.003762340784308226,
+              "totalPnl": -127709.88611732684
+            },
+            {
+              "bucket": "ATR<1.5%",
+              "n": 33,
+              "winRate": 0.30303030303030304,
+              "avgReturn": 0.0031396037569793368,
+              "totalPnl": 9014.17067575526
+            },
+            {
+              "bucket": "ATR>2.5%",
+              "n": 99,
+              "winRate": 0.35353535353535354,
+              "avgReturn": -0.006070923740482968,
+              "totalPnl": -62151.12362641413
+            }
+          ]
+        }
+      }
+    },
+    "trend": {
+      "name": "Trend following",
+      "params": {
+        "trendLen": 100,
+        "adxMin": 15,
+        "trailAtr": 3.5
+      },
+      "parts": {
+        "train": {
+          "trades": 416,
+          "perStockPerYear": 6.933333333333334,
+          "reasons": [
+            {
+              "reason": "stop",
+              "share": 0.6923076923076923,
+              "n": 288,
+              "winRate": 0.5069444444444444,
+              "avgReturn": 0.04505639963469892,
+              "totalPnl": 1374609.5982216466
+            },
+            {
+              "reason": "stop-gap",
+              "share": 0.06490384615384616,
+              "n": 27,
+              "winRate": 0.4444444444444444,
+              "avgReturn": 0.01222346124104046,
+              "totalPnl": 30217.112323650435
+            },
+            {
+              "reason": "signal",
+              "share": 0.1875,
+              "n": 78,
+              "winRate": 0.05128205128205128,
+              "avgReturn": -0.037863357433565566,
+              "totalPnl": -366414.7448847741
+            },
+            {
+              "reason": "end",
+              "share": 0.055288461538461536,
+              "n": 23,
+              "winRate": 0.9130434782608695,
+              "avgReturn": 0.05414260232192802,
+              "totalPnl": 176673.06688710037
+            }
+          ],
+          "holding": [
+            {
+              "bucket": "1-5d",
+              "n": 25,
+              "winRate": 0.12,
+              "avgReturn": -0.02866341815061288,
+              "totalPnl": -86997.56904896148
+            },
+            {
+              "bucket": "6-30d",
+              "n": 176,
+              "winRate": 0.11363636363636363,
+              "avgReturn": -0.045191347794029973,
+              "totalPnl": -997506.1668095206
+            },
+            {
+              "bucket": "31-90d",
+              "n": 173,
+              "winRate": 0.6878612716763006,
+              "avgReturn": 0.04594065750253522,
+              "totalPnl": 902869.7790239014
+            },
+            {
+              "bucket": "91d+",
+              "n": 42,
+              "winRate": 0.9761904761904762,
+              "avgReturn": 0.2933510342729432,
+              "totalPnl": 1396718.9893822037
+            }
+          ],
+          "stopShare": 0.7572115384615384,
+          "avgMFE": 0.12659684242184202,
+          "avgMAE": -0.045899874976906285,
+          "losersThatWereUp3pct": 0.49356223175965663,
+          "stopExits": {
+            "n": 315,
+            "meanReturn20dAfterStop": 0.005827824745501415,
+            "shareRecovered": 0.5396825396825397
+          },
+          "avgReturnWinners": 0.12504002932649827,
+          "avgReturnLosers": -0.04842966027837587,
+          "explicitFeesPaid": 100105.42488943697
+        },
+        "val": {
+          "trades": 301,
+          "perStockPerYear": 5.016666666666667,
+          "reasons": [
+            {
+              "reason": "stop",
+              "share": 0.6578073089700996,
+              "n": 198,
+              "winRate": 0.45454545454545453,
+              "avgReturn": 0.025510114277956603,
+              "totalPnl": 523687.4642974789
+            },
+            {
+              "reason": "signal",
+              "share": 0.23255813953488372,
+              "n": 70,
+              "winRate": 0.08571428571428572,
+              "avgReturn": -0.024130615172480857,
+              "totalPnl": -185081.70167092409
+            },
+            {
+              "reason": "stop-gap",
+              "share": 0.08970099667774087,
+              "n": 27,
+              "winRate": 0.5185185185185185,
+              "avgReturn": 0.01949852828448751,
+              "totalPnl": 60226.37083882534
+            },
+            {
+              "reason": "end",
+              "share": 0.019933554817275746,
+              "n": 6,
+              "winRate": 0.8333333333333334,
+              "avgReturn": 0.10781779109980856,
+              "totalPnl": 68011.73168617509
+            }
+          ],
+          "holding": [
+            {
+              "bucket": "1-5d",
+              "n": 17,
+              "winRate": 0.11764705882352941,
+              "avgReturn": -0.027175618820208552,
+              "totalPnl": -46700.40413382542
+            },
+            {
+              "bucket": "6-30d",
+              "n": 140,
+              "winRate": 0.07142857142857142,
+              "avgReturn": -0.034075368223712876,
+              "totalPnl": -496354.61714220414
+            },
+            {
+              "bucket": "31-90d",
+              "n": 106,
+              "winRate": 0.6132075471698113,
+              "avgReturn": 0.021729029756442395,
+              "totalPnl": 248553.40236788508
+            },
+            {
+              "bucket": "91d+",
+              "n": 38,
+              "winRate": 1,
+              "avgReturn": 0.19643385506111088,
+              "totalPnl": 761345.4840596998
+            }
+          ],
+          "stopShare": 0.7475083056478405,
+          "avgMFE": 0.08749822754845085,
+          "avgMAE": -0.03680411216383265,
+          "losersThatWereUp3pct": 0.41935483870967744,
+          "stopExits": {
+            "n": 225,
+            "meanReturn20dAfterStop": 0.01647159701301764,
+            "shareRecovered": 0.5866666666666667
+          },
+          "avgReturnWinners": 0.09666704232222945,
+          "avgReturnLosers": -0.03538431877319695,
+          "explicitFeesPaid": 63729.04215020177
+        },
+        "test": {
+          "trades": 252,
+          "perStockPerYear": 4.2,
+          "reasons": [
+            {
+              "reason": "stop",
+              "share": 0.5952380952380952,
+              "n": 150,
+              "winRate": 0.32666666666666666,
+              "avgReturn": -0.010064556399385157,
+              "totalPnl": -147240.03633178578
+            },
+            {
+              "reason": "signal",
+              "share": 0.19047619047619047,
+              "n": 48,
+              "winRate": 0.041666666666666664,
+              "avgReturn": -0.032344479523532504,
+              "totalPnl": -144879.4276059295
+            },
+            {
+              "reason": "end",
+              "share": 0.09523809523809523,
+              "n": 24,
+              "winRate": 0.7083333333333334,
+              "avgReturn": 0.03813048078093915,
+              "totalPnl": 77104.69525060513
+            },
+            {
+              "reason": "stop-gap",
+              "share": 0.11904761904761904,
+              "n": 30,
+              "winRate": 0.2,
+              "avgReturn": -0.03937409758080517,
+              "totalPnl": -112438.25149012468
+            }
+          ],
+          "holding": [
+            {
+              "bucket": "1-5d",
+              "n": 17,
+              "winRate": 0.058823529411764705,
+              "avgReturn": -0.03592369523481191,
+              "totalPnl": -53594.62881778917
+            },
+            {
+              "bucket": "6-30d",
+              "n": 132,
+              "winRate": 0.10606060606060606,
+              "avgReturn": -0.03732137873555169,
+              "totalPnl": -467801.8503083821
+            },
+            {
+              "bucket": "31-90d",
+              "n": 89,
+              "winRate": 0.5168539325842697,
+              "avgReturn": 0.011781443244465851,
+              "totalPnl": 90018.59448849988
+            },
+            {
+              "bucket": "91d+",
+              "n": 14,
+              "winRate": 0.9285714285714286,
+              "avgReturn": 0.08287617840058689,
+              "totalPnl": 103924.8644604367
+            }
+          ],
+          "stopShare": 0.7142857142857143,
+          "avgMFE": 0.06011104018106575,
+          "avgMAE": -0.041567467998810524,
+          "losersThatWereUp3pct": 0.4044943820224719,
+          "stopExits": {
+            "n": 180,
+            "meanReturn20dAfterStop": -0.00201043270975016,
+            "shareRecovered": 0.4444444444444444
+          },
+          "avgReturnWinners": 0.055410100942468295,
+          "avgReturnLosers": -0.041734029974503394,
+          "explicitFeesPaid": 45975.76965439715
+        }
+      },
+      "signalForward": {
+        "train": [
+          {
+            "horizon": 5,
+            "signalDays": 12069,
+            "signalMean": 0.0025022022061899087,
+            "signalMedian": 0.0006131207847945852,
+            "signalHitRate": 0.507001408567404,
+            "allDaysMean": 0.002960212427609836,
+            "allDaysHitRate": 0.5233076263924593
+          },
+          {
+            "horizon": 20,
+            "signalDays": 12069,
+            "signalMean": 0.0135798850590274,
+            "signalMedian": 0.007564736688973062,
+            "signalHitRate": 0.5392327450492999,
+            "allDaysMean": 0.016246013555142106,
+            "allDaysHitRate": 0.5658526135389889
+          },
+          {
+            "horizon": 60,
+            "signalDays": 12069,
+            "signalMean": 0.04999272406554276,
+            "signalMedian": 0.03746530989824248,
+            "signalHitRate": 0.6168696660866684,
+            "allDaysMean": 0.05058287969935674,
+            "allDaysHitRate": 0.6227934875749785
+          }
+        ],
+        "val": [
+          {
+            "horizon": 5,
+            "signalDays": 8442,
+            "signalMean": 0.0021149702992982024,
+            "signalMedian": 0.0015738752195312289,
+            "signalHitRate": 0.5235726131248519,
+            "allDaysMean": 0.00234803499454575,
+            "allDaysHitRate": 0.5311111111111111
+          },
+          {
+            "horizon": 20,
+            "signalDays": 8442,
+            "signalMean": 0.012733657917764896,
+            "signalMedian": 0.011745393852683583,
+            "signalHitRate": 0.5739161336176262,
+            "allDaysMean": 0.013891136746122072,
+            "allDaysHitRate": 0.5839730639730639
+          },
+          {
+            "horizon": 60,
+            "signalDays": 8442,
+            "signalMean": 0.04187593758250579,
+            "signalMedian": 0.03531513782178386,
+            "signalHitRate": 0.6282871357498223,
+            "allDaysMean": 0.04444226996165774,
+            "allDaysHitRate": 0.6468013468013468
+          }
+        ],
+        "test": [
+          {
+            "horizon": 5,
+            "signalDays": 5401,
+            "signalMean": -0.0013477535646730192,
+            "signalMedian": -0.001677852348993314,
+            "signalHitRate": 0.47231994075171263,
+            "allDaysMean": 0.0004943352092871217,
+            "allDaysHitRate": 0.489159891598916
+          },
+          {
+            "horizon": 20,
+            "signalDays": 5124,
+            "signalMean": -0.008493350779247805,
+            "signalMedian": -0.006832933649524309,
+            "signalHitRate": 0.46174863387978143,
+            "allDaysMean": 0.003095245726597108,
+            "allDaysHitRate": 0.5037735849056604
+          },
+          {
+            "horizon": 60,
+            "signalDays": 4938,
+            "signalMean": -0.018918647303523113,
+            "signalMedian": -0.01715116197676042,
+            "signalHitRate": 0.4258809234507898,
+            "allDaysMean": 0.004678356237594008,
+            "allDaysHitRate": 0.5014492753623189
+          }
+        ]
+      },
+      "randomControl": {
+        "train": {
+          "actualAvgReturn": 0.40502834418254097,
+          "randomEntryMean": 0.18886035782215133,
+          "randomP5": 0.11745980008981638,
+          "randomP95": 0.26733255872493694,
+          "actualPercentileVsRandom": 1
+        },
+        "val": {
+          "actualAvgReturn": 0.15561462171718504,
+          "randomEntryMean": 0.0889184732145134,
+          "randomP5": 0.0490925108636432,
+          "randomP95": 0.12994234151760026,
+          "actualPercentileVsRandom": 1
+        },
+        "test": {
+          "actualAvgReturn": -0.10915100672574492,
+          "randomEntryMean": -0.06586933921318198,
+          "randomP5": -0.09278773523443308,
+          "randomP95": -0.04030835854643047,
+          "actualPercentileVsRandom": 0
+        }
+      },
+      "entryConditions": {
+        "trainPlusVal": {
+          "regimeAtEntry": [
+            {
+              "bucket": "bear",
+              "n": 48,
+              "winRate": 0.625,
+              "avgReturn": 0.09728660696341633,
+              "totalPnl": 472458.9179925886
+            },
+            {
+              "bucket": "bull",
+              "n": 613,
+              "winRate": 0.4094616639477977,
+              "avgReturn": 0.02044732789872303,
+              "totalPnl": 1358789.892822806
+            },
+            {
+              "bucket": "side",
+              "n": 56,
+              "winRate": 0.30357142857142855,
+              "avgReturn": -0.01911657212556836,
+              "totalPnl": -149319.9131162165
+            }
+          ],
+          "adx": [
+            {
+              "bucket": "ADX 20-30",
+              "n": 324,
+              "winRate": 0.4166666666666667,
+              "avgReturn": 0.022139871860458467,
+              "totalPnl": 810476.6905316681
+            },
+            {
+              "bucket": "ADX<20",
+              "n": 317,
+              "winRate": 0.43217665615141954,
+              "avgReturn": 0.025989116608863567,
+              "totalPnl": 746777.1758008461
+            },
+            {
+              "bucket": "ADX>30",
+              "n": 76,
+              "winRate": 0.34210526315789475,
+              "avgReturn": 0.009494376964882567,
+              "totalPnl": 124675.03136666461
+            }
+          ],
+          "rsi14": [
+            {
+              "bucket": "RSI 40-60",
+              "n": 367,
+              "winRate": 0.4087193460490463,
+              "avgReturn": 0.02244165005923281,
+              "totalPnl": 923696.4304366667
+            },
+            {
+              "bucket": "RSI<40",
+              "n": 54,
+              "winRate": 0.3888888888888889,
+              "avgReturn": 0.016570223161827997,
+              "totalPnl": 148717.1281493297
+            },
+            {
+              "bucket": "RSI>60",
+              "n": 296,
+              "winRate": 0.42905405405405406,
+              "avgReturn": 0.023657309035987242,
+              "totalPnl": 609515.3391131822
+            }
+          ],
+          "extensionAboveSma50": [
+            {
+              "bucket": ">5% above",
+              "n": 218,
+              "winRate": 0.42201834862385323,
+              "avgReturn": 0.024786970486611742,
+              "totalPnl": 551156.7265856251
+            },
+            {
+              "bucket": "0-5% above",
+              "n": 316,
+              "winRate": 0.45569620253164556,
+              "avgReturn": 0.03084038900574174,
+              "totalPnl": 992897.966129637
+            },
+            {
+              "bucket": "below SMA50",
+              "n": 183,
+              "winRate": 0.33879781420765026,
+              "avgReturn": 0.005378790192533436,
+              "totalPnl": 137874.20498391683
+            }
+          ],
+          "atrPercent": [
+            {
+              "bucket": "ATR 1.5-2.5%",
+              "n": 402,
+              "winRate": 0.40298507462686567,
+              "avgReturn": 0.016456767937699075,
+              "totalPnl": 687731.9819267136
+            },
+            {
+              "bucket": "ATR<1.5%",
+              "n": 23,
+              "winRate": 0.34782608695652173,
+              "avgReturn": 0.015623320791171135,
+              "totalPnl": 36451.19700842854
+            },
+            {
+              "bucket": "ATR>2.5%",
+              "n": 292,
+              "winRate": 0.4383561643835616,
+              "avgReturn": 0.031364671260196604,
+              "totalPnl": 957745.7187640362
+            }
+          ]
+        },
+        "test": {
+          "regimeAtEntry": [
+            {
+              "bucket": "bear",
+              "n": 78,
+              "winRate": 0.28205128205128205,
+              "avgReturn": -0.010078284097574965,
+              "totalPnl": -83727.35337219281
+            },
+            {
+              "bucket": "bull",
+              "n": 115,
+              "winRate": 0.30434782608695654,
+              "avgReturn": -0.014300584492752006,
+              "totalPnl": -158910.25863540132
+            },
+            {
+              "bucket": "side",
+              "n": 59,
+              "winRate": 0.288135593220339,
+              "avgReturn": -0.015214177787146135,
+              "totalPnl": -84815.40816964071
+            }
+          ],
+          "adx": [
+            {
+              "bucket": "ADX 20-30",
+              "n": 113,
+              "winRate": 0.2920353982300885,
+              "avgReturn": -0.012505701230481493,
+              "totalPnl": -142829.3476237675
+            },
+            {
+              "bucket": "ADX<20",
+              "n": 115,
+              "winRate": 0.26956521739130435,
+              "avgReturn": -0.015346559756212984,
+              "totalPnl": -169346.80778840795
+            },
+            {
+              "bucket": "ADX>30",
+              "n": 24,
+              "winRate": 0.4166666666666667,
+              "avgReturn": -0.006262968946252025,
+              "totalPnl": -15276.864765059421
+            }
+          ],
+          "rsi14": [
+            {
+              "bucket": "RSI 40-60",
+              "n": 92,
+              "winRate": 0.1956521739130435,
+              "avgReturn": -0.0161329523104665,
+              "totalPnl": -146275.38733763917
+            },
+            {
+              "bucket": "RSI<40",
+              "n": 14,
+              "winRate": 0.21428571428571427,
+              "avgReturn": -0.018841019013009476,
+              "totalPnl": -26639.409761898292
+            },
+            {
+              "bucket": "RSI>60",
+              "n": 146,
+              "winRate": 0.363013698630137,
+              "avgReturn": -0.010823999910780133,
+              "totalPnl": -154538.22307769745
+            }
+          ],
+          "extensionAboveSma50": [
+            {
+              "bucket": ">5% above",
+              "n": 91,
+              "winRate": 0.3626373626373626,
+              "avgReturn": -0.01431812397583855,
+              "totalPnl": -126215.68911138584
+            },
+            {
+              "bucket": "0-5% above",
+              "n": 121,
+              "winRate": 0.2644628099173554,
+              "avgReturn": -0.01396066406573419,
+              "totalPnl": -165299.5033336316
+            },
+            {
+              "bucket": "below SMA50",
+              "n": 40,
+              "winRate": 0.225,
+              "avgReturn": -0.008403005799095118,
+              "totalPnl": -35937.827732217396
+            }
+          ],
+          "atrPercent": [
+            {
+              "bucket": "ATR 1.5-2.5%",
+              "n": 172,
+              "winRate": 0.3313953488372093,
+              "avgReturn": -0.008596715985433798,
+              "totalPnl": -154799.6153276069
+            },
+            {
+              "bucket": "ATR<1.5%",
+              "n": 16,
+              "winRate": 0.375,
+              "avgReturn": 0.008977972086152957,
+              "totalPnl": 10589.122407701769
+            },
+            {
+              "bucket": "ATR>2.5%",
+              "n": 64,
+              "winRate": 0.171875,
+              "avgReturn": -0.03114566046254351,
+              "totalPnl": -183242.52725732964
+            }
+          ]
+        }
+      }
+    },
+    "momentum": {
+      "name": "Momentum breakout",
+      "params": {
+        "lookback": 60,
+        "breakout": 55,
+        "trailAtr": 4
+      },
+      "parts": {
+        "train": {
+          "trades": 241,
+          "perStockPerYear": 4.016666666666667,
+          "reasons": [
+            {
+              "reason": "signal",
+              "share": 0.2572614107883817,
+              "n": 62,
+              "winRate": 0.46774193548387094,
+              "avgReturn": 0.03219131197872126,
+              "totalPnl": 237563.00550720072
+            },
+            {
+              "reason": "stop",
+              "share": 0.6016597510373444,
+              "n": 145,
+              "winRate": 0.38620689655172413,
+              "avgReturn": 0.0258238369523899,
+              "totalPnl": 392489.5853368271
+            },
+            {
+              "reason": "end",
+              "share": 0.06639004149377593,
+              "n": 16,
+              "winRate": 0.875,
+              "avgReturn": 0.029629088062271318,
+              "totalPnl": 54515.29640640022
+            },
+            {
+              "reason": "stop-gap",
+              "share": 0.07468879668049792,
+              "n": 18,
+              "winRate": 0.3333333333333333,
+              "avgReturn": 0.00715115347143675,
+              "totalPnl": -30463.10861384972
+            }
+          ],
+          "holding": [
+            {
+              "bucket": "1-5d",
+              "n": 7,
+              "winRate": 0.42857142857142855,
+              "avgReturn": -0.04645090792878736,
+              "totalPnl": -57517.93658512979
+            },
+            {
+              "bucket": "6-30d",
+              "n": 75,
+              "winRate": 0.10666666666666667,
+              "avgReturn": -0.06842406358904965,
+              "totalPnl": -571504.6040415918
+            },
+            {
+              "bucket": "31-90d",
+              "n": 120,
+              "winRate": 0.4666666666666667,
+              "avgReturn": 0.009611504198626364,
+              "totalPnl": 135909.99936533807
+            },
+            {
+              "bucket": "91d+",
+              "n": 39,
+              "winRate": 0.9743589743589743,
+              "avgReturn": 0.2729919100796032,
+              "totalPnl": 1147217.3198979618
+            }
+          ],
+          "stopShare": 0.6763485477178424,
+          "avgMFE": 0.14055339822555094,
+          "avgMAE": -0.05789599564492233,
+          "losersThatWereUp3pct": 0.5882352941176471,
+          "stopExits": {
+            "n": 163,
+            "meanReturn20dAfterStop": 0.011833449276235697,
+            "shareRecovered": 0.50920245398773
+          },
+          "avgReturnWinners": 0.14314263042936587,
+          "avgReturnLosers": -0.06387406119723496,
+          "explicitFeesPaid": 53874.910569556145
+        },
+        "val": {
+          "trades": 159,
+          "perStockPerYear": 2.65,
+          "reasons": [
+            {
+              "reason": "stop",
+              "share": 0.6729559748427673,
+              "n": 107,
+              "winRate": 0.3177570093457944,
+              "avgReturn": 0.00970281577178136,
+              "totalPnl": 91158.30729088362
+            },
+            {
+              "reason": "signal",
+              "share": 0.2641509433962264,
+              "n": 42,
+              "winRate": 0.5476190476190477,
+              "avgReturn": 0.03718439356934599,
+              "totalPnl": 142709.1240291005
+            },
+            {
+              "reason": "stop-gap",
+              "share": 0.03773584905660377,
+              "n": 6,
+              "winRate": 0.3333333333333333,
+              "avgReturn": -0.004343737343891656,
+              "totalPnl": -1362.9577539749298
+            },
+            {
+              "reason": "end",
+              "share": 0.025157232704402517,
+              "n": 4,
+              "winRate": 0.75,
+              "avgReturn": 0.0456582084165056,
+              "totalPnl": 19061.05251157505
+            }
+          ],
+          "holding": [
+            {
+              "bucket": "1-5d",
+              "n": 5,
+              "winRate": 0,
+              "avgReturn": -0.06325400918641105,
+              "totalPnl": -34485.333027537185
+            },
+            {
+              "bucket": "6-30d",
+              "n": 48,
+              "winRate": 0.0625,
+              "avgReturn": -0.046651336732647854,
+              "totalPnl": -236255.0236891805
+            },
+            {
+              "bucket": "31-90d",
+              "n": 74,
+              "winRate": 0.36486486486486486,
+              "avgReturn": -0.001025929278124548,
+              "totalPnl": -13527.028606403095
+            },
+            {
+              "bucket": "91d+",
+              "n": 32,
+              "winRate": 1,
+              "avgReturn": 0.16837403758675562,
+              "totalPnl": 535832.9114007049
+            }
+          ],
+          "stopShare": 0.710691823899371,
+          "avgMFE": 0.10527378635619966,
+          "avgMAE": -0.04520419654022685,
+          "losersThatWereUp3pct": 0.5670103092783505,
+          "stopExits": {
+            "n": 113,
+            "meanReturn20dAfterStop": 0.02306135720745297,
+            "shareRecovered": 0.5663716814159292
+          },
+          "avgReturnWinners": 0.11024613659207895,
+          "avgReturnLosers": -0.04204890970735139,
+          "explicitFeesPaid": 32620.37451489246
+        },
+        "test": {
+          "trades": 150,
+          "perStockPerYear": 2.5,
+          "reasons": [
+            {
+              "reason": "stop",
+              "share": 0.4866666666666667,
+              "n": 73,
+              "winRate": 0.3287671232876712,
+              "avgReturn": -0.02084393293587413,
+              "totalPnl": -144658.0126679415
+            },
+            {
+              "reason": "end",
+              "share": 0.14,
+              "n": 21,
+              "winRate": 0.5714285714285714,
+              "avgReturn": 0.02194527020068699,
+              "totalPnl": 38755.815521700264
+            },
+            {
+              "reason": "signal",
+              "share": 0.24666666666666667,
+              "n": 37,
+              "winRate": 0.16216216216216217,
+              "avgReturn": -0.020348695212602286,
+              "totalPnl": -66773.08756448973
+            },
+            {
+              "reason": "stop-gap",
+              "share": 0.12666666666666668,
+              "n": 19,
+              "winRate": 0.05263157894736842,
+              "avgReturn": -0.06485072037921329,
+              "totalPnl": -113879.07482249985
+            }
+          ],
+          "holding": [
+            {
+              "bucket": "1-5d",
+              "n": 5,
+              "winRate": 0,
+              "avgReturn": -0.049806871082951634,
+              "totalPnl": -22335.950108685196
+            },
+            {
+              "bucket": "6-30d",
+              "n": 59,
+              "winRate": 0.11864406779661017,
+              "avgReturn": -0.046786177308484854,
+              "totalPnl": -262904.49735066923
+            },
+            {
+              "bucket": "31-90d",
+              "n": 77,
+              "winRate": 0.36363636363636365,
+              "avgReturn": -0.010231353122892379,
+              "totalPnl": -72185.24059999826
+            },
+            {
+              "bucket": "91d+",
+              "n": 9,
+              "winRate": 0.8888888888888888,
+              "avgReturn": 0.08349012965581729,
+              "totalPnl": 70871.328526122
+            }
+          ],
+          "stopShare": 0.6133333333333333,
+          "avgMFE": 0.06091868963057741,
+          "avgMAE": -0.05089712592671622,
+          "losersThatWereUp3pct": 0.5046728971962616,
+          "stopExits": {
+            "n": 92,
+            "meanReturn20dAfterStop": 0.003819255235876288,
+            "shareRecovered": 0.532608695652174
+          },
+          "avgReturnWinners": 0.055059620610253567,
+          "avgReturnLosers": -0.05059238809735163,
+          "explicitFeesPaid": 27387.533796353113
+        }
+      },
+      "signalForward": {
+        "train": [
+          {
+            "horizon": 5,
+            "signalDays": 1370,
+            "signalMean": 0.0026803639043312876,
+            "signalMedian": 0.0002913229612614421,
+            "signalHitRate": 0.5021897810218978,
+            "allDaysMean": 0.002960212427609836,
+            "allDaysHitRate": 0.5233076263924593
+          },
+          {
+            "horizon": 20,
+            "signalDays": 1370,
+            "signalMean": 0.016063919043841857,
+            "signalMedian": 0.00849422307826908,
+            "signalHitRate": 0.5481751824817518,
+            "allDaysMean": 0.016246013555142106,
+            "allDaysHitRate": 0.5658526135389889
+          },
+          {
+            "horizon": 60,
+            "signalDays": 1370,
+            "signalMean": 0.052924342383002254,
+            "signalMedian": 0.038934004493456964,
+            "signalHitRate": 0.6284671532846715,
+            "allDaysMean": 0.05058287969935674,
+            "allDaysHitRate": 0.6227934875749785
+          }
+        ],
+        "val": [
+          {
+            "horizon": 5,
+            "signalDays": 930,
+            "signalMean": -0.0023612541969610336,
+            "signalMedian": -0.0017380234402580852,
+            "signalHitRate": 0.4645161290322581,
+            "allDaysMean": 0.00234803499454575,
+            "allDaysHitRate": 0.5311111111111111
+          },
+          {
+            "horizon": 20,
+            "signalDays": 930,
+            "signalMean": 0.009337173476947508,
+            "signalMedian": 0.007170407168832993,
+            "signalHitRate": 0.5451612903225806,
+            "allDaysMean": 0.013891136746122072,
+            "allDaysHitRate": 0.5839730639730639
+          },
+          {
+            "horizon": 60,
+            "signalDays": 930,
+            "signalMean": 0.040139421705255786,
+            "signalMedian": 0.0372886193553873,
+            "signalHitRate": 0.6225806451612903,
+            "allDaysMean": 0.04444226996165774,
+            "allDaysHitRate": 0.6468013468013468
+          }
+        ],
+        "test": [
+          {
+            "horizon": 5,
+            "signalDays": 577,
+            "signalMean": -0.004055582065230185,
+            "signalMedian": -0.0050407134548274835,
+            "signalHitRate": 0.42807625649913345,
+            "allDaysMean": 0.0004943352092871217,
+            "allDaysHitRate": 0.489159891598916
+          },
+          {
+            "horizon": 20,
+            "signalDays": 527,
+            "signalMean": -0.008136028150214344,
+            "signalMedian": -0.007058001397624025,
+            "signalHitRate": 0.4497153700189753,
+            "allDaysMean": 0.003095245726597108,
+            "allDaysHitRate": 0.5037735849056604
+          },
+          {
+            "horizon": 60,
+            "signalDays": 510,
+            "signalMean": -0.021663280965365614,
+            "signalMedian": -0.01716451888108439,
+            "signalHitRate": 0.43529411764705883,
+            "allDaysMean": 0.004678356237594008,
+            "allDaysHitRate": 0.5014492753623189
+          }
+        ]
+      },
+      "randomControl": {
+        "train": {
+          "actualAvgReturn": 0.21803492621219292,
+          "randomEntryMean": 0.29643382615580266,
+          "randomP5": 0.1839131764531853,
+          "randomP95": 0.39156753957308527,
+          "actualPercentileVsRandom": 0.08
+        },
+        "val": {
+          "actualAvgReturn": 0.08385517535919475,
+          "randomEntryMean": 0.10480046613070117,
+          "randomP5": 0.05542536380390888,
+          "randomP95": 0.1530447796068391,
+          "actualPercentileVsRandom": 0.25
+        },
+        "test": {
+          "actualAvgReturn": -0.09551811984441025,
+          "randomEntryMean": -0.04144630197794834,
+          "randomP5": -0.07302586588709797,
+          "randomP95": -0.006579822410992446,
+          "actualPercentileVsRandom": 0
+        }
+      },
+      "entryConditions": {
+        "trainPlusVal": {
+          "regimeAtEntry": [
+            {
+              "bucket": "bear",
+              "n": 33,
+              "winRate": 0.6666666666666666,
+              "avgReturn": 0.10454337177481718,
+              "totalPnl": 352768.13815407065
+            },
+            {
+              "bucket": "bull",
+              "n": 337,
+              "winRate": 0.4094955489614243,
+              "avgReturn": 0.01830524590053007,
+              "totalPnl": 623202.2586418511
+            },
+            {
+              "bucket": "side",
+              "n": 30,
+              "winRate": 0.23333333333333334,
+              "avgReturn": -0.017305967923077894,
+              "totalPnl": -70300.09208175894
+            }
+          ],
+          "adx": [
+            {
+              "bucket": "ADX 20-30",
+              "n": 169,
+              "winRate": 0.4319526627218935,
+              "avgReturn": 0.024398256989478773,
+              "totalPnl": 443748.40671276173
+            },
+            {
+              "bucket": "ADX<20",
+              "n": 195,
+              "winRate": 0.40512820512820513,
+              "avgReturn": 0.020325960510832585,
+              "totalPnl": 365272.05607898504
+            },
+            {
+              "bucket": "ADX>30",
+              "n": 36,
+              "winRate": 0.4166666666666667,
+              "avgReturn": 0.028132010236694302,
+              "totalPnl": 96649.84192241618
+            }
+          ],
+          "rsi14": [
+            {
+              "bucket": "RSI 40-60",
+              "n": 6,
+              "winRate": 0.3333333333333333,
+              "avgReturn": 0.10914024051619624,
+              "totalPnl": 54098.647989009114
+            },
+            {
+              "bucket": "RSI>60",
+              "n": 394,
+              "winRate": 0.41878172588832485,
+              "avgReturn": 0.021433448366137278,
+              "totalPnl": 851571.6567251536
+            }
+          ],
+          "extensionAboveSma50": [
+            {
+              "bucket": ">5% above",
+              "n": 329,
+              "winRate": 0.4194528875379939,
+              "avgReturn": 0.024397621399857905,
+              "totalPnl": 789579.8527429427
+            },
+            {
+              "bucket": "0-5% above",
+              "n": 71,
+              "winRate": 0.4084507042253521,
+              "avgReturn": 0.015109896602845285,
+              "totalPnl": 116090.45197121982
+            }
+          ],
+          "atrPercent": [
+            {
+              "bucket": "ATR 1.5-2.5%",
+              "n": 233,
+              "winRate": 0.4248927038626609,
+              "avgReturn": 0.017416779999033006,
+              "totalPnl": 427630.04409531754
+            },
+            {
+              "bucket": "ATR<1.5%",
+              "n": 19,
+              "winRate": 0.42105263157894735,
+              "avgReturn": 0.010441909074556876,
+              "totalPnl": 22043.48338091829
+            },
+            {
+              "bucket": "ATR>2.5%",
+              "n": 148,
+              "winRate": 0.40540540540540543,
+              "avgReturn": 0.03272374383218916,
+              "totalPnl": 455996.77723792667
+            }
+          ]
+        },
+        "test": {
+          "regimeAtEntry": [
+            {
+              "bucket": "bear",
+              "n": 51,
+              "winRate": 0.2549019607843137,
+              "avgReturn": -0.02691036967024927,
+              "totalPnl": -130948.24879848328
+            },
+            {
+              "bucket": "bull",
+              "n": 63,
+              "winRate": 0.31746031746031744,
+              "avgReturn": -0.01579248958051313,
+              "totalPnl": -95041.76539865056
+            },
+            {
+              "bucket": "side",
+              "n": 36,
+              "winRate": 0.2777777777777778,
+              "avgReturn": -0.01884628176168561,
+              "totalPnl": -60564.3453360969
+            }
+          ],
+          "adx": [
+            {
+              "bucket": "ADX 20-30",
+              "n": 79,
+              "winRate": 0.31645569620253167,
+              "avgReturn": -0.018801539239453238,
+              "totalPnl": -138554.12994788552
+            },
+            {
+              "bucket": "ADX<20",
+              "n": 52,
+              "winRate": 0.2692307692307692,
+              "avgReturn": -0.0192773956168942,
+              "totalPnl": -95915.00031433374
+            },
+            {
+              "bucket": "ADX>30",
+              "n": 19,
+              "winRate": 0.21052631578947367,
+              "avgReturn": -0.029372403588443004,
+              "totalPnl": -52085.229271011514
+            }
+          ],
+          "rsi14": [
+            {
+              "bucket": "RSI 40-60",
+              "n": 1,
+              "winRate": 0,
+              "avgReturn": -0.03921016707094372,
+              "totalPnl": -3898.092452849989
+            },
+            {
+              "bucket": "RSI>60",
+              "n": 149,
+              "winRate": 0.28859060402684567,
+              "avgReturn": -0.020178601832917975,
+              "totalPnl": -282656.2670803808
+            }
+          ],
+          "extensionAboveSma50": [
+            {
+              "bucket": ">5% above",
+              "n": 120,
+              "winRate": 0.30833333333333335,
+              "avgReturn": -0.01895210359619716,
+              "totalPnl": -212043.08013111187
+            },
+            {
+              "bucket": "0-5% above",
+              "n": 30,
+              "winRate": 0.2,
+              "avgReturn": -0.025718980287735428,
+              "totalPnl": -74511.27940211885
+            }
+          ],
+          "atrPercent": [
+            {
+              "bucket": "ATR 1.5-2.5%",
+              "n": 105,
+              "winRate": 0.29523809523809524,
+              "avgReturn": -0.01711767785668755,
+              "totalPnl": -170409.98759242086
+            },
+            {
+              "bucket": "ATR<1.5%",
+              "n": 14,
+              "winRate": 0.2857142857142857,
+              "avgReturn": -0.009748791492052601,
+              "totalPnl": -12783.526310676258
+            },
+            {
+              "bucket": "ATR>2.5%",
+              "n": 31,
+              "winRate": 0.25806451612903225,
+              "avgReturn": -0.03587040594628361,
+              "totalPnl": -103360.84563013371
+            }
+          ]
+        }
+      }
+    },
+    "meanrev": {
+      "name": "Mean reversion",
+      "params": {
+        "rsiEntry": 20,
+        "rsiExit": 55,
+        "stopAtr": 3
+      },
+      "parts": {
+        "train": {
+          "trades": 191,
+          "perStockPerYear": 3.183333333333333,
+          "reasons": [
+            {
+              "reason": "stop",
+              "share": 0.14136125654450263,
+              "n": 27,
+              "winRate": 0,
+              "avgReturn": -0.08838561509102263,
+              "totalPnl": -244993.98212847637
+            },
+            {
+              "reason": "signal",
+              "share": 0.8167539267015707,
+              "n": 156,
+              "winRate": 0.8141025641025641,
+              "avgReturn": 0.02342036475477639,
+              "totalPnl": 368356.1529026268
+            },
+            {
+              "reason": "stop-gap",
+              "share": 0.020942408376963352,
+              "n": 4,
+              "winRate": 0,
+              "avgReturn": -0.11454555065267452,
+              "totalPnl": -49247.56101899994
+            },
+            {
+              "reason": "end",
+              "share": 0.020942408376963352,
+              "n": 4,
+              "winRate": 0.5,
+              "avgReturn": 0.001192813130070464,
+              "totalPnl": 895.0621990500513
+            }
+          ],
+          "holding": [
+            {
+              "bucket": "1-5d",
+              "n": 41,
+              "winRate": 0.6585365853658537,
+              "avgReturn": -0.002597916039825206,
+              "totalPnl": -12295.642834502025
+            },
+            {
+              "bucket": "6-30d",
+              "n": 150,
+              "winRate": 0.68,
+              "avgReturn": 0.006135126012199493,
+              "totalPnl": 87305.31478870257
+            },
+            {
+              "bucket": "31-90d",
+              "n": 0,
+              "winRate": 0,
+              "avgReturn": 0,
+              "totalPnl": 0
+            },
+            {
+              "bucket": "91d+",
+              "n": 0,
+              "winRate": 0,
+              "avgReturn": 0,
+              "totalPnl": 0
+            }
+          ],
+          "stopShare": 0.16230366492146597,
+          "avgMFE": 0.04165543229674348,
+          "avgMAE": -0.042867768875698486,
+          "losersThatWereUp3pct": 0.20967741935483872,
+          "stopExits": {
+            "n": 31,
+            "meanReturn20dAfterStop": -0.03195213900477209,
+            "shareRecovered": 0.45161290322580644
+          },
+          "avgReturnWinners": 0.03328230799413552,
+          "avgReturnLosers": -0.056123603016877306,
+          "explicitFeesPaid": 38635.44038433855
+        },
+        "val": {
+          "trades": 153,
+          "perStockPerYear": 2.55,
+          "reasons": [
+            {
+              "reason": "signal",
+              "share": 0.8562091503267973,
+              "n": 131,
+              "winRate": 0.7557251908396947,
+              "avgReturn": 0.016093008378372492,
+              "totalPnl": 211783.34798157157
+            },
+            {
+              "reason": "stop-gap",
+              "share": 0.0392156862745098,
+              "n": 6,
+              "winRate": 0,
+              "avgReturn": -0.07517555065685738,
+              "totalPnl": -45401.93348744996
+            },
+            {
+              "reason": "stop",
+              "share": 0.09803921568627451,
+              "n": 15,
+              "winRate": 0,
+              "avgReturn": -0.0673438501086739,
+              "totalPnl": -101180.66091163474
+            },
+            {
+              "reason": "end",
+              "share": 0.006535947712418301,
+              "n": 1,
+              "winRate": 0,
+              "avgReturn": -0.05583155073468512,
+              "totalPnl": -6591.745948725002
+            }
+          ],
+          "holding": [
+            {
+              "bucket": "1-5d",
+              "n": 28,
+              "winRate": 0.8214285714285714,
+              "avgReturn": 0.013516987433157438,
+              "totalPnl": 37459.179701818226
+            },
+            {
+              "bucket": "6-30d",
+              "n": 125,
+              "winRate": 0.608,
+              "avgReturn": 0.0017013267450595995,
+              "totalPnl": 21149.82793194367
+            },
+            {
+              "bucket": "31-90d",
+              "n": 0,
+              "winRate": 0,
+              "avgReturn": 0,
+              "totalPnl": 0
+            },
+            {
+              "bucket": "91d+",
+              "n": 0,
+              "winRate": 0,
+              "avgReturn": 0,
+              "totalPnl": 0
+            }
+          ],
+          "stopShare": 0.13725490196078433,
+          "avgMFE": 0.02969292500029878,
+          "avgMAE": -0.031892286911221125,
+          "losersThatWereUp3pct": 0.07407407407407407,
+          "stopExits": {
+            "n": 21,
+            "meanReturn20dAfterStop": 0.013021865133024644,
+            "shareRecovered": 0.5238095238095238
+          },
+          "avgReturnWinners": 0.02565728276143932,
+          "avgReturnLosers": -0.03609128707632656,
+          "explicitFeesPaid": 30983.592600594337
+        },
+        "test": {
+          "trades": 95,
+          "perStockPerYear": 1.5833333333333333,
+          "reasons": [
+            {
+              "reason": "signal",
+              "share": 0.7263157894736842,
+              "n": 69,
+              "winRate": 0.7101449275362319,
+              "avgReturn": 0.01263482293117382,
+              "totalPnl": 85800.85154584589
+            },
+            {
+              "reason": "stop",
+              "share": 0.25263157894736843,
+              "n": 24,
+              "winRate": 0,
+              "avgReturn": -0.06425203365627076,
+              "totalPnl": -153443.0356635073
+            },
+            {
+              "reason": "stop-gap",
+              "share": 0.021052631578947368,
+              "n": 2,
+              "winRate": 0,
+              "avgReturn": -0.10193726291781197,
+              "totalPnl": -19917.95148209999
+            }
+          ],
+          "holding": [
+            {
+              "bucket": "1-5d",
+              "n": 12,
+              "winRate": 0.6666666666666666,
+              "avgReturn": -0.00809719566873184,
+              "totalPnl": -10998.43118942315
+            },
+            {
+              "bucket": "6-30d",
+              "n": 83,
+              "winRate": 0.4939759036144578,
+              "avgReturn": -0.009360894015787305,
+              "totalPnl": -76561.70441033827
+            },
+            {
+              "bucket": "31-90d",
+              "n": 0,
+              "winRate": 0,
+              "avgReturn": 0,
+              "totalPnl": 0
+            },
+            {
+              "bucket": "91d+",
+              "n": 0,
+              "winRate": 0,
+              "avgReturn": 0,
+              "totalPnl": 0
+            }
+          ],
+          "stopShare": 0.2736842105263158,
+          "avgMFE": 0.028204130908298472,
+          "avgMAE": -0.03678420762466623,
+          "losersThatWereUp3pct": 0.08695652173913043,
+          "stopExits": {
+            "n": 26,
+            "meanReturn20dAfterStop": 0.03344818873142422,
+            "shareRecovered": 0.5769230769230769
+          },
+          "avgReturnWinners": 0.024708109426745974,
+          "avgReturnLosers": -0.04532212854881916,
+          "explicitFeesPaid": 18626.414080881113
+        }
+      },
+      "signalForward": {
+        "train": [
+          {
+            "horizon": 5,
+            "signalDays": 427,
+            "signalMean": 0.00510657628486389,
+            "signalMedian": 0.007794015309672941,
+            "signalHitRate": 0.5995316159250585,
+            "allDaysMean": 0.002960212427609836,
+            "allDaysHitRate": 0.5233076263924593
+          },
+          {
+            "horizon": 20,
+            "signalDays": 427,
+            "signalMean": 0.009169392184320979,
+            "signalMedian": 0.009474911501938577,
+            "signalHitRate": 0.5526932084309133,
+            "allDaysMean": 0.016246013555142106,
+            "allDaysHitRate": 0.5658526135389889
+          },
+          {
+            "horizon": 60,
+            "signalDays": 427,
+            "signalMean": 0.04364458246872683,
+            "signalMedian": 0.040777917189460444,
+            "signalHitRate": 0.6604215456674473,
+            "allDaysMean": 0.05058287969935674,
+            "allDaysHitRate": 0.6227934875749785
+          }
+        ],
+        "val": [
+          {
+            "horizon": 5,
+            "signalDays": 371,
+            "signalMean": 0.005221651774050422,
+            "signalMedian": 0.005621321341181096,
+            "signalHitRate": 0.5902964959568733,
+            "allDaysMean": 0.00234803499454575,
+            "allDaysHitRate": 0.5311111111111111
+          },
+          {
+            "horizon": 20,
+            "signalDays": 371,
+            "signalMean": 0.007961221772553798,
+            "signalMedian": 0.01134453781512601,
+            "signalHitRate": 0.5741239892183289,
+            "allDaysMean": 0.013891136746122072,
+            "allDaysHitRate": 0.5839730639730639
+          },
+          {
+            "horizon": 60,
+            "signalDays": 371,
+            "signalMean": 0.04468304235057786,
+            "signalMedian": 0.03639212175470008,
+            "signalHitRate": 0.6307277628032345,
+            "allDaysMean": 0.04444226996165774,
+            "allDaysHitRate": 0.6468013468013468
+          }
+        ],
+        "test": [
+          {
+            "horizon": 5,
+            "signalDays": 228,
+            "signalMean": -0.002082681777490338,
+            "signalMedian": -0.0021457262685332656,
+            "signalHitRate": 0.44298245614035087,
+            "allDaysMean": 0.0004943352092871217,
+            "allDaysHitRate": 0.489159891598916
+          },
+          {
+            "horizon": 20,
+            "signalDays": 225,
+            "signalMean": 0.004458065714594977,
+            "signalMedian": -0.0013194004644289103,
+            "signalHitRate": 0.49333333333333335,
+            "allDaysMean": 0.003095245726597108,
+            "allDaysHitRate": 0.5037735849056604
+          },
+          {
+            "horizon": 60,
+            "signalDays": 213,
+            "signalMean": 0.0024900766833060584,
+            "signalMedian": -0.002645502645502673,
+            "signalHitRate": 0.48826291079812206,
+            "allDaysMean": 0.004678356237594008,
+            "allDaysHitRate": 0.5014492753623189
+          }
+        ]
+      },
+      "randomControl": {
+        "train": {
+          "actualAvgReturn": 0.025003223984733498,
+          "randomEntryMean": -0.0017392466864402658,
+          "randomP5": -0.024486942458820795,
+          "randomP95": 0.01972800247855312,
+          "actualPercentileVsRandom": 0.97
+        },
+        "val": {
+          "actualAvgReturn": 0.019536335877920606,
+          "randomEntryMean": 0.0016904178756224114,
+          "randomP5": -0.014017536107585708,
+          "randomP95": 0.01671053273100965,
+          "actualPercentileVsRandom": 0.97
+        },
+        "test": {
+          "actualAvgReturn": -0.029186711866587136,
+          "randomEntryMean": -0.005637465896742291,
+          "randomP5": -0.02279057219139937,
+          "randomP95": 0.012133390538198929,
+          "actualPercentileVsRandom": 0.02
+        }
+      },
+      "entryConditions": {
+        "trainPlusVal": {
+          "regimeAtEntry": [
+            {
+              "bucket": "bear",
+              "n": 6,
+              "winRate": 0.6666666666666666,
+              "avgReturn": 0.0069349053148937655,
+              "totalPnl": 3849.1809819750924
+            },
+            {
+              "bucket": "bull",
+              "n": 316,
+              "winRate": 0.6835443037974683,
+              "avgReturn": 0.006669148300583106,
+              "totalPnl": 207000.99748530152
+            },
+            {
+              "bucket": "side",
+              "n": 22,
+              "winRate": 0.36363636363636365,
+              "avgReturn": -0.033825657246166985,
+              "totalPnl": -77231.49887931428
+            }
+          ],
+          "adx": [
+            {
+              "bucket": "ADX 20-30",
+              "n": 149,
+              "winRate": 0.6375838926174496,
+              "avgReturn": 0.0037023401085666784,
+              "totalPnl": 47027.31350201064
+            },
+            {
+              "bucket": "ADX<20",
+              "n": 134,
+              "winRate": 0.6343283582089553,
+              "avgReturn": 0.0014166578588020342,
+              "totalPnl": 19125.267942878956
+            },
+            {
+              "bucket": "ADX>30",
+              "n": 61,
+              "winRate": 0.7868852459016393,
+              "avgReturn": 0.010875655839377716,
+              "totalPnl": 67466.09814307284
+            }
+          ],
+          "rsi14": [
+            {
+              "bucket": "RSI 40-60",
+              "n": 118,
+              "winRate": 0.6610169491525424,
+              "avgReturn": 0.0028529909644101313,
+              "totalPnl": 30934.789949019992
+            },
+            {
+              "bucket": "RSI<40",
+              "n": 226,
+              "winRate": 0.6637168141592921,
+              "avgReturn": 0.004726738502909528,
+              "totalPnl": 102683.88963894245
+            }
+          ],
+          "extensionAboveSma50": [
+            {
+              "bucket": ">5% above",
+              "n": 6,
+              "winRate": 1,
+              "avgReturn": 0.04725821354659132,
+              "totalPnl": 28072.32338805012
+            },
+            {
+              "bucket": "0-5% above",
+              "n": 70,
+              "winRate": 0.6857142857142857,
+              "avgReturn": 0.005280741441790406,
+              "totalPnl": 34158.81414818557
+            },
+            {
+              "bucket": "below SMA50",
+              "n": 268,
+              "winRate": 0.6492537313432836,
+              "avgReturn": 0.0028048307957204187,
+              "totalPnl": 71387.54205172675
+            }
+          ],
+          "atrPercent": [
+            {
+              "bucket": "ATR 1.5-2.5%",
+              "n": 196,
+              "winRate": 0.6479591836734694,
+              "avgReturn": 0.0020061640805255454,
+              "totalPnl": 36801.78881109007
+            },
+            {
+              "bucket": "ATR<1.5%",
+              "n": 2,
+              "winRate": 1,
+              "avgReturn": 0.014523832225048426,
+              "totalPnl": 2752.3352928750537
+            },
+            {
+              "bucket": "ATR>2.5%",
+              "n": 146,
+              "winRate": 0.678082191780822,
+              "avgReturn": 0.006730411035786613,
+              "totalPnl": 94064.55548399732
+            }
+          ]
+        },
+        "test": {
+          "regimeAtEntry": [
+            {
+              "bucket": "bear",
+              "n": 33,
+              "winRate": 0.45454545454545453,
+              "avgReturn": -0.012753649366448471,
+              "totalPnl": -41663.252983226426
+            },
+            {
+              "bucket": "bull",
+              "n": 43,
+              "winRate": 0.46511627906976744,
+              "avgReturn": -0.013612301166149423,
+              "totalPnl": -58013.55105670127
+            },
+            {
+              "bucket": "side",
+              "n": 19,
+              "winRate": 0.7368421052631579,
+              "avgReturn": 0.0069515172580050695,
+              "totalPnl": 12116.668440166279
+            }
+          ],
+          "adx": [
+            {
+              "bucket": "ADX 20-30",
+              "n": 38,
+              "winRate": 0.6052631578947368,
+              "avgReturn": -0.007004810982724007,
+              "totalPnl": -27684.537820309633
+            },
+            {
+              "bucket": "ADX<20",
+              "n": 45,
+              "winRate": 0.4222222222222222,
+              "avgReturn": -0.012298981459448008,
+              "totalPnl": -54622.39392699895
+            },
+            {
+              "bucket": "ADX>30",
+              "n": 12,
+              "winRate": 0.5833333333333334,
+              "avgReturn": -0.004540297359704642,
+              "totalPnl": -5253.2038524528325
+            }
+          ],
+          "rsi14": [
+            {
+              "bucket": "RSI 40-60",
+              "n": 43,
+              "winRate": 0.5813953488372093,
+              "avgReturn": -0.0024205303267393966,
+              "totalPnl": -12821.461959355758
+            },
+            {
+              "bucket": "RSI<40",
+              "n": 52,
+              "winRate": 0.46153846153846156,
+              "avgReturn": -0.014808418217025662,
+              "totalPnl": -74738.67364040566
+            }
+          ],
+          "extensionAboveSma50": [
+            {
+              "bucket": ">5% above",
+              "n": 2,
+              "winRate": 0,
+              "avgReturn": -0.040682714085709365,
+              "totalPnl": -8041.046687803522
+            },
+            {
+              "bucket": "0-5% above",
+              "n": 22,
+              "winRate": 0.6818181818181818,
+              "avgReturn": 0.0042900858956565055,
+              "totalPnl": 7253.878708789169
+            },
+            {
+              "bucket": "below SMA50",
+              "n": 71,
+              "winRate": 0.4788732394366197,
+              "avgReturn": -0.012494887505185251,
+              "totalPnl": -86772.96762074706
+            }
+          ],
+          "atrPercent": [
+            {
+              "bucket": "ATR 1.5-2.5%",
+              "n": 68,
+              "winRate": 0.5147058823529411,
+              "avgReturn": -0.0094724973394391,
+              "totalPnl": -63672.09246125464
+            },
+            {
+              "bucket": "ATR<1.5%",
+              "n": 7,
+              "winRate": 0.5714285714285714,
+              "avgReturn": 0.005335766625651821,
+              "totalPnl": 3634.2076214250555
+            },
+            {
+              "bucket": "ATR>2.5%",
+              "n": 20,
+              "winRate": 0.5,
+              "avgReturn": -0.013367054931641614,
+              "totalPnl": -27522.250759931834
+            }
+          ]
+        }
+      }
+    },
+    "hybrid": {
+      "name": "Regime-aware hybrid",
+      "params": {
+        "adxMin": 15,
+        "rsiEntry": 25,
+        "trailAtr": 4
+      },
+      "parts": {
+        "train": {
+          "trades": 332,
+          "perStockPerYear": 5.533333333333333,
+          "reasons": [
+            {
+              "reason": "stop",
+              "share": 0.5843373493975904,
+              "n": 194,
+              "winRate": 0.44329896907216493,
+              "avgReturn": 0.04048470816437284,
+              "totalPnl": 729441.6553386477
+            },
+            {
+              "reason": "signal",
+              "share": 0.28012048192771083,
+              "n": 93,
+              "winRate": 0.1935483870967742,
+              "avgReturn": -0.022189872779210047,
+              "totalPnl": -259014.74644394874
+            },
+            {
+              "reason": "end",
+              "share": 0.06626506024096386,
+              "n": 22,
+              "winRate": 0.8181818181818182,
+              "avgReturn": 0.05931771933822117,
+              "totalPnl": 148680.04575832526
+            },
+            {
+              "reason": "stop-gap",
+              "share": 0.06927710843373494,
+              "n": 23,
+              "winRate": 0.391304347826087,
+              "avgReturn": 0.045879695636054804,
+              "totalPnl": 81867.14265337535
+            }
+          ],
+          "holding": [
+            {
+              "bucket": "1-5d",
+              "n": 39,
+              "winRate": 0.2564102564102564,
+              "avgReturn": -0.019554909138952727,
+              "totalPnl": -78706.56679281838
+            },
+            {
+              "bucket": "6-30d",
+              "n": 127,
+              "winRate": 0.12598425196850394,
+              "avgReturn": -0.04458582876774337,
+              "totalPnl": -688174.260303617
+            },
+            {
+              "bucket": "31-90d",
+              "n": 123,
+              "winRate": 0.5203252032520326,
+              "avgReturn": 0.02099065646654928,
+              "totalPnl": 254155.4900935055
+            },
+            {
+              "bucket": "91d+",
+              "n": 43,
+              "winRate": 0.9534883720930233,
+              "avgReturn": 0.2789253256983472,
+              "totalPnl": 1213699.4343093294
+            }
+          ],
+          "stopShare": 0.6536144578313253,
+          "avgMFE": 0.12543481527978795,
+          "avgMAE": -0.04983569289549404,
+          "losersThatWereUp3pct": 0.4626865671641791,
+          "stopExits": {
+            "n": 217,
+            "meanReturn20dAfterStop": 0.005027428113174343,
+            "shareRecovered": 0.5161290322580645
+          },
+          "avgReturnWinners": 0.13856596552885692,
+          "avgReturnLosers": -0.0497589226059121,
+          "explicitFeesPaid": 75291.08046602244
+        },
+        "val": {
+          "trades": 273,
+          "perStockPerYear": 4.55,
+          "reasons": [
+            {
+              "reason": "stop",
+              "share": 0.608058608058608,
+              "n": 166,
+              "winRate": 0.5120481927710844,
+              "avgReturn": 0.03710382546895359,
+              "totalPnl": 617270.0627185975
+            },
+            {
+              "reason": "signal",
+              "share": 0.315018315018315,
+              "n": 86,
+              "winRate": 0.16279069767441862,
+              "avgReturn": -0.02210640389269027,
+              "totalPnl": -199040.38459138383
+            },
+            {
+              "reason": "stop-gap",
+              "share": 0.04395604395604396,
+              "n": 12,
+              "winRate": 0.25,
+              "avgReturn": -0.03484532237229484,
+              "totalPnl": -39891.313535999856
+            },
+            {
+              "reason": "end",
+              "share": 0.03296703296703297,
+              "n": 9,
+              "winRate": 0.7777777777777778,
+              "avgReturn": 0.08032837553953691,
+              "totalPnl": 73634.5091316
+            }
+          ],
+          "holding": [
+            {
+              "bucket": "1-5d",
+              "n": 22,
+              "winRate": 0.18181818181818182,
+              "avgReturn": -0.0186900522703078,
+              "totalPnl": -41108.18131112761
+            },
+            {
+              "bucket": "6-30d",
+              "n": 117,
+              "winRate": 0.11965811965811966,
+              "avgReturn": -0.036421338735405547,
+              "totalPnl": -445987.60739841056
+            },
+            {
+              "bucket": "31-90d",
+              "n": 90,
+              "winRate": 0.5333333333333333,
+              "avgReturn": 0.014938403391589227,
+              "totalPnl": 158578.79489337534
+            },
+            {
+              "bucket": "91d+",
+              "n": 44,
+              "winRate": 0.9772727272727273,
+              "avgReturn": 0.17933902911839586,
+              "totalPnl": 780489.8675389764
+            }
+          ],
+          "stopShare": 0.652014652014652,
+          "avgMFE": 0.09314482283080562,
+          "avgMAE": -0.03804832601776838,
+          "losersThatWereUp3pct": 0.4268292682926829,
+          "stopExits": {
+            "n": 178,
+            "meanReturn20dAfterStop": 0.017554936296122706,
+            "shareRecovered": 0.5561797752808989
+          },
+          "avgReturnWinners": 0.09942794600961179,
+          "avgReturnLosers": -0.038260672625514955,
+          "explicitFeesPaid": 57881.520331274114
+        },
+        "test": {
+          "trades": 146,
+          "perStockPerYear": 2.433333333333333,
+          "reasons": [
+            {
+              "reason": "stop",
+              "share": 0.4726027397260274,
+              "n": 69,
+              "winRate": 0.4057971014492754,
+              "avgReturn": -0.008855800216133483,
+              "totalPnl": -61522.480638019086
+            },
+            {
+              "reason": "signal",
+              "share": 0.4178082191780822,
+              "n": 61,
+              "winRate": 0.3770491803278688,
+              "avgReturn": -0.0028775160781918836,
+              "totalPnl": -18673.55604934439
+            },
+            {
+              "reason": "stop-gap",
+              "share": 0.10273972602739725,
+              "n": 15,
+              "winRate": 0.13333333333333333,
+              "avgReturn": -0.04351802367606609,
+              "totalPnl": -60821.4530276248
+            },
+            {
+              "reason": "end",
+              "share": 0.00684931506849315,
+              "n": 1,
+              "winRate": 1,
+              "avgReturn": 0.01785338231351169,
+              "totalPnl": 1500.5933775000158
+            }
+          ],
+          "holding": [
+            {
+              "bucket": "1-5d",
+              "n": 16,
+              "winRate": 0.3125,
+              "avgReturn": -0.01501317390291193,
+              "totalPnl": -20835.086971930563
+            },
+            {
+              "bucket": "6-30d",
+              "n": 72,
+              "winRate": 0.2222222222222222,
+              "avgReturn": -0.0257512905599464,
+              "totalPnl": -180631.9475153936
+            },
+            {
+              "bucket": "31-90d",
+              "n": 51,
+              "winRate": 0.5098039215686274,
+              "avgReturn": 0.002388353550924674,
+              "totalPnl": 12831.543595554947
+            },
+            {
+              "bucket": "91d+",
+              "n": 7,
+              "winRate": 1,
+              "avgReturn": 0.0787145718793112,
+              "totalPnl": 49118.59455428108
+            }
+          ],
+          "stopShare": 0.5753424657534246,
+          "avgMFE": 0.054305501103840796,
+          "avgMAE": -0.03900017300311358,
+          "losersThatWereUp3pct": 0.358695652173913,
+          "stopExits": {
+            "n": 84,
+            "meanReturn20dAfterStop": 0.0014138252908124094,
+            "shareRecovered": 0.5
+          },
+          "avgReturnWinners": 0.03972597237806469,
+          "avgReturnLosers": -0.038768458444846624,
+          "explicitFeesPaid": 27967.65077816068
+        }
+      },
+      "signalForward": {
+        "train": [
+          {
+            "horizon": 5,
+            "signalDays": 9747,
+            "signalMean": 0.001902155360449815,
+            "signalMedian": 0,
+            "signalHitRate": 0.499127936801067,
+            "allDaysMean": 0.002960212427609836,
+            "allDaysHitRate": 0.5233076263924593
+          },
+          {
+            "horizon": 20,
+            "signalDays": 9747,
+            "signalMean": 0.01040589518813119,
+            "signalMedian": 0.0045521793558667145,
+            "signalHitRate": 0.5234431107007285,
+            "allDaysMean": 0.016246013555142106,
+            "allDaysHitRate": 0.5658526135389889
+          },
+          {
+            "horizon": 60,
+            "signalDays": 9747,
+            "signalMean": 0.03998391342744751,
+            "signalMedian": 0.028874999999999984,
+            "signalHitRate": 0.586847235046681,
+            "allDaysMean": 0.05058287969935674,
+            "allDaysHitRate": 0.6227934875749785
+          }
+        ],
+        "val": [
+          {
+            "horizon": 5,
+            "signalDays": 8474,
+            "signalMean": 0.002198707234528495,
+            "signalMedian": 0.0015951276437518036,
+            "signalHitRate": 0.5243096530564079,
+            "allDaysMean": 0.00234803499454575,
+            "allDaysHitRate": 0.5311111111111111
+          },
+          {
+            "horizon": 20,
+            "signalDays": 8474,
+            "signalMean": 0.012537039527413233,
+            "signalMedian": 0.01124626579433241,
+            "signalHitRate": 0.5715128628746755,
+            "allDaysMean": 0.013891136746122072,
+            "allDaysHitRate": 0.5839730639730639
+          },
+          {
+            "horizon": 60,
+            "signalDays": 8474,
+            "signalMean": 0.04199692900878746,
+            "signalMedian": 0.035057349638939694,
+            "signalHitRate": 0.626268586263866,
+            "allDaysMean": 0.04444226996165774,
+            "allDaysHitRate": 0.6468013468013468
+          }
+        ],
+        "test": [
+          {
+            "horizon": 5,
+            "signalDays": 2667,
+            "signalMean": -0.001428286335410539,
+            "signalMedian": -0.0010163892770932437,
+            "signalHitRate": 0.4878140232470941,
+            "allDaysMean": 0.0004943352092871217,
+            "allDaysHitRate": 0.489159891598916
+          },
+          {
+            "horizon": 20,
+            "signalDays": 2660,
+            "signalMean": -0.00979231347849804,
+            "signalMedian": -0.0051242849461469175,
+            "signalHitRate": 0.46729323308270676,
+            "allDaysMean": 0.003095245726597108,
+            "allDaysHitRate": 0.5037735849056604
+          },
+          {
+            "horizon": 60,
+            "signalDays": 2660,
+            "signalMean": -0.015944001522052772,
+            "signalMedian": -0.010635349792823268,
+            "signalHitRate": 0.4620300751879699,
+            "allDaysMean": 0.004678356237594008,
+            "allDaysHitRate": 0.5014492753623189
+          }
+        ]
+      },
+      "randomControl": {
+        "train": null,
+        "val": null,
+        "test": null
+      },
+      "entryConditions": {
+        "trainPlusVal": {
+          "regimeAtEntry": [
+            {
+              "bucket": "bull",
+              "n": 584,
+              "winRate": 0.3921232876712329,
+              "avgReturn": 0.022295699634832557,
+              "totalPnl": 1187315.7270065232
+            },
+            {
+              "bucket": "side",
+              "n": 21,
+              "winRate": 0.5238095238095238,
+              "avgReturn": -0.01462832103747899,
+              "totalPnl": -34368.755977311695
+            }
+          ],
+          "adx": [
+            {
+              "bucket": "ADX 20-30",
+              "n": 288,
+              "winRate": 0.4131944444444444,
+              "avgReturn": 0.020342123510305427,
+              "totalPnl": 547748.5868099307
+            },
+            {
+              "bucket": "ADX<20",
+              "n": 241,
+              "winRate": 0.4024896265560166,
+              "avgReturn": 0.026179351955583546,
+              "totalPnl": 560837.1855530927
+            },
+            {
+              "bucket": "ADX>30",
+              "n": 76,
+              "winRate": 0.3157894736842105,
+              "avgReturn": 0.007180769114362577,
+              "totalPnl": 44361.19866618965
+            }
+          ],
+          "rsi14": [
+            {
+              "bucket": "RSI 40-60",
+              "n": 276,
+              "winRate": 0.40942028985507245,
+              "avgReturn": 0.03328166115485635,
+              "totalPnl": 908962.7609228754
+            },
+            {
+              "bucket": "RSI<40",
+              "n": 74,
+              "winRate": 0.4189189189189189,
+              "avgReturn": -0.0041954337187102425,
+              "totalPnl": -36018.9462230809
+            },
+            {
+              "bucket": "RSI>60",
+              "n": 255,
+              "winRate": 0.3764705882352941,
+              "avgReturn": 0.015051833181958293,
+              "totalPnl": 280003.15632941783
+            }
+          ],
+          "extensionAboveSma50": [
+            {
+              "bucket": ">5% above",
+              "n": 180,
+              "winRate": 0.31666666666666665,
+              "avgReturn": 0.0120769750741288,
+              "totalPnl": 122816.64781621474
+            },
+            {
+              "bucket": "0-5% above",
+              "n": 236,
+              "winRate": 0.4830508474576271,
+              "avgReturn": 0.042464397691049885,
+              "totalPnl": 969297.4364518924
+            },
+            {
+              "bucket": "below SMA50",
+              "n": 189,
+              "winRate": 0.36507936507936506,
+              "avgReturn": 0.0027409549022444205,
+              "totalPnl": 60832.88676110632
+            }
+          ],
+          "atrPercent": [
+            {
+              "bucket": "ATR 1.5-2.5%",
+              "n": 349,
+              "winRate": 0.3753581661891118,
+              "avgReturn": 0.016510051027130997,
+              "totalPnl": 522167.2157703182
+            },
+            {
+              "bucket": "ATR<1.5%",
+              "n": 22,
+              "winRate": 0.4090909090909091,
+              "avgReturn": 0.022114855327287023,
+              "totalPnl": 50619.21218463716
+            },
+            {
+              "bucket": "ATR>2.5%",
+              "n": 234,
+              "winRate": 0.42735042735042733,
+              "avgReturn": 0.027628030851650102,
+              "totalPnl": 580160.5430742574
+            }
+          ]
+        },
+        "test": {
+          "regimeAtEntry": [
+            {
+              "bucket": "bull",
+              "n": 119,
+              "winRate": 0.3025210084033613,
+              "avgReturn": -0.016237785032745422,
+              "totalPnl": -187575.93894025843
+            },
+            {
+              "bucket": "side",
+              "n": 27,
+              "winRate": 0.6666666666666666,
+              "avgReturn": 0.018918546310604075,
+              "totalPnl": 48059.04260277022
+            }
+          ],
+          "adx": [
+            {
+              "bucket": "ADX 20-30",
+              "n": 65,
+              "winRate": 0.35384615384615387,
+              "avgReturn": -0.011739948410755109,
+              "totalPnl": -75336.56844255795
+            },
+            {
+              "bucket": "ADX<20",
+              "n": 65,
+              "winRate": 0.35384615384615387,
+              "avgReturn": -0.008407519801829915,
+              "totalPnl": -54780.20457452047
+            },
+            {
+              "bucket": "ADX>30",
+              "n": 16,
+              "winRate": 0.5,
+              "avgReturn": -0.006994389668273008,
+              "totalPnl": -9400.123320409839
+            }
+          ],
+          "rsi14": [
+            {
+              "bucket": "RSI 40-60",
+              "n": 64,
+              "winRate": 0.34375,
+              "avgReturn": -0.009277972223771186,
+              "totalPnl": -59427.920603932056
+            },
+            {
+              "bucket": "RSI<40",
+              "n": 22,
+              "winRate": 0.5,
+              "avgReturn": 0.006258505101709527,
+              "totalPnl": 14305.575747227704
+            },
+            {
+              "bucket": "RSI>60",
+              "n": 60,
+              "winRate": 0.35,
+              "avgReturn": -0.016089875973777475,
+              "totalPnl": -94394.5514807839
+            }
+          ],
+          "extensionAboveSma50": [
+            {
+              "bucket": ">5% above",
+              "n": 26,
+              "winRate": 0.34615384615384615,
+              "avgReturn": -0.018010344530648262,
+              "totalPnl": -45202.7000740861
+            },
+            {
+              "bucket": "0-5% above",
+              "n": 81,
+              "winRate": 0.345679012345679,
+              "avgReturn": -0.01607281829113674,
+              "totalPnl": -126303.64098140315
+            },
+            {
+              "bucket": "below SMA50",
+              "n": 39,
+              "winRate": 0.4358974358974359,
+              "avgReturn": 0.008940296688936818,
+              "totalPnl": 31989.44471800099
+            }
+          ],
+          "atrPercent": [
+            {
+              "bucket": "ATR 1.5-2.5%",
+              "n": 108,
+              "winRate": 0.3333333333333333,
+              "avgReturn": -0.014007069825712188,
+              "totalPnl": -146015.23542997867
+            },
+            {
+              "bucket": "ATR<1.5%",
+              "n": 20,
+              "winRate": 0.35,
+              "avgReturn": -0.0009308902420028583,
+              "totalPnl": -2446.8356478905625
+            },
+            {
+              "bucket": "ATR>2.5%",
+              "n": 18,
+              "winRate": 0.6111111111111112,
+              "avgReturn": 0.006104759861476578,
+              "totalPnl": 8945.174740380971
+            }
+          ]
+        }
+      }
+    }
+  },
+  "costs": [
+    {
+      "strategy": "Baseline (rules.js)",
+      "netAvgReturn": -0.06028227968932856,
+      "grossAvgReturn_noFeesNoSlippage": -0.019849606666666648,
+      "costDrag": 0.040432673022661916,
+      "tradesPerStockPerYear": 7.301408450704225,
+      "exposure": 0.47981220657277,
+      "hypotheticalCashYield": 0.06,
+      "netPlusIdleCashYield_HYPOTHETICAL": 0.0012732758662269902
+    },
+    {
+      "strategy": "Trend following",
+      "netAvgReturn": -0.10915100672574492,
+      "grossAvgReturn_noFeesNoSlippage": -0.08718551891249855,
+      "costDrag": 0.021965487813246365,
+      "tradesPerStockPerYear": 4.259154929577464,
+      "exposure": 0.39879275653923535,
+      "hypotheticalCashYield": 0.06,
+      "netPlusIdleCashYield_HYPOTHETICAL": -0.03800814958288777
+    },
+    {
+      "strategy": "Momentum breakout",
+      "netAvgReturn": -0.09551811984441025,
+      "grossAvgReturn_noFeesNoSlippage": -0.08255611581378638,
+      "costDrag": 0.012962004030623864,
+      "tradesPerStockPerYear": 2.5352112676056335,
+      "exposure": 0.29262240107310533,
+      "hypotheticalCashYield": 0.06,
+      "netPlusIdleCashYield_HYPOTHETICAL": -0.011811770638061048
+    },
+    {
+      "strategy": "Mean reversion",
+      "netAvgReturn": -0.029186711866587136,
+      "grossAvgReturn_noFeesNoSlippage": -0.018806033629246505,
+      "costDrag": 0.01038067823734063,
+      "tradesPerStockPerYear": 1.6056338028169013,
+      "exposure": 0.05285043594902749,
+      "hypotheticalCashYield": 0.06,
+      "netPlusIdleCashYield_HYPOTHETICAL": 0.08289265321277794
+    },
+    {
+      "strategy": "Regime-aware hybrid",
+      "netAvgReturn": -0.046505632112496094,
+      "grossAvgReturn_noFeesNoSlippage": -0.03283403929553628,
+      "costDrag": 0.013671592816959816,
+      "tradesPerStockPerYear": 2.4676056338028167,
+      "exposure": 0.20959087860496306,
+      "hypotheticalCashYield": 0.06,
+      "netPlusIdleCashYield_HYPOTHETICAL": 0.04702611391924994
+    }
+  ],
+  "regime": {
+    "train": {
+      "marketProxyReturn": 1.127879298477553,
+      "byLabel": [
+        {
+          "label": "bull",
+          "days": 559,
+          "share": 0.5657894736842105,
+          "meanForward20d": 0.013554783709054432,
+          "hitRate20d": 0.6726296958855098
+        },
+        {
+          "label": "side",
+          "days": 110,
+          "share": 0.11133603238866396,
+          "meanForward20d": -0.00011400572392784984,
+          "hitRate20d": 0.6363636363636364
+        },
+        {
+          "label": "bear",
+          "days": 120,
+          "share": 0.1214574898785425,
+          "meanForward20d": 0.05796250429774323,
+          "hitRate20d": 0.8916666666666667
+        },
+        {
+          "label": "warm-up",
+          "days": 199,
+          "share": 0.201417004048583,
+          "meanForward20d": 0.00874684812459913,
+          "hitRate20d": 0.6130653266331658
+        }
+      ]
+    },
+    "val": {
+      "marketProxyReturn": 0.4084250823579718,
+      "byLabel": [
+        {
+          "label": "bull",
+          "days": 488,
+          "share": 0.9838709677419355,
+          "meanForward20d": 0.014994453760416948,
+          "hitRate20d": 0.6762295081967213
+        },
+        {
+          "label": "side",
+          "days": 8,
+          "share": 0.016129032258064516,
+          "meanForward20d": 0.0444610122578695,
+          "hitRate20d": 1
+        },
+        {
+          "label": "bear",
+          "days": 0,
+          "share": 0,
+          "meanForward20d": 0,
+          "hitRate20d": 0
+        },
+        {
+          "label": "warm-up",
+          "days": 0,
+          "share": 0,
+          "meanForward20d": 0,
+          "hitRate20d": 0
+        }
+      ]
+    },
+    "test": {
+      "marketProxyReturn": 0.07268990417719445,
+      "byLabel": [
+        {
+          "label": "bull",
+          "days": 192,
+          "share": 0.386317907444668,
+          "meanForward20d": -0.0061846477542469415,
+          "hitRate20d": 0.5572916666666666
+        },
+        {
+          "label": "side",
+          "days": 106,
+          "share": 0.21327967806841047,
+          "meanForward20d": 0.0077373846793404415,
+          "hitRate20d": 0.5581395348837209
+        },
+        {
+          "label": "bear",
+          "days": 199,
+          "share": 0.40040241448692154,
+          "meanForward20d": 0.010648940643608941,
+          "hitRate20d": 0.5778894472361809
+        },
+        {
+          "label": "warm-up",
+          "days": 0,
+          "share": 0,
+          "meanForward20d": 0,
+          "hitRate20d": 0
+        }
+      ]
+    }
+  },
+  "proxyVulnerability": [],
+  "fromStored": {
+    "baseline": {
+      "trainSharpe": 0.6216099491496205,
+      "valSharpe": 0.37172633224715657,
+      "testSharpe": -0.21212363587202188
+    },
+    "trend": {
+      "trainSharpe": 0.5189940204709045,
+      "valSharpe": 0.3344258862913046,
+      "testSharpe": -0.38707444848710787
+    },
+    "momentum": {
+      "trainSharpe": 0.28743595879952843,
+      "valSharpe": 0.26373337904236116,
+      "testSharpe": -0.4209871900020944
+    },
+    "meanrev": {
+      "trainSharpe": 0.13976335345070243,
+      "valSharpe": 0.1285102823100042,
+      "testSharpe": -0.2568877129231387
+    },
+    "hybrid": {
+      "trainSharpe": 0.3597790783986871,
+      "valSharpe": 0.3156856354419327,
+      "testSharpe": -0.3095651535085981
+    }
+  },
+  "defs": [
+    {
+      "id": "baseline",
+      "name": "Baseline (rules.js)"
+    },
+    {
+      "id": "trend",
+      "name": "Trend following"
+    },
+    {
+      "id": "momentum",
+      "name": "Momentum breakout"
+    },
+    {
+      "id": "meanrev",
+      "name": "Mean reversion"
+    },
+    {
+      "id": "hybrid",
+      "name": "Regime-aware hybrid"
+    }
+  ]
+}

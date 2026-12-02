@@ -319,6 +319,7 @@ try {
             loadEquities: fakeLoadEquities,
             getToday: fakeToday,
             explainer: fakeExplainer,
+universeSymbols: ['ALPHA', 'BETA', 'BROKEN'],
         }));
         server = app.listen(0);
         await new Promise(r => server.once('listening', r));
