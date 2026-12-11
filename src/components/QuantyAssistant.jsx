@@ -3,6 +3,7 @@ import { Input, Button, Tooltip } from 'antd';
 import { SendOutlined, AudioOutlined, CloseOutlined, MinusOutlined, FullscreenOutlined, ArrowsAltOutlined, ShrinkOutlined } from '@ant-design/icons';
 import { useSettings } from '../context/SettingsContext';
 import { fetchHoldings } from '../services/portfolioApi';
+import { API_URL } from '../services/config';
 import QuantyVoiceMode from './QuantyVoiceMode';
 
 
@@ -12,14 +13,23 @@ const hasSpeechSyn = !!window.speechSynthesis;
 
 const NAV_COMMANDS = [
   { triggers: ['dashboard', 'home'], key: 'dashboard', label: 'Dashboard' },
+  { triggers: ['global', 'global markets'], key: 'global', label: 'Global Markets' },
   { triggers: ['market', 'markets'], key: 'markets', label: 'Markets' },
   { triggers: ['portfolio'], key: 'portfolio', label: 'Portfolio' },
+  { triggers: ['paper', 'practice trading'], key: 'paper', label: 'Practice Trading' },
   { triggers: ['ai signal', 'ai signals', 'signals'], key: 'ai-signals', label: 'AI Signals' },
+  { triggers: ['backtest'], key: 'backtest', label: 'Backtest V2' },
+  { triggers: ['prediction', 'lstm'], key: 'prediction', label: 'AI Prediction' },
+  { triggers: ['consensus', 'langgraph'], key: 'consensus', label: 'Consensus' },
+  { triggers: ['signal review', 'review', 'feedback'], key: 'review', label: 'Signal Review' },
   { triggers: ['analytics', 'analysis'], key: 'analytics', label: 'Analytics' },
   { triggers: ['risk', 'risk manager'], key: 'risk', label: 'Risk Manager' },
   { triggers: ['screener', 'stock screener'], key: 'screener', label: 'Stock Screener' },
-  { triggers: ['global', 'global markets'], key: 'global', label: 'Global Markets' },
   { triggers: ['alerts', 'alert'], key: 'alerts', label: 'Alerts' },
+  { triggers: ['guide'], key: 'guide', label: 'Guide' },
+  { triggers: ['caution'], key: 'caution', label: 'Caution' },
+  { triggers: ['progress', 'tracker', 'roadmap'], key: 'progress', label: 'Project Progress' },
+  { triggers: ['profile'], key: 'profile', label: 'My profile' },
   { triggers: ['settings', 'setting'], key: 'settings', label: 'Settings' },
 ];
 
@@ -209,7 +219,7 @@ export default function QuantyAssistant({ onNavigate }) {
         } catch { /* portfolio data optional */ }
       }
 
-      const response = await fetch('http://localhost:3001/api/chat', {
+      const response = await fetch(`${API_URL}/api/chat`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -227,7 +237,13 @@ export default function QuantyAssistant({ onNavigate }) {
 
       setMessages(prev => [
         ...prev,
-        { id: Date.now() + 1, role: 'assistant', content: reply }
+        {
+          id: Date.now() + 1,
+          role: 'assistant',
+          content: reply,
+          ragSources: Array.isArray(data.ragSources) ? data.ragSources : [],
+          ragAvailable: data.ragAvailable,
+        }
       ]);
 
       speak(reply, afterSpeak);
@@ -331,7 +347,30 @@ export default function QuantyAssistant({ onNavigate }) {
               <div className="qs-quanty-messages">
                 {messages.map(m => (
                   <div key={m.id} className={`qs-quanty-msg qs-quanty-msg--${m.role}`}>
-                    {m.content}
+                    <div>{m.content}</div>
+                    {m.role === 'assistant' && m.ragSources?.length > 0 && (
+                      <div style={{ marginTop: 6, display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+                        {m.ragSources.map((src) => (
+                          <span
+                            key={src}
+                            style={{
+                              fontSize: '0.68rem',
+                              padding: '1px 6px',
+                              borderRadius: 4,
+                              background: 'rgba(22, 119, 255, 0.14)',
+                              color: 'var(--accent-cyan)',
+                            }}
+                          >
+                            Source: {src}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {m.role === 'assistant' && m.ragAvailable === false && (
+                      <div style={{ marginTop: 4, fontSize: '0.68rem', opacity: 0.7 }}>
+                        Knowledge base (ML service) offline — answered without RAG notes.
+                      </div>
+                    )}
                   </div>
                 ))}
                 <div ref={messagesEndRef} />

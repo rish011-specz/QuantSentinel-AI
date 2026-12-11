@@ -90,6 +90,16 @@ async function askQuanty({ system, user }) {
 }
 app.use('/api/paper', createPaperRouter({ db, askQuanty }));
 
+// Compliant Execution Gate (practice only): pre-trade controls, human confirmation, tamper-evident audit log.
+// Loaded safely so a problem here cannot stop the rest of the backend. Asking for a live broker is refused.
+try {
+    const { createExecutionRouter } = await import('./features/execution/routes.js');
+    app.use('/api/execution', createExecutionRouter({ db }));
+    console.log('Execution gate loaded at /api/execution (practice broker only)');
+} catch (error) {
+    console.error('Execution gate NOT loaded:', error?.message || error);
+}
+
 // AI Signals: loaded safely so a problem here cannot stop the rest of the backend.
 try {
     const { createSignalsRouter } = await import('./features/signals/routes.js');
@@ -118,9 +128,11 @@ try {
 }
 
 // Signal review (human in the loop): loaded safely so a problem here cannot stop the rest of the backend.
+let feedbackRouter = null;
 try {
     const { createFeedbackRouter } = await import('./features/feedback/routes.js');
-    app.use('/api/feedback', createFeedbackRouter());
+    feedbackRouter = createFeedbackRouter();
+    app.use('/api/feedback', feedbackRouter);
     console.log('Feedback routes loaded at /api/feedback');
 } catch (error) {
     console.error('Feedback routes NOT loaded:', error?.message || error);
@@ -129,7 +141,7 @@ try {
 // Consensus (LangGraph in the ML service): loaded safely so a problem here cannot stop the rest of the backend.
 try {
     const { createConsensusRouter } = await import('./features/consensus/routes.js');
-    app.use('/api/consensus', createConsensusRouter());
+    app.use('/api/consensus', createConsensusRouter({ getWeights: feedbackRouter?.getActiveWeights ?? null }));
     console.log('Consensus routes loaded at /api/consensus');
 } catch (error) {
     console.error('Consensus routes NOT loaded:', error?.message || error);
@@ -145,21 +157,25 @@ try {
 }
 
 
-// Old market routes: loaded safely. If a file they need is missing, /api/market answers with a clear message.
+// Backtest V2 dashboard data (read only). Serves backtest-v2-dashboard.json from the project root.
 try {
-    const { default: marketRoutes } = await import('./routes/market.js');
-    app.use('/api/market', marketRoutes);
-    console.log('Market routes loaded at /api/market');
+    const { createBacktestV2Router } = await import('./features/backtest/v2/dashboardRoutes.js');
+    app.use('/api/backtest-v2-results', createBacktestV2Router({ dir: path.join(__dirname, '..') }));
+    console.log('Backtest V2 dashboard routes loaded at /api/backtest-v2-results');
 } catch (error) {
-    console.error('Market routes NOT loaded:', error?.message || error);
-    app.use('/api/market', (req, res) => {
-        res.status(503).json({
-            error: 'Market data is not set up yet on the server.',
-            code: 'NOT_AVAILABLE',
-            detail: error?.message || String(error)
-        });
-    });
+    console.error('Backtest V2 dashboard routes NOT loaded:', error?.message || error);
 }
+
+// Project Progress tracker (read only). Serves PROJECT_PROGRESS.json with live computed rollups.
+try {
+    const { createProgressRouter } = await import('./features/progress/routes.js');
+    app.use('/api/progress', createProgressRouter());
+    console.log('Progress routes loaded at /api/progress');
+} catch (error) {
+    console.error('Progress routes NOT loaded:', error?.message || error);
+}
+// Legacy /api/market router retired: it imported server/services/marketOverview.js, which never existed in this repo (no git history),
+// and it needed UPSTOX_ANALYTICS_TOKEN. Market data is served by /api/data (public Upstox candles, no token).
 
 app.get('/api/health', (req, res) => {
     res.json({
@@ -192,10 +208,13 @@ app.post('/api/chat', async (req, res) => {
         const { prompt, usedPortfolioData, usedProfile } = buildSystemPrompt(cleanMessage);
         let ragText = '';
         let ragSources = [];
+        let ragAvailable = false;
+        const mlBaseUrl = process.env.ML_SERVICE_URL || 'http://localhost:8000';
         try {
-            const r = await fetch(`http://localhost:8000/rag/search?q=${encodeURIComponent(cleanMessage)}&k=3`, { signal: AbortSignal.timeout(3000) });
+            const r = await fetch(`${mlBaseUrl}/rag/search?q=${encodeURIComponent(cleanMessage)}&k=3`, { signal: AbortSignal.timeout(3000) });
             if (r.ok) {
-                const { hits } = await r.json();
+                ragAvailable = true;
+                const { hits = [] } = await r.json();
                 ragSources = [...new Set(hits.map((h) => h.source))];
                 if (hits.length) {
                     ragText = '\n\nReference notes from the app knowledge base. Use them only if relevant, and say the source name when you use one:\n' + hits.map((h) => `[${h.source}] ${h.text}`).join('\n');
@@ -226,8 +245,7 @@ app.post('/api/chat', async (req, res) => {
         });
 
         const content = completion.choices[0]?.message?.content;
-        const reply = (content || 'I could not generate a response.') + (content && ragSources.length ? `n
-Knowledge-base notes consulted: ${ragSources.join(', ')}` : '');
+        const reply = (content || 'I could not generate a response.') + (content && ragSources.length ? `\n\nKnowledge-base notes consulted: ${ragSources.join(', ')}` : '');
 
         if (content) {
             try {
@@ -238,7 +256,7 @@ Knowledge-base notes consulted: ${ragSources.join(', ')}` : '');
             }
         }
 
-        res.json({ reply, usedPortfolioData, usedProfile });
+        res.json({ reply, usedPortfolioData, usedProfile, ragSources, ragAvailable });
     } catch (error) {
         console.error('Quanty AI error:', error?.stack || error);
 

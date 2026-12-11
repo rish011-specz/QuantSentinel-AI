@@ -75,7 +75,7 @@ function KpiCard({ title, value, color, caption }) {
     );
 }
 
-function PortfolioSection({ holdingsState, analytics, refreshing, onRefreshPrices }) {
+function PortfolioSection({ holdingsState, analytics, refreshing, onRefreshPrices, onRetry }) {
     const { loading, error, holdings, summary } = holdingsState;
 
     const totals = useMemo(() => {
@@ -91,7 +91,15 @@ function PortfolioSection({ holdingsState, analytics, refreshing, onRefreshPrice
     }, [holdings]);
 
     if (error) {
-        return <Alert type="error" showIcon message="Could not load your portfolio" description={error} />;
+        return (
+            <Alert
+                type="error"
+                showIcon
+                message="Could not load your portfolio"
+                description={error}
+                action={onRetry ? <Button size="small" onClick={onRetry}>Retry</Button> : null}
+            />
+        );
     }
     if (loading) {
         return (
@@ -171,7 +179,7 @@ function PortfolioSection({ holdingsState, analytics, refreshing, onRefreshPrice
     );
 }
 
-function IndicesSection({ state }) {
+function IndicesSection({ state, onRetry }) {
     if (state.loading) {
         return (
             <Card>
@@ -180,7 +188,15 @@ function IndicesSection({ state }) {
         );
     }
     if (state.error) {
-        return <Alert type="error" showIcon message="Could not load index data" description={state.error} />;
+        return (
+            <Alert
+                type="error"
+                showIcon
+                message="Could not load index data"
+                description={state.error}
+                action={onRetry ? <Button size="small" onClick={onRetry}>Retry</Button> : null}
+            />
+        );
     }
     return (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 16 }}>
@@ -516,12 +532,13 @@ export default function DashboardPage() {
                     analytics={analytics}
                     refreshing={refreshing}
                     onRefreshPrices={handleRefreshPrices}
+                    onRetry={() => { loadHoldings(); loadAnalytics(); }}
                 />
             </div>
 
             <div style={{ marginBottom: 20 }}>
                 <Title level={5}>Market indices (last close)</Title>
-                <IndicesSection state={indicesState} />
+                <IndicesSection state={indicesState} onRetry={loadIndices} />
             </div>
 
             <Row gutter={[16, 16]}>
@@ -533,11 +550,8 @@ export default function DashboardPage() {
                 </Col>
             </Row>
 
-
-
             <Text type="secondary" style={{ display: 'block', marginTop: 24, fontSize: 12 }}>
                 Educational information only. This is not investment advice. Prices: Upstox daily candles, end of day. News sentiment: Google News headlines scored by FinBERT (last 7 days).
-
             </Text>
         </div>
     );

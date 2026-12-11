@@ -15,6 +15,9 @@ import {
   WarningOutlined,
   ExperimentOutlined,
   BarChartOutlined,
+  DeploymentUnitOutlined,
+  AuditOutlined,
+  CheckSquareOutlined,
 } from '@ant-design/icons';
 
 const { Sider } = Layout;
@@ -24,9 +27,13 @@ const menuItems = [
   { key: 'markets', icon: <StockOutlined />, label: 'Markets' },
   { key: 'portfolio', icon: <FundOutlined />, label: 'Portfolio' },
   { key: 'paper', icon: <ExperimentOutlined />, label: 'Practice Trading' },
+  { key: 'execution', icon: <SafetyOutlined />, label: 'Compliant Execution' },
   { key: 'ai-signals', icon: <RobotOutlined />, label: 'AI Signals' },
+  { key: 'consensus', icon: <DeploymentUnitOutlined />, label: 'Consensus' },
+  { key: 'review', icon: <AuditOutlined />, label: 'Signal Review' },
   { key: 'analytics', icon: <LineChartOutlined />, label: 'Analytics' },
-  { key: 'backtest', icon: <BarChartOutlined />, label: 'Backtest V2' },
+  { key: 'backtest', icon: <BarChartOutlined />, label: 'Backtest (basic)' },
+  { key: 'backtest-v2', icon: <FundOutlined />, label: 'Backtest V2' },
   { key: 'prediction', icon: <RobotOutlined />, label: 'AI Prediction' },
   { key: 'risk', icon: <SafetyOutlined />, label: 'Risk Manager' },
   { type: 'divider' },
@@ -36,6 +43,7 @@ const menuItems = [
   { type: 'divider' },
   { key: 'guide', icon: <BookOutlined />, label: 'Guide' },
   { key: 'caution', icon: <WarningOutlined />, label: 'Caution' },
+  { key: 'progress', icon: <CheckSquareOutlined />, label: 'Project Progress' },
   { key: 'settings', icon: <SettingOutlined />, label: 'Settings' },
 ];
 
@@ -70,7 +78,7 @@ const Sidebar = ({ collapsed, selectedKey, onSelect }) => {
       width={240}
       collapsedWidth={64}
       className="qs-sidebar"
-      style={{ position: 'sticky', top: 0, height: '100vh', overflow: 'auto' }}
+      style={{ height: '100%', overflowY: 'auto', overflowX: 'hidden', overscrollBehavior: 'contain' }}
     >
       {/* Logo */}
       <div className="qs-logo">

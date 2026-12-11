@@ -1,5 +1,7 @@
 import json
+import math
 import os
+from datetime import datetime, timezone
 
 import numpy as np
 import pandas as pd
@@ -9,6 +11,8 @@ from fastapi import APIRouter, HTTPException
 
 router = APIRouter(prefix="/lstm", tags=["lstm"])
 HERE = os.path.dirname(os.path.abspath(__file__))
+DATA_DIR = os.path.join(HERE, "data")
+RESULTS_FILE = os.path.join(HERE, "lstm-results.json")
 SEQ, EPOCHS = 30, 15
 _cache = {}
 
@@ -36,19 +40,25 @@ class Net(nn.Module):
 
 
 def _walk_forward(symbol):
-    path = os.path.join(HERE, "lstm-results.json")
-    if not os.path.exists(path):
+    if not os.path.exists(RESULTS_FILE):
         return None
-    with open(path, encoding="utf-8") as fh:
+    with open(RESULTS_FILE, encoding="utf-8") as fh:
         data = json.load(fh)
     return data.get("per_symbol", {}).get(symbol)
 
 
-def _predict(symbol):
-    path = os.path.join(HERE, "data", f"{symbol}.csv")
+def _predict(symbol, data_dir=None):
+    base_dir = data_dir or DATA_DIR
+    path = os.path.join(base_dir, f"{symbol}.csv")
     if not os.path.exists(path):
         raise HTTPException(404, f"No candle file for {symbol}. Run: node server/features/backtest/exportCandles.js")
-    df = pd.read_csv(path).sort_values("date").reset_index(drop=True)
+    df = pd.read_csv(path)
+    required = {"date", "close", "volume"}
+    if not required.issubset(df.columns):
+        raise HTTPException(422, f"Missing required columns in {symbol}.csv")
+    df["close"] = pd.to_numeric(df["close"], errors="coerce")
+    df["volume"] = pd.to_numeric(df["volume"], errors="coerce")
+    df = df.dropna(subset=["date", "close"]).sort_values("date").reset_index(drop=True)
     f = _features(df)
     nxt = df["close"].shift(-1)
     y = (nxt > df["close"]).astype(float)
@@ -64,7 +74,9 @@ def _predict(symbol):
     has_label = nxt.notna().values
     last = n - 1
     train_idx = np.array([t for t in range(SEQ - 1, n) if has_label[t]])
-    key = (symbol, str(dates[last]))
+    if len(train_idx) < 250:
+        raise HTTPException(422, "Not enough labeled training sequences.")
+    key = (base_dir, symbol, str(dates[last]))
     if key in _cache:
         return _cache[key]
 
@@ -89,11 +101,16 @@ def _predict(symbol):
         xlast = torch.tensor(Xs[last - SEQ + 1 : last + 1][None, :, :])
         prob_up = float(torch.sigmoid(model(xlast))[0])
 
+    if not math.isfinite(prob_up):
+        raise HTTPException(500, "Model produced a non-finite probability.")
+
     out = {
         "symbol": symbol,
         "asOf": str(dates[last]),
+        "generatedAt": datetime.now(timezone.utc).isoformat(),
         "probUp": round(prob_up, 4),
         "direction": "up" if prob_up >= 0.5 else "down",
+        "confidenceMargin": round(abs(prob_up - 0.5) * 2, 4),
         "trainedOn": int(len(train_idx)),
         "walkForward": _walk_forward(symbol),
     }
@@ -104,15 +121,14 @@ def _predict(symbol):
 @router.get("/predict")
 def predict(symbol: str):
     symbol = symbol.upper().strip()
-    if not symbol.isalnum():
+    if not symbol or len(symbol) > 20 or not symbol.isalnum():
         raise HTTPException(400, "Bad symbol.")
     return _predict(symbol)
 
 
 @router.get("/results")
 def results():
-    path = os.path.join(HERE, "lstm-results.json")
-    if not os.path.exists(path):
+    if not os.path.exists(RESULTS_FILE):
         raise HTTPException(404, "Run: python lstm_eval.py (inside ml-service)")
-    with open(path, encoding="utf-8") as fh:
+    with open(RESULTS_FILE, encoding="utf-8") as fh:
         return json.load(fh)

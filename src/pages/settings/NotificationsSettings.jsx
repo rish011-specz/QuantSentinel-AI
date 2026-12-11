@@ -1,10 +1,29 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { Switch, Button, Space, Divider, message, Slider, Row, Col, Alert } from 'antd';
 import { BellOutlined, SoundOutlined } from '@ant-design/icons';
 import { useSettings } from '../../context/SettingsContext';
 
+const NOTIF_STORAGE_KEY = 'qs_notif_history_v1';
+
+function loadNotifHistory() {
+  try {
+    const raw = localStorage.getItem(NOTIF_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 export default function NotificationsSettings() {
   const { settings, updateSetting, updateSettings } = useSettings();
+  const [notifHistory, setNotifHistory] = useState(() => loadNotifHistory());
+
+  const saveHistory = (items) => {
+    setNotifHistory(items);
+    try { localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(items)); } catch { }
+  };
 
   const requestBrowserPermission = async () => {
     if (!('Notification' in window)) {
@@ -27,20 +46,21 @@ export default function NotificationsSettings() {
       message.warning('In-app notifications are disabled.');
       return;
     }
+    const text = 'Test notification from QuantSentinel-AI';
     message.info({
-      content: '🔔 Test notification from QuantSentinel-AI',
+      content: `🔔 ${text}`,
       duration: 4,
     });
+    const entry = {
+      id: Date.now(),
+      text,
+      time: new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' }) + ' IST',
+    };
+    saveHistory([entry, ...notifHistory].slice(0, 20));
   };
 
-  const [notifHistory, setNotifHistory] = useState([
-    { id: 1, text: 'AI Signal: NVDA BUY at $875', time: '2 min ago' },
-    { id: 2, text: 'Risk Warning: Portfolio Beta exceeded 1.2', time: '15 min ago' },
-    { id: 3, text: 'Price Alert: AAPL crossed $195', time: '1h ago' },
-  ]);
-
   const clearHistory = () => {
-    setNotifHistory([]);
+    saveHistory([]);
     message.success('Notification history cleared');
   };
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Layout, ConfigProvider, theme } from 'antd';
 import { SettingsProvider, useSettings } from './context/SettingsContext';
 import Sidebar from './components/Sidebar';
@@ -17,10 +17,14 @@ import GuidePage from './features/guide/GuidePage.jsx';
 import CautionPage from './features/caution/CautionPage.jsx';
 import ProfilePage from './features/profile/ProfilePage.jsx';
 import PaperTradingPage from './features/paper/PaperTradingPage.jsx';
+import ExecutionPage from './features/execution/ExecutionPage.jsx';
 import BacktestPage from './features/backtest/BacktestPage.jsx';
 import ConsensusPage from './features/consensus/ConsensusPage.jsx';
 import FeedbackPage from './features/feedback/FeedbackPage.jsx';
 import PredictionPage from './features/prediction/PredictionPage.jsx';
+import BacktestV2Page from './features/backtest-v2/BacktestV2Page.jsx';
+import ProgressPage from './features/progress/ProgressPage.jsx';
+import ErrorBoundary from './components/ErrorBoundary.jsx';
 
 import WelcomeModal from './features/guide/WelcomeModal.jsx';
 import QuantyAssistant from './components/QuantyAssistant';
@@ -31,6 +35,10 @@ function AppInner() {
   const { settings } = useSettings();
   const [collapsed, setCollapsed] = useState(settings.sidebarCollapsedByDefault || false);
   const [selectedKey, setSelectedKey] = useState(settings.defaultLandingPage || 'dashboard');
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', settings.theme === 'light' ? 'light' : 'dark');
+  }, [settings.theme]);
 
   const renderPage = () => {
     switch (selectedKey) {
@@ -47,10 +55,13 @@ function AppInner() {
       case 'caution': return <CautionPage />;
       case 'profile': return <ProfilePage />;
       case 'paper': return <PaperTradingPage />;
+      case 'execution': return <ExecutionPage />;
       case 'backtest': return <BacktestPage />;
       case 'consensus': return <ConsensusPage />;
       case 'review': return <FeedbackPage />;
       case 'prediction': return <PredictionPage />;
+      case 'backtest-v2': return <BacktestV2Page />;
+      case 'progress': return <ErrorBoundary><ProgressPage /></ErrorBoundary>;
       case 'settings': return <SettingsPage onNavigate={setSelectedKey} />;
       default: return <Dashboard />;
     }
@@ -106,20 +117,20 @@ function AppInner() {
 
   return (
     <ConfigProvider theme={antdTheme}>
-      <Layout className="qs-layout" style={{ minHeight: '100vh' }}>
+      <Layout className="qs-layout" style={{ height: '100vh', overflow: 'hidden' }}>
         <Sidebar
           collapsed={collapsed}
           selectedKey={selectedKey}
           onSelect={setSelectedKey}
         />
-        <Layout style={{ overflow: 'hidden' }}>
+        <Layout style={{ minWidth: 0, height: '100%', overflow: 'hidden' }}>
           <TopNavbar
             collapsed={collapsed}
             onToggle={() => setCollapsed(!collapsed)}
             selectedKey={selectedKey}
             onNavigate={setSelectedKey}
           />
-          <Content style={{ overflowY: 'auto', overflowX: 'hidden', minHeight: 0, flex: 1 }}>
+          <Content style={{ flex: '1 1 0', minHeight: 0, overflowY: 'auto', overflowX: 'hidden', scrollbarGutter: 'stable', overscrollBehavior: 'contain' }}>
             {renderPage()}
           </Content>
         </Layout>

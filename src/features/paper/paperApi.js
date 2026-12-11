@@ -1,5 +1,7 @@
 // src/features/paper/paperApi.js
-const BASE = 'http://localhost:3001/api/paper';
+import { API_URL } from '../../services/config';
+
+const BASE = `${API_URL}/api/paper`;
 
 async function request(path, options) {
     let response;

@@ -1,7 +1,9 @@
 // src/services/portfolioApi.js
 // Talks to the Portfolio backend (server/routes).
 
-const API_BASE = 'http://localhost:3001/api/portfolio';
+import { API_URL } from './config';
+
+const API_BASE = `${API_URL}/api/portfolio`;
 
 async function request(path, options) {
     let response;

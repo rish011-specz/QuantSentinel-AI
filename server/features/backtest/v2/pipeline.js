@@ -40,6 +40,7 @@ export function runExperiment({ universe, computeSignal, testYears = 2, valYears
 
     const outStrategies = [];
     const curves = { bh: {}, strategies: {} };
+    const series = {};
     const bhBy = { train: {}, val: {}, test: {} };
 
     for (const def of STRATEGIES) {
@@ -47,6 +48,7 @@ export function runExperiment({ universe, computeSignal, testYears = 2, valYears
         const selection = selectParams(def, selectionView, cfg);
         const perStock = { train: [], val: [], test: [] };
         curves.strategies[def.id] = {};
+        series[def.id] = { train: {}, val: {}, test: {} };
         for (const part of ['train', 'val', 'test']) {   // the test part is run exactly once, with the final parameters
             for (const s of stocks) {
                 const [a, b] = s.segs[part];
@@ -57,6 +59,22 @@ export function runExperiment({ universe, computeSignal, testYears = 2, valYears
                     curves.strategies[def.id][s.symbol] = m.equity;
                     curves.bh[s.symbol] = bh.equity;
                 }
+                series[def.id][part][s.symbol] = {
+                    dates: m.equity.map((p) => p.date),
+                    strategyEquity: m.equity.map((p) => Math.round(p.equity * 100) / 100),
+                    buyAndHoldEquity: bh.equity.map((p) => Math.round(p.equity * 100) / 100),
+                    trades: m.trades.map((t) => ({
+                        entryDate: t.entryDate,
+                        exitDate: t.exitDate,
+                        entryPrice: Math.round(t.entryPrice * 100) / 100,
+                        exitPrice: Math.round(t.exitPrice * 100) / 100,
+                        qty: t.qty,
+                        pnl: Math.round(t.pnl * 100) / 100,
+                        return: t.returnPct,
+                        holdDays: t.days,
+                        exitReason: t.reason,
+                    })),
+                };
                 perStock[part].push({ symbol: s.symbol, m, bh });
             }
         }
@@ -77,6 +95,7 @@ export function runExperiment({ universe, computeSignal, testYears = 2, valYears
         strategies: outStrategies,
         limitations: LIMITATIONS,
         _curves: curves,
+        _series: series,
     };
 }
 
@@ -91,5 +110,18 @@ export function toDashboardJson(out) {
             aggregate: s.aggregate, originalTen: s.originalTen,
             perStock: { train: s.perStock.train.map(slim), val: s.perStock.val.map(slim), test: s.perStock.test.map(slim) },
         })),
+    };
+}
+
+// Series JSON for /api/backtest-v2/series/:strategy/:period/:symbol (equity curves + trade history).
+export function toSeriesJson(out) {
+    return {
+        meta: {
+            generatedOn: out.meta.generatedOn,
+            dataFrom: out.meta.dataFrom,
+            dataTo: out.meta.dataTo,
+            cuts: out.meta.cuts,
+        },
+        series: out._series,
     };
 }

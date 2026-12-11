@@ -1,7 +1,9 @@
 // src/features/marketdata/dataApi.js
 // Talks to the market data backend (server/features/marketdata/routes.js).
 
-const API_BASE = 'http://localhost:3001/api/data';
+import { API_URL } from '../../services/config';
+
+const API_BASE = `${API_URL}/api/data`;
 
 async function request(path, options) {
     let response;

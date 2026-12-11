@@ -18,6 +18,7 @@ import {
   ResponsiveContainer, BarChart, Bar, Legend,
 } from 'recharts';
 import { fetchScanStatus, startScan, fetchStockSignal, requestExplanation } from './signalsApi';
+import { FeedbackButtons } from '../feedback/FeedbackPage';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -399,7 +400,7 @@ export default function SignalsPage() {
 
       {/* Results table */}
       {results.length > 0 ? (
-        <Card bodyStyle={{ padding: 0 }}>
+        <Card styles={{ body: { padding: 0 } }}>
           <Table
             dataSource={filtered}
             columns={columns}
@@ -445,7 +446,7 @@ export default function SignalsPage() {
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         width={Math.min(720, window.innerWidth - 32)}
-        destroyOnClose
+        destroyOnHidden
       >
         {stockLoading ? (
           <Skeleton active paragraph={{ rows: 12 }} />
@@ -646,6 +647,16 @@ function StockDetailContent({ signal, chart, explanation, explaining, onExplain,
             {explanation.explanation}
           </Paragraph>
         </Card>
+      )}
+
+      {s.bias && s.bias !== 'unavailable' && (
+        <>
+          <Divider orientation="left" orientationMargin={0}>Human-in-the-Loop Signal Review</Divider>
+          <Text type="secondary" style={{ display: 'block', marginBottom: 8, fontSize: 12 }}>
+            Do you agree with this {s.bias} bias signal for {s.symbol}? Saved to Signal Review.
+          </Text>
+          <FeedbackButtons symbol={s.symbol} bias={s.bias} />
+        </>
       )}
     </div>
   );

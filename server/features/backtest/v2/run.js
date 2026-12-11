@@ -10,7 +10,7 @@ import crypto from 'node:crypto';
 import { shiftDays, todayIst } from '../../marketdata/dates.js';
 import { downloadNseEquities, fetchDailyCandles } from '../../marketdata/upstoxHistory.js';
 import { computeSignal } from '../../signals/rules.js';
-import { runExperiment, toDashboardJson, DEFAULT_CFG } from './pipeline.js';
+import { runExperiment, toDashboardJson, toSeriesJson, DEFAULT_CFG } from './pipeline.js';
 import { buildMarkdown, buildHtml } from './report.js';
 
 const ORIGINAL_10 = ['RELIANCE', 'TCS', 'HDFCBANK', 'INFY', 'ICICIBANK', 'SBIN', 'ITC', 'LT', 'BHARTIARTL', 'HINDUNILVR'];
@@ -89,8 +89,9 @@ out.meta.dataFingerprints = fingerprints;
 
 const md = buildMarkdown(out);
 fs.writeFileSync(`${outBase}.json`, JSON.stringify(toDashboardJson(out), null, 2));
+fs.writeFileSync(`${outBase}-series.json`, JSON.stringify(toSeriesJson(out)));
 fs.writeFileSync(`${outBase}-report.md`, md);
 fs.writeFileSync(`${outBase}-report.html`, buildHtml(out));
 
 console.log('\n' + md.split('## Selected parameters')[0]);
-console.log(`Saved: ${outBase}.json, ${outBase}-report.md, ${outBase}-report.html (open the .html in your browser for charts)`);
+console.log(`Saved: ${outBase}.json, ${outBase}-series.json, ${outBase}-report.md, ${outBase}-report.html (open the .html in your browser for charts)`);

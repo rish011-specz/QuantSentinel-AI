@@ -1,4 +1,5 @@
 import json
+import math
 import urllib.parse
 import urllib.request
 from typing import Optional, TypedDict
@@ -25,16 +26,23 @@ COMPANIES = {
 LSTM_UP, LSTM_DOWN = 0.55, 0.45       # outside this band the LSTM "leans"
 LSTM_MIN_EDGE = 0.02                  # LSTM counts only if it beat the best baseline by 2 points
 SENT_BAND = 0.2                       # net sentiment beyond +/-0.2 counts as a lean
+RISK_MAX_ATR_PCT = 3.5                # daily ATR% above 3.5% triggers elevated swing risk veto
+RISK_MAX_VOL_PCT = 35.0               # annualized 30-day volatility above 35% triggers veto
+RISK_MAX_DD_PCT = -15.0               # 60-day max drawdown worse than -15% triggers veto
 
 
 class State(TypedDict, total=False):
     symbol: str
     rule_bias: str
+    risk_metrics: Optional[dict]
+    weights: Optional[dict]
     lstm: dict
     sentiment: dict
+    risk: dict
     notes: list
     votes: dict
     verdict: str
+    weighted_score: Optional[float]
     summary: list
 
 
@@ -70,18 +78,73 @@ def _find_items(o):
 
 def sentiment_node(state):
     try:
+        from main import score_company_news
+
         name, must = COMPANIES.get(state["symbol"], (state["symbol"], state["symbol"]))
-        q = urllib.parse.urlencode({"company": name, "must": must, "limit": 10})
-        with urllib.request.urlopen(f"http://127.0.0.1:8000/sentiment?{q}", timeout=120) as r:
-            data = json.loads(r.read().decode("utf-8"))
+        data = score_company_news(name, must=must, limit=10)
         items = _find_items(data) or []
         labels = [str(i.get("label", "")).lower() for i in items]
         pos, neg, neu = labels.count("positive"), labels.count("negative"), labels.count("neutral")
         n = pos + neg + neu
         return {"sentiment": {"ok": n > 0, "pos": pos, "neg": neg, "neu": neu, "n": n,
-                              "net": (pos - neg) / n if n else 0.0}}
+                              "net": (pos - neg) / n if n else 0.0,
+                              "fetchedAt": data.get("fetched_at"),
+                              "error": None if n > 0 else data.get("note", "No relevant headlines")}}
     except Exception as e:
         return {"sentiment": {"ok": False, "error": str(e)}}
+
+
+def _finite_float(v):
+    if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v)):
+        return float(v)
+    return None
+
+
+def risk_node(state):
+    rm = state.get("risk_metrics") or {}
+    atr_pct = _finite_float(rm.get("atr_pct"))
+    vol_pct = _finite_float(rm.get("volatility_pct"))
+    dd_pct = _finite_float(rm.get("max_drawdown_pct"))
+
+    if atr_pct is None and vol_pct is None and dd_pct is None:
+        return {
+            "risk": {
+                "ok": False,
+                "status": "unavailable",
+                "approved": None,
+                "metrics": {},
+                "reasons": ["Risk telemetry unavailable (daily candle metrics not supplied)."],
+            }
+        }
+
+    breaches, checks = [], []
+    if atr_pct is not None:
+        checks.append(f"ATR {atr_pct:.2f}% <= {RISK_MAX_ATR_PCT:.1f}%")
+        if atr_pct > RISK_MAX_ATR_PCT:
+            breaches.append(f"Daily ATR {atr_pct:.2f}% > {RISK_MAX_ATR_PCT:.1f}% limit")
+    if vol_pct is not None:
+        checks.append(f"Vol {vol_pct:.1f}% <= {RISK_MAX_VOL_PCT:.0f}%")
+        if vol_pct > RISK_MAX_VOL_PCT:
+            breaches.append(f"30D annualized volatility {vol_pct:.1f}% > {RISK_MAX_VOL_PCT:.0f}% limit")
+    if dd_pct is not None:
+        checks.append(f"60D DD {dd_pct:.1f}% >= {RISK_MAX_DD_PCT:.0f}%")
+        if dd_pct < RISK_MAX_DD_PCT:
+            breaches.append(f"60D max drawdown {dd_pct:.1f}% worse than {RISK_MAX_DD_PCT:.0f}% limit")
+
+    approved = len(breaches) == 0
+    return {
+        "risk": {
+            "ok": True,
+            "status": "approved" if approved else "vetoed",
+            "approved": approved,
+            "metrics": {
+                "atr_pct": round(atr_pct, 2) if atr_pct is not None else None,
+                "volatility_pct": round(vol_pct, 2) if vol_pct is not None else None,
+                "max_drawdown_pct": round(dd_pct, 2) if dd_pct is not None else None,
+            },
+            "reasons": breaches if breaches else checks,
+        }
+    }
 
 
 def rag_node(state):
@@ -91,7 +154,9 @@ def rag_node(state):
         col = collection()
         if col.count() == 0:
             return {"notes": []}
-        res = col.query(query_texts=["limits of rule-based signals, news sentiment and prediction models"], n_results=2)
+        sym = state.get("symbol", "")
+        query = f"{sym} signal review notes limits of rule-based signals, news sentiment and prediction models".strip()
+        res = col.query(query_texts=[query], n_results=3)
         notes = [
             {"source": m["source"], "text": d}
             for d, m, dist in zip(res["documents"][0], res["metadatas"][0], res["distances"][0])
@@ -100,6 +165,26 @@ def rag_node(state):
         return {"notes": notes}
     except Exception:
         return {"notes": []}
+
+
+def _effective_weights(raw):
+    if not isinstance(raw, dict):
+        return None
+    out = {}
+    for k in ("rules", "lstm", "sentiment"):
+        v = _finite_float(raw.get(k))
+        if v is None or v < 0:
+            return None
+        out[k] = max(0.15, min(0.65, v))
+    total = out["rules"] + out["lstm"] + out["sentiment"]
+    if total <= 0:
+        return None
+    return {
+        "version": raw.get("version", 1),
+        "rules": round(out["rules"] / total, 4),
+        "lstm": round(out["lstm"] / total, 4),
+        "sentiment": round(out["sentiment"] / total, 4),
+    }
 
 
 def decide_node(state):
@@ -135,33 +220,92 @@ def decide_node(state):
         votes["sentiment"] = {"vote": None, "counted": False}
         lines.append("News sentiment: unavailable or no relevant headlines.")
 
-    counted = [x["vote"] for x in votes.values() if x["counted"] and x["vote"] is not None]
-    nonzero = [v for v in counted if v != 0]
-    if nonzero and 1 in nonzero and -1 in nonzero:
-        verdict = "Conflict: the sources disagree"
-    elif len(nonzero) >= 2 and len(set(nonzero)) == 1:
-        verdict = "Aligned bullish" if nonzero[0] == 1 else "Aligned bearish"
+    r = state.get("risk", {})
+    if r.get("ok"):
+        approved = bool(r.get("approved"))
+        votes["risk"] = {"vote": 1 if approved else 0, "approved": approved, "status": r.get("status"), "counted": True}
+        reason_str = "; ".join(r.get("reasons", []))
+        if approved:
+            lines.append(f"Risk guardrail: Within limits (R=1; {reason_str}).")
+        else:
+            lines.append(f"Risk guardrail: Vetoed (R=0; {reason_str}).")
     else:
-        verdict = "No clear agreement"
-    return {"votes": votes, "verdict": verdict, "summary": lines}
+        votes["risk"] = {"vote": None, "approved": None, "status": "unavailable", "counted": False}
+        lines.append("Risk guardrail: unavailable (no risk telemetry).")
+
+    directional = [
+        x["vote"]
+        for k, x in votes.items()
+        if k != "risk" and x["counted"] and x["vote"] is not None
+    ]
+    nonzero = [v for v in directional if v != 0]
+
+    w = _effective_weights(state.get("weights"))
+    weighted_score = None
+    if w is not None:
+        w_sum = 0.0
+        w_acc = 0.0
+        for k in ("rules", "lstm", "sentiment"):
+            item = votes.get(k, {})
+            if item.get("counted") and item.get("vote") is not None:
+                w_sum += w[k]
+                w_acc += w[k] * item["vote"]
+        weighted_score = round(w_acc / w_sum, 4) if w_sum > 0 else 0.0
+
+    if nonzero and 1 in nonzero and -1 in nonzero:
+        if weighted_score is not None and abs(weighted_score) >= 0.25:
+            base_verdict = "Weighted bullish (conflict resolved)" if weighted_score > 0 else "Weighted bearish (conflict resolved)"
+        else:
+            base_verdict = "Conflict: the sources disagree"
+    elif len(nonzero) >= 2 and len(set(nonzero)) == 1:
+        base_verdict = "Aligned bullish" if nonzero[0] == 1 else "Aligned bearish"
+    elif weighted_score is not None and abs(weighted_score) >= 0.50 and len(nonzero) == 1:
+        base_verdict = "Weighted bullish" if weighted_score > 0 else "Weighted bearish"
+    else:
+        base_verdict = "No clear agreement"
+
+    # Risk Guardrail (R in {0,1}) is strictly independent and NEVER bypassed by learned weights.
+    if r.get("ok") and not r.get("approved"):
+        verdict = f"Vetoed by Risk Guardrail ({base_verdict})"
+    else:
+        verdict = base_verdict
+
+    return {"votes": votes, "verdict": verdict, "weighted_score": weighted_score, "weights": w, "summary": lines}
 
 
 _builder = StateGraph(State)
 _builder.add_node("lstm", lstm_node)
 _builder.add_node("sentiment", sentiment_node)
+_builder.add_node("risk", risk_node)
 _builder.add_node("rag", rag_node)
 _builder.add_node("decide", decide_node)
 _builder.add_edge(START, "lstm")
 _builder.add_edge("lstm", "sentiment")
-_builder.add_edge("sentiment", "rag")
+_builder.add_edge("sentiment", "risk")
+_builder.add_edge("risk", "rag")
 _builder.add_edge("rag", "decide")
 _builder.add_edge("decide", END)
 graph = _builder.compile()
 
 
+class RiskMetrics(BaseModel):
+    atr_pct: Optional[float] = None
+    volatility_pct: Optional[float] = None
+    max_drawdown_pct: Optional[float] = None
+
+
+class WeightsBody(BaseModel):
+    version: Optional[int] = 1
+    rules: float = 0.4
+    lstm: float = 0.3
+    sentiment: float = 0.3
+
+
 class Body(BaseModel):
     symbol: str
     rule_bias: Optional[str] = "neutral"
+    risk_metrics: Optional[RiskMetrics] = None
+    weights: Optional[WeightsBody] = None
 
 
 @router.post("/run")
@@ -170,13 +314,22 @@ def run(body: Body):
     if symbol not in COMPANIES:
         raise HTTPException(400, "Unsupported symbol.")
     bias = body.rule_bias if body.rule_bias in ("bullish", "bearish", "neutral") else "neutral"
-    out = graph.invoke({"symbol": symbol, "rule_bias": bias})
+    payload = {
+        "symbol": symbol,
+        "rule_bias": bias,
+        "risk_metrics": body.risk_metrics.model_dump() if body.risk_metrics else None,
+        "weights": body.weights.model_dump() if body.weights else None,
+    }
+    out = graph.invoke(payload)
     return {
         "symbol": symbol,
         "verdict": out["verdict"],
         "votes": out["votes"],
+        "weights": out.get("weights"),
+        "weightedScore": out.get("weighted_score"),
         "summary": out["summary"],
         "notes": out.get("notes", []),
         "lstm": out.get("lstm"),
         "sentiment": out.get("sentiment"),
+        "risk": out.get("risk"),
     }

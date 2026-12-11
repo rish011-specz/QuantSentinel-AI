@@ -89,3 +89,35 @@ export function drawdownRows(series) {
     const buyAndHold = drawdownPercent(series.buyAndHoldEquity);
     return series.dates.map((date, i) => ({ date, strategy: strategy[i], buyAndHold: buyAndHold[i] }));
 }
+
+// Merge multiple strategy series for the same stock & period onto one consistent date array.
+export function compareStrategyRows(seriesById, strategies) {
+    const available = strategies.filter((s) => Array.isArray(seriesById[s.id]?.dates) && seriesById[s.id].dates.length > 0);
+    if (available.length === 0) return { equity: [], drawdown: [] };
+
+    const ref = seriesById[available[0].id];
+    const dates = ref.dates;
+    const eqById = {};
+    const ddById = {};
+    for (const s of available) {
+        const item = seriesById[s.id];
+        const eqMap = new Map(item.dates.map((d, idx) => [d, item.strategyEquity[idx]]));
+        const ddVals = drawdownPercent(item.strategyEquity);
+        const ddMap = new Map(item.dates.map((d, idx) => [d, ddVals[idx]]));
+        eqById[s.id] = dates.map((d) => eqMap.get(d) ?? null);
+        ddById[s.id] = dates.map((d) => ddMap.get(d) ?? null);
+    }
+    const bhDd = drawdownPercent(ref.buyAndHoldEquity);
+
+    const equity = dates.map((date, i) => {
+        const row = { date, buyAndHold: ref.buyAndHoldEquity[i] };
+        for (const s of available) row[s.id] = eqById[s.id][i];
+        return row;
+    });
+    const drawdown = dates.map((date, i) => {
+        const row = { date, buyAndHold: bhDd[i] };
+        for (const s of available) row[s.id] = ddById[s.id][i];
+        return row;
+    });
+    return { equity, drawdown };
+}

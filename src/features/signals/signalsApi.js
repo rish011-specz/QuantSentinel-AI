@@ -1,7 +1,8 @@
 // src/features/signals/signalsApi.js
 // Frontend API for the AI Signals feature.
+import { API_URL } from '../../services/config';
 
-const BASE = 'http://localhost:3001/api/signals';
+const BASE = `${API_URL}/api/signals`;
 
 async function request(url, opts = {}) {
     const res = await fetch(url, {

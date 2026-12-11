@@ -1,8 +1,12 @@
-﻿import React, { useEffect, useState } from 'react';
-import { Avatar, Dropdown, Layout, Switch, Tooltip, Typography, theme } from 'antd';
-import { MenuFoldOutlined, MenuUnfoldOutlined, UserOutlined, SettingOutlined, BookOutlined, WarningOutlined } from '@ant-design/icons';
+import React, { useEffect, useState } from 'react';
+import { Avatar, Badge, Button, Dropdown, Layout, Switch, Tag, Tooltip, Typography, theme } from 'antd';
+import {
+  MenuFoldOutlined, MenuUnfoldOutlined, UserOutlined, SettingOutlined,
+  BookOutlined, WarningOutlined, BellOutlined,
+} from '@ant-design/icons';
 import { useSettings } from '../context/SettingsContext';
 import { fetchIndices } from '../features/marketdata/dataApi';
+import { fetchAlerts } from '../services/portfolioApi';
 
 const { Header } = Layout;
 const { Text } = Typography;
@@ -12,6 +16,8 @@ const TITLES = {
   markets: 'Markets',
   portfolio: 'Portfolio',
   'ai-signals': 'AI Signals',
+  consensus: 'Consensus (LangGraph)',
+  review: 'Signal Review',
   analytics: 'Analytics',
   risk: 'Risk Manager',
   screener: 'Stock Screener',
@@ -19,9 +25,13 @@ const TITLES = {
   alerts: 'Alerts',
   guide: 'Guide',
   paper: 'Practice Trading',
-  backtest: 'Backtest V2',
+  execution: 'Compliant Execution',
+  backtest: 'Backtest (Basic)',
+  'backtest-v2': 'Backtest V2',
+  prediction: 'AI Prediction',
   profile: 'My profile',
   caution: 'Caution',
+  progress: 'Project Progress',
   settings: 'Settings',
 };
 
@@ -33,6 +43,7 @@ const TopNavbar = ({ collapsed, onToggle, selectedKey, onNavigate }) => {
   const { token } = theme.useToken();
   const { settings, updateSetting } = useSettings();
   const [indices, setIndices] = useState([]);
+  const [alerts, setAlerts] = useState([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -43,6 +54,13 @@ const TopNavbar = ({ collapsed, onToggle, selectedKey, onNavigate }) => {
         })
         .catch(() => {
           if (!cancelled) setIndices([]);
+        });
+      fetchAlerts()
+        .then((data) => {
+          if (!cancelled && Array.isArray(data?.alerts)) setAlerts(data.alerts);
+        })
+        .catch(() => {
+          if (!cancelled) setAlerts([]);
         });
     };
     load();
@@ -149,6 +167,45 @@ const TopNavbar = ({ collapsed, onToggle, selectedKey, onNavigate }) => {
         checkedChildren="Dark"
         unCheckedChildren="Light"
       />
+
+      {(() => {
+        const triggered = alerts.filter((a) => a.status === 'triggered');
+        const notifItems = alerts.length === 0
+          ? [{ key: 'empty', label: <Text type="secondary">No saved alerts. Manage them on Alerts.</Text>, disabled: true }]
+          : alerts.slice(0, 6).map((a) => ({
+              key: `alert-${a.id}`,
+              label: (
+                <div style={{ maxWidth: 260, whiteSpace: 'normal' }}>
+                  <Tag color={a.status === 'triggered' ? 'red' : a.status === 'ok' ? 'green' : 'default'}>
+                    {a.status === 'triggered' ? 'Triggered' : a.status === 'ok' ? 'OK' : a.status}
+                  </Tag>
+                  <Text strong style={{ fontSize: 12 }}>{a.symbol ? `${a.symbol}: ` : ''}{a.label}</Text>
+                  <div><Text type="secondary" style={{ fontSize: 11 }}>{a.message}</Text></div>
+                </div>
+              ),
+            }));
+        notifItems.push({ type: 'divider' });
+        notifItems.push({ key: 'alerts', label: <Button type="link" size="small" style={{ padding: 0 }}>Open Alerts page</Button> });
+
+        return (
+          <Dropdown
+            trigger={['click']}
+            placement="bottomRight"
+            menu={{
+              items: notifItems,
+              onClick: ({ key }) => {
+                if (key === 'alerts' || key.startsWith('alert-')) onNavigate?.('alerts');
+              },
+            }}
+          >
+            <Tooltip title={triggered.length > 0 ? `${triggered.length} triggered alert(s)` : 'Alerts & notifications'}>
+              <Badge count={triggered.length} size="small">
+                <BellOutlined style={{ fontSize: 18, cursor: 'pointer', color: token.colorText }} />
+              </Badge>
+            </Tooltip>
+          </Dropdown>
+        );
+      })()}
 
       <Dropdown
         trigger={['click']}

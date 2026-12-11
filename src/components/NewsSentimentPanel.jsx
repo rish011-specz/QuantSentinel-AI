@@ -1,242 +1,232 @@
-import React, { useEffect, useState } from 'react';
+// src/components/NewsSentimentPanel.jsx
+// Real headlines from Google News, scored by FinBERT (Python service on port 8000).
+// Everything shown comes from the service response. Nothing is invented.
 
-// Real news sentiment: headlines from Google News, scored by FinBERT (Python service).
-// Start the service first:  cd ml-service ; uvicorn main:app --port 8000
-const ML_URL = 'http://localhost:8000';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Alert, Button, Empty, Select, Skeleton, Space, Tag, Typography, theme } from 'antd';
+import { ReloadOutlined } from '@ant-design/icons';
+import dayjs from 'dayjs';
+import { ML_URL } from '../services/config';
+
+const { Text } = Typography;
+const MOOD_BAND = 0.2; // net sentiment beyond +/-0.2 counts as a clear mood
+const DASH = '\u2014';
+const DOT = '\u00B7';
 
 const COMPANIES = [
-  { ticker: 'RELIANCE', name: 'Reliance Industries', must: 'reliance' },
-  { ticker: 'TCS', name: 'Tata Consultancy Services', must: 'tcs,tata consultancy' },
-  { ticker: 'HDFCBANK', name: 'HDFC Bank', must: 'hdfc' },
-  { ticker: 'INFY', name: 'Infosys', must: 'infosys,infy' },
-  { ticker: 'ICICIBANK', name: 'ICICI Bank', must: 'icici' },
-  { ticker: 'SBIN', name: 'State Bank of India', must: 'sbi,state bank' },
+    { symbol: 'RELIANCE', name: 'Reliance Industries', must: 'Reliance' },
+    { symbol: 'TCS', name: 'Tata Consultancy Services', must: 'TCS' },
+    { symbol: 'HDFCBANK', name: 'HDFC Bank', must: 'HDFC' },
+    { symbol: 'INFY', name: 'Infosys', must: 'Infosys' },
+    { symbol: 'ICICIBANK', name: 'ICICI Bank', must: 'ICICI' },
+    { symbol: 'SBIN', name: 'State Bank of India', must: 'SBI' },
+    { symbol: 'ITC', name: 'ITC Limited', must: 'ITC' },
+    { symbol: 'LT', name: 'Larsen and Toubro', must: 'L&T' },
+    { symbol: 'BHARTIARTL', name: 'Bharti Airtel', must: 'Airtel' },
+    { symbol: 'HINDUNILVR', name: 'Hindustan Unilever', must: 'Hindustan Unilever' },
 ];
 
-const sentimentConfig = {
-  positive: { emoji: '\u{1F4C8}', label: 'Bullish', className: 'positive' },
-  negative: { emoji: '\u{1F4C9}', label: 'Bearish', className: 'negative' },
-  neutral: { emoji: '\u27A1\uFE0F', label: 'Neutral', className: 'neutral' },
+const LABELS = {
+    positive: { text: 'Positive', color: '#00c853', tag: 'green' },
+    negative: { text: 'Negative', color: '#ff3d5a', tag: 'red' },
+    neutral: { text: 'Neutral', color: '#8c9bb5', tag: 'default' },
+    unknown: { text: 'Unrecognised', color: '#8c9bb5', tag: 'default' },
 };
 
-function timeAgo(iso) {
-  if (!iso) return '';
-  const t = new Date(iso).getTime();
-  if (Number.isNaN(t)) return '';
-  const hours = Math.max(0, Math.round((Date.now() - t) / 3600000));
-  if (hours < 1) return 'just now';
-  if (hours < 24) return hours + 'h ago';
-  return Math.round(hours / 24) + 'd ago';
+// The response shape is not fixed, so find the list of items that carry a "label".
+function findItems(o) {
+    if (Array.isArray(o)) {
+        if (o.length && o.every((x) => x && typeof x === 'object') && o.some((x) => 'label' in x)) return o;
+        for (const x of o) {
+            const r = findItems(x);
+            if (r) return r;
+        }
+    } else if (o && typeof o === 'object') {
+        for (const v of Object.values(o)) {
+            const r = findItems(v);
+            if (r) return r;
+        }
+    }
+    return null;
 }
 
-const SentimentBar = ({ score }) => {
-  const pct = ((score + 1) / 2) * 100;
-  const color = score > 0.2 ? 'var(--accent-green)' : score < -0.2 ? 'var(--accent-red)' : 'var(--text-muted)';
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
-      <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', minWidth: 60 }}>
-        Sentiment Score
-      </div>
-      <div
-        style={{
-          flex: 1,
-          height: 4,
-          background: 'var(--bg-elevated)',
-          borderRadius: 2,
-          overflow: 'hidden',
-        }}
-      >
-        <div
-          style={{
-            height: '100%',
-            width: `${pct}%`,
-            background: color,
-            borderRadius: 2,
-            transition: 'width 0.8s ease',
-          }}
-        />
-      </div>
-      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color, minWidth: 35 }}>
-        {score > 0 ? '+' : ''}{score.toFixed(2)}
-      </div>
-    </div>
-  );
-};
+const asText = (v) => (v === null || v === undefined ? '' : typeof v === 'string' ? v : v.name || v.title || '');
+
+function normalise(it) {
+    const raw = String(it.label ?? it.sentiment ?? '').toLowerCase();
+    const label = LABELS[raw] && raw !== 'unknown' ? raw : 'unknown';
+    let score = [it.score, it.confidence, it.probability].find((v) => typeof v === 'number');
+    if (score === undefined && it.scores && typeof it.scores === 'object' && typeof it.scores[label] === 'number') score = it.scores[label];
+    return {
+        title: asText(it.title ?? it.headline ?? it.text),
+        link: it.link ?? it.url ?? null,
+        source: asText(it.source ?? it.publisher),
+        published: it.published ?? it.date ?? it.pubDate ?? it.published_at ?? null,
+        label,
+        score,
+    };
+}
+
+function formatDate(v) {
+    if (!v) return '';
+    const d = dayjs(v);
+    return d.isValid() ? d.format('DD MMM, HH:mm') : String(v).slice(0, 25);
+}
+
+function formatScore(s) {
+    if (typeof s !== 'number' || !Number.isFinite(s)) return null;
+    return s >= 0 && s <= 1 ? `Confidence ${Math.round(s * 100)}%` : `Score ${s.toFixed(2)}`;
+}
 
 const NewsSentimentPanel = () => {
-  const [company, setCompany] = useState(COMPANIES[0]);
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+    const { token } = theme.useToken();
+    const [symbol, setSymbol] = useState('TCS');
+    const [tick, setTick] = useState(0);
+    const [state, setState] = useState({ status: 'loading', error: null, items: [], raw: null, at: null });
+    const company = COMPANIES.find((c) => c.symbol === symbol) ?? COMPANIES[0];
 
-  useEffect(() => {
-    const controller = new AbortController();
-    setLoading(true);
-    setError('');
-    const url = `${ML_URL}/sentiment?company=${encodeURIComponent(company.name)}&must=${encodeURIComponent(company.must)}&limit=10`;
-    fetch(url, { signal: controller.signal })
-      .then((res) => {
-        if (!res.ok) throw new Error('Service error ' + res.status);
-        return res.json();
-      })
-      .then((json) => {
-        setData(json);
-        setLoading(false);
-      })
-      .catch((err) => {
-        if (err.name === 'AbortError') return;
-        setData(null);
-        setError('Sentiment service is not running. Start it with: cd ml-service, then uvicorn main:app --port 8000');
-        setLoading(false);
-      });
-    return () => controller.abort();
-  }, [company]);
+    useEffect(() => {
+        let cancelled = false;
+        let timedOut = false;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => { timedOut = true; ctrl.abort(); }, 120000);
+        setState((p) => ({ ...p, status: 'loading', error: null }));
+        const url = `${ML_URL}/sentiment?company=${encodeURIComponent(company.name)}&must=${encodeURIComponent(company.must)}&limit=10`;
+        fetch(url, { signal: ctrl.signal })
+            .then(async (res) => {
+                const body = await res.json().catch(() => null);
+                if (!res.ok) {
+                    const d = body?.detail;
+                    throw new Error(d ? (typeof d === 'string' ? d : JSON.stringify(d)) : `HTTP ${res.status}`);
+                }
+                return body;
+            })
+            .then((body) => {
+                if (cancelled) return;
+                const found = findItems(body) ?? [];
+                setState({ status: 'done', error: null, items: found.map(normalise), raw: body, at: Date.now() });
+            })
+            .catch((err) => {
+                if (cancelled) return;
+                let msg = err.message;
+                if (timedOut) msg = 'The service took longer than 2 minutes. The model may still be loading. Try again.';
+                else if (err.name === 'TypeError' || msg === 'Failed to fetch') msg = 'The sentiment service is not running. Start it: cd ml-service, then uvicorn main:app --port 8000';
+                setState({ status: 'error', error: msg, items: [], raw: null, at: null });
+            })
+            .finally(() => clearTimeout(timer));
+        return () => { cancelled = true; clearTimeout(timer); ctrl.abort(); };
+    }, [company, tick]);
 
-  const counts = data?.counts || { positive: 0, negative: 0, neutral: 0 };
-  const items = data?.items || [];
+    const summary = useMemo(() => {
+        const items = state.items;
+        const n = items.length;
+        const count = (l) => items.filter((i) => i.label === l).length;
+        const pos = count('positive');
+        const neg = count('negative');
+        const neu = count('neutral');
+        const net = n ? (pos - neg) / n : 0;
+        const mood = net > MOOD_BAND ? 'Positive' : net < -MOOD_BAND ? 'Negative' : 'Mixed or neutral';
+        const moodColor = net > MOOD_BAND ? LABELS.positive.color : net < -MOOD_BAND ? LABELS.negative.color : LABELS.neutral.color;
+        return { n, pos, neg, neu, unknown: n - pos - neg - neu, mood, moodColor };
+    }, [state.items]);
 
-  return (
-    <div
-      style={{
-        background: 'var(--gradient-card)',
-        border: '1px solid var(--border-card)',
-        borderRadius: 'var(--radius-lg)',
-        padding: '20px',
-        boxShadow: 'var(--shadow-card)',
-        height: '100%',
-      }}
-    >
-      {/* Header */}
-      <div className="qs-section-header" style={{ marginBottom: 16 }}>
-        <div className="qs-section-title">
-          {'\u{1F4F0}'} News Sentiment
-        </div>
-        <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>FinBERT | Google News</span>
-      </div>
+    const label = { fontSize: 11, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: token.colorTextSecondary };
 
-      {/* Company picker */}
-      <select
-        value={company.ticker}
-        onChange={(e) => setCompany(COMPANIES.find((c) => c.ticker === e.target.value))}
-        style={{
-          width: '100%',
-          marginBottom: 12,
-          padding: '6px 8px',
-          background: 'var(--bg-elevated)',
-          color: 'inherit',
-          border: '1px solid var(--border-card)',
-          borderRadius: 6,
-        }}
-      >
-        {COMPANIES.map((c) => (
-          <option key={c.ticker} value={c.ticker}>{c.name} ({c.ticker})</option>
-        ))}
-      </select>
+    const rawBlock = state.raw ? (
+        <details style={{ marginTop: 8 }}>
+            <summary style={{ cursor: 'pointer', fontSize: 12, color: token.colorTextSecondary }}>Show raw service response</summary>
+            <pre style={{ fontSize: 11, maxHeight: 200, overflow: 'auto', margin: '6px 0 0', color: token.colorTextSecondary }}>
+                {JSON.stringify(state.raw, null, 2).slice(0, 2500)}
+            </pre>
+        </details>
+    ) : null;
 
-      {loading && (
-        <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', padding: '12px 0' }}>
-          Loading headlines and scoring them with FinBERT (the first call can take a minute)...
-        </div>
-      )}
-
-      {error && (
-        <div style={{ fontSize: '0.8rem', color: 'var(--accent-red)', padding: '12px 0' }}>{error}</div>
-      )}
-
-      {!loading && !error && data && (
-        <>
-          {/* Overall result */}
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 8 }}>
-            Overall (last 7 days, {data.headlines} headlines): <strong>{data.label}</strong>
-            {' '}({data.score > 0 ? '+' : ''}{Number(data.score).toFixed(2)})
-          </div>
-
-          {/* Aggregate Sentiment Summary */}
-          <div
-            style={{
-              display: 'flex',
-              gap: 8,
-              marginBottom: 16,
-              padding: '10px 12px',
-              background: 'rgba(0,230,118,0.05)',
-              border: '1px solid rgba(0,230,118,0.15)',
-              borderRadius: 8,
-            }}
-          >
-            {[
-              { label: 'Bullish', count: counts.positive, color: 'var(--accent-green)' },
-              { label: 'Bearish', count: counts.negative, color: 'var(--accent-red)' },
-              { label: 'Neutral', count: counts.neutral, color: 'var(--text-muted)' },
-            ].map((item) => (
-              <div key={item.label} style={{ flex: 1, textAlign: 'center' }}>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '1.2rem', fontWeight: 700, color: item.color }}>
-                  {item.count}
-                </div>
-                <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                  {item.label}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {items.length === 0 && (
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              {data.note || 'No recent headlines found.'}
+    return (
+        <div style={{ minWidth: 0 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+                <span style={label}>News sentiment</span>
+                <Space size={8} wrap>
+                    <Select
+                        size="small"
+                        value={symbol}
+                        onChange={setSymbol}
+                        style={{ width: 210 }}
+                        options={COMPANIES.map((c) => ({ value: c.symbol, label: `${c.name} (${c.symbol})` }))}
+                    />
+                    <Button size="small" icon={<ReloadOutlined />} onClick={() => setTick((t) => t + 1)} loading={state.status === 'loading'} />
+                </Space>
             </div>
-          )}
 
-          {/* News Items */}
-          <div style={{ maxHeight: 360, overflowY: 'auto', paddingRight: 4 }}>
-            {items.map((item, idx) => {
-              const config = sentimentConfig[item.label] || sentimentConfig.neutral;
-              return (
-                <div key={idx} className="qs-news-item">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                    <span
-                      style={{
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: '0.72rem',
-                        fontWeight: 700,
-                        color: 'var(--accent-cyan)',
-                        background: 'rgba(0,212,255,0.08)',
-                        padding: '1px 6px',
-                        borderRadius: 4,
-                      }}
-                    >
-                      {company.ticker}
-                    </span>
-                    <span className={`qs-news-sentiment-badge ${config.className}`}>
-                      {config.emoji} {config.label}
-                    </span>
-                  </div>
+            {state.status === 'loading' ? (
+                <>
+                    <Skeleton active paragraph={{ rows: 5 }} />
+                    <Text type="secondary" style={{ fontSize: 12 }}>Scoring headlines with FinBERT. The first request can take a minute while the model loads.</Text>
+                </>
+            ) : state.status === 'error' ? (
+                <Alert
+                    type="error"
+                    showIcon
+                    message="Sentiment could not be loaded"
+                    description={state.error}
+                    action={<Button size="small" onClick={() => setTick((t) => t + 1)}>Retry</Button>}
+                />
+            ) : summary.n === 0 ? (
+                <>
+                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={`No relevant headlines were returned for ${company.name}.`} />
+                    {rawBlock}
+                </>
+            ) : (
+                <>
+                    <div style={{ marginBottom: 12 }}>
+                        <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+                            <span style={{ fontSize: 20, fontWeight: 700, color: summary.moodColor }}>{summary.mood}</span>
+                            <Text type="secondary" style={{ fontSize: 12 }}>
+                                {summary.pos} positive {DOT} {summary.neg} negative {DOT} {summary.neu} neutral of {summary.n} headlines
+                            </Text>
+                        </div>
+                        <div style={{ display: 'flex', height: 8, borderRadius: 4, overflow: 'hidden', marginTop: 8, background: token.colorFillSecondary }} title={`${summary.pos} positive, ${summary.neg} negative, ${summary.neu} neutral`}>
+                            <div style={{ width: `${(summary.pos / summary.n) * 100}%`, background: LABELS.positive.color }} />
+                            <div style={{ width: `${(summary.neu / summary.n) * 100}%`, background: LABELS.neutral.color }} />
+                            <div style={{ width: `${(summary.neg / summary.n) * 100}%`, background: LABELS.negative.color }} />
+                        </div>
+                    </div>
 
-                  <div className="qs-news-headline">
-                    {item.link ? (
-                      <a href={item.link} target="_blank" rel="noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}>
-                        {item.headline}
-                      </a>
-                    ) : (
-                      item.headline
-                    )}
-                  </div>
+                    <div>
+                        {state.items.map((it, i) => {
+                            const style = LABELS[it.label];
+                            const score = formatScore(it.score);
+                            const meta = [it.source, formatDate(it.published)].filter(Boolean).join(` ${DOT} `);
+                            return (
+                                <div key={i} style={{ display: 'flex', gap: 12, padding: '10px 0', borderTop: `1px solid ${token.colorBorderSecondary}`, alignItems: 'flex-start' }}>
+                                    <div style={{ width: 3, alignSelf: 'stretch', borderRadius: 2, background: style.color, flex: '0 0 3px' }} />
+                                    <div style={{ flex: 1, minWidth: 0 }}>
+                                        {it.link ? (
+                                            <a href={it.link} target="_blank" rel="noopener noreferrer" style={{ fontSize: 14, lineHeight: 1.4, color: token.colorText, display: 'block' }}>{it.title || DASH}</a>
+                                        ) : (
+                                            <div style={{ fontSize: 14, lineHeight: 1.4 }}>{it.title || DASH}</div>
+                                        )}
+                                        {meta ? <Text type="secondary" style={{ fontSize: 12 }}>{meta}</Text> : null}
+                                    </div>
+                                    <div style={{ flex: '0 0 auto', textAlign: 'right' }}>
+                                        <Tag color={style.tag} style={{ marginRight: 0 }}>{style.text}</Tag>
+                                        {score ? <div><Text type="secondary" style={{ fontSize: 11 }}>{score}</Text></div> : null}
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
 
-                  <SentimentBar score={item.score} />
-
-                  <div className="qs-news-meta" style={{ marginTop: 6 }}>
-                    {item.source} | {timeAgo(item.published)}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div style={{ fontSize: '0.6rem', color: 'var(--text-muted)', marginTop: 10 }}>
-            Headline sentiment from the FinBERT model. For learning only. Not investment advice.
-          </div>
-        </>
-      )}
-    </div>
-  );
+                    {summary.unknown > 0 ? (
+                        <Text type="warning" style={{ fontSize: 12, display: 'block' }}>{summary.unknown} item(s) had a label this panel does not recognise.</Text>
+                    ) : null}
+                    <Text type="secondary" style={{ display: 'block', marginTop: 8, fontSize: 12 }}>
+                        Google News headlines (about the last 7 days) scored by FinBERT {DOT} updated {state.at ? dayjs(state.at).format('HH:mm') : DASH}. This is the mood of headlines, not a price forecast.
+                    </Text>
+                    {rawBlock}
+                </>
+            )}
+        </div>
+    );
 };
 
 export default NewsSentimentPanel;

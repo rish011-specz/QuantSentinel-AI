@@ -1,5 +1,7 @@
 // src/features/screener/screenerApi.js
-const BASE = 'http://localhost:3001/api/screener';
+import { API_URL } from '../../services/config';
+
+const BASE = `${API_URL}/api/screener`;
 
 async function request(path, options) {
     let response;

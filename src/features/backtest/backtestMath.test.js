@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict';
 import {
-    GREEN, RED, beatCount, drawdownPercent, drawdownRows, equityRows, num, pValue, pct, ppDiff, profitFactor, ratio,
+    GREEN, RED, beatCount, compareStrategyRows, drawdownPercent, drawdownRows, equityRows, num, pValue, pct, ppDiff, profitFactor, ratio,
     stockDifferences, stockSymbols, tone,
 } from './backtestMath.js';
 
@@ -68,4 +68,18 @@ import {
     console.log('PASS: 4 - stock list');
 }
 
-console.log('All 4 tests passed.');
+{
+    const cmp = compareStrategyRows(
+        {
+            s1: { dates: ['d1', 'd2', 'd3'], strategyEquity: [100, 120, 90], buyAndHoldEquity: [100, 105, 110] },
+            s2: { dates: ['d1', 'd2', 'd3'], strategyEquity: [100, 95, 105], buyAndHoldEquity: [100, 105, 110] },
+        },
+        [{ id: 's1' }, { id: 's2' }]
+    );
+    assert.equal(cmp.equity.length, 3);
+    assert.deepEqual(cmp.equity[1], { date: 'd2', buyAndHold: 105, s1: 120, s2: 95 });
+    assert.deepEqual(cmp.drawdown[2], { date: 'd3', buyAndHold: 0, s1: -25, s2: 0 });
+    console.log('PASS: 5 - multi-strategy comparison merges equity and drawdown on consistent dates');
+}
+
+console.log('All 5 tests passed.');

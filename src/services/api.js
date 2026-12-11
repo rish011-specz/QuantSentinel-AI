@@ -1,6 +1,8 @@
 // The only place where the frontend talks to the backend.
 // Change VITE_API_URL in a .env file in the project root if the backend moves.
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+import { API_URL } from './config';
+
+const BASE_URL = API_URL;
 
 export class ApiError extends Error {
     constructor(message, { status = 0, detail = null, code = null } = {}) {

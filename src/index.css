@@ -58,6 +58,37 @@
   --transition-slow: 0.4s ease;
 }
 
+/* ── Light Theme Token Overrides ── */
+[data-theme="light"] {
+  --bg-primary: #f5f7fb;
+  --bg-secondary: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f8faff;
+  --bg-elevated: #f0f4fa;
+
+  --text-primary: #141c2b;
+  --text-secondary: #4a5a75;
+  --text-muted: #7a8aa3;
+  --text-accent: #1677ff;
+
+  --border-subtle: rgba(20, 40, 80, 0.08);
+  --border-card: rgba(20, 40, 80, 0.12);
+  --border-active: rgba(22, 119, 255, 0.45);
+
+  --gradient-card: linear-gradient(145deg, #ffffff 0%, #f8faff 100%);
+  --shadow-card: 0 2px 12px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(20, 40, 80, 0.06);
+  --shadow-card-hover: 0 6px 20px rgba(15, 23, 42, 0.1), 0 0 0 1px rgba(22, 119, 255, 0.2);
+}
+
+[data-theme="light"] .ant-layout-header {
+  background: rgba(255, 255, 255, 0.92) !important;
+}
+
+[data-theme="light"] .ant-menu-item-selected {
+  background: rgba(22, 119, 255, 0.1) !important;
+  color: #1677ff !important;
+}
+
 /* ── Reset & Base ── */
 *,
 *::before,
@@ -2061,3 +2092,8 @@ body {
 .qs-quanty-panel--max .qs-quanty-disclaimer {
   font-size: 0.8rem;
 }
+/* === QS-LAYOUT-FIX: sidebar and content scroll independently === */
+html, body, #root { height: 100%; }
+body { margin: 0; overflow: hidden; }
+.qs-layout { height: 100vh; overflow: hidden; }
+.qs-sidebar .ant-layout-sider-children { height: auto; min-height: 100%; display: flex; flex-direction: column; }

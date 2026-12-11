@@ -1,5 +1,7 @@
 // src/features/backtest/backtestApi.js
-const BASE = 'http://localhost:3001/api/backtest-v2';
+import { API_URL } from '../../services/config';
+
+const BASE = `${API_URL}/api/backtest-v2`;
 
 async function request(path) {
     let response;

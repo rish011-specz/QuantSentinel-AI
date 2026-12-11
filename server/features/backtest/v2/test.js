@@ -10,7 +10,8 @@ import { runSegment, buyAndHold, computeMetrics, maxDrawdownOf } from './engine.
 import { STRATEGIES } from './strategies.js';
 import { buildMarketProxy, regimeSeries, makeCuts, makeSegments, selectParams, expandGrid, regimeFor } from './validate.js';
 import { signTestP, aggregate, buildMarkdown, buildHtml } from './report.js';
-import { runExperiment, toDashboardJson, DEFAULT_CFG } from './pipeline.js';
+import { runExperiment, toDashboardJson, toSeriesJson, DEFAULT_CFG } from './pipeline.js';
+import { buildSeriesFromStored } from './generateSeries.js';
 
 let passed = 0;
 const test = (name, fn) => { fn(); passed++; console.log('PASS', name); };
@@ -185,6 +186,15 @@ test('full experiment runs and produces reports', () => {
     const md = buildMarkdown(out); assert.ok(md.includes('Out-of-sample TEST') && md.includes('Limitations'));
     const html = buildHtml(out); assert.ok(html.includes('<svg') && html.includes('Buy & hold'));
     const json = toDashboardJson(out); assert.ok(!JSON.stringify(json).includes('"equity"'));
+    const seriesPayload = toSeriesJson(out);
+    const s1 = seriesPayload.series.trend.test.S1;
+    assert.ok(s1 && s1.dates.length > 10 && s1.dates.length === s1.strategyEquity.length && s1.dates.length === s1.buyAndHoldEquity.length);
+    assert.ok(Array.isArray(s1.trades));
+    if (s1.trades.length > 0) {
+        assert.ok('entryDate' in s1.trades[0] && 'return' in s1.trades[0] && 'holdDays' in s1.trades[0] && 'exitReason' in s1.trades[0]);
+    }
+    const replayed = buildSeriesFromStored({ stored: json, universe, computeSig: fakeSignal });
+    assert.deepStrictEqual(replayed.series.trend.test.S1.strategyEquity, s1.strategyEquity);
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bt2-'));
     fs.writeFileSync(path.join(dir, 'report.html'), html);
     fs.writeFileSync(path.join(dir, 'report.md'), md);

@@ -45,6 +45,7 @@ import {
     GREEN,
     RED,
     beatCount,
+    compareStrategyRows,
     drawdownRows,
     equityRows,
     isNumber,
@@ -462,15 +463,97 @@ function ByStockTab({ strategies, strategy, period, symbol, setSymbol, token }) 
     );
 }
 
-function ChartsTab({ strategy, period, symbol, seriesInfo, series, token }) {
+function ChartsTab({ strategies, strategy, period, symbol, seriesInfo, series, token }) {
     const style = chartStyle(token);
+    const [chartMode, setChartMode] = useState('single');
+    const [compareState, setCompareState] = useState({ status: 'idle', data: null, error: null });
+
+    useEffect(() => {
+        if (chartMode !== 'compare' || !seriesInfo?.available || !symbol) return undefined;
+        const availableStrats = strategies.filter((s) => seriesInfo.index?.[s.id]?.[period]?.includes(symbol));
+        if (availableStrats.length === 0) {
+            setCompareState({ status: 'idle', data: null, error: null });
+            return undefined;
+        }
+        let cancelled = false;
+        setCompareState({ status: 'loading', data: null, error: null });
+        Promise.all(
+            availableStrats.map(async (s) => [s.id, await fetchSeries(s.id, period, symbol)])
+        )
+            .then((entries) => {
+                if (!cancelled) {
+                    setCompareState({
+                        status: 'ready',
+                        data: compareStrategyRows(Object.fromEntries(entries), availableStrats),
+                        error: null,
+                    });
+                }
+            })
+            .catch((err) => {
+                if (!cancelled) setCompareState({ status: 'error', data: null, error: err.message });
+            });
+        return () => { cancelled = true; };
+    }, [chartMode, seriesInfo, strategies, period, symbol]);
+
     const buckets = Array.isArray(strategy?.aggregate?.[period]?.holdBuckets) ? strategy.aggregate[period].holdBuckets : [];
     const bucketRows = buckets
         .filter((b) => isNumber(b?.winRate))
         .map((b) => ({ name: b.name, winRate: round2(b.winRate * 100), trades: b.trades }));
 
     let curves;
-    if (!series.listed) {
+    if (chartMode === 'compare') {
+        if (!seriesInfo?.available) {
+            curves = <Alert type="info" showIcon message="Strategy comparison curves are not available" description={seriesInfo?.reason ?? 'No series file was found.'} />;
+        } else if (compareState.status === 'loading') {
+            curves = <Skeleton active paragraph={{ rows: 6 }} />;
+        } else if (compareState.status === 'error') {
+            curves = <Alert type="error" showIcon message="Could not load comparison series" description={compareState.error} />;
+        } else if (compareState.status === 'ready' && compareState.data?.equity?.length > 0) {
+            const { equity: cmpEq, drawdown: cmpDd } = compareState.data;
+            curves = (
+                <Row gutter={[16, 16]}>
+                    <Col xs={24} xl={12}>
+                        <Text strong>Equity comparison (₹)</Text>
+                        <div style={{ width: '100%', height: 280 }}>
+                            <ResponsiveContainer width="100%" height="100%">
+                                <LineChart data={cmpEq} margin={{ top: 10, right: 16, bottom: 0, left: 0 }}>
+                                    <CartesianGrid strokeDasharray="3 3" stroke={style.grid} />
+                                    <XAxis dataKey="date" tickFormatter={(value) => dayjs(value).format('MMM YY')} tick={style.axisTick} stroke={style.grid} minTickGap={40} />
+                                    <YAxis domain={['auto', 'auto']} tickFormatter={(value) => Number(value).toLocaleString('en-IN')} tick={style.axisTick} stroke={style.grid} width={70} />
+                                    <ChartTooltip {...style.tooltip} labelFormatter={(value) => dayjs(value).format('DD MMM YYYY')} formatter={(value, name) => [money(value), name]} />
+                                    <Legend />
+                                    {strategies.map((s, i) => (
+                                        <Line key={s.id} type="monotone" dataKey={s.id} name={s.name} stroke={COLORS[i % COLORS.length]} strokeWidth={s.id === strategy?.id ? 2.5 : 1.5} dot={false} />
+                                    ))}
+                                    <Line type="monotone" dataKey="buyAndHold" name="Buy and hold" stroke={BH_COLOR} strokeDasharray="5 5" strokeWidth={2} dot={false} />
+                                </LineChart>
+                            </ResponsiveContainer>
+                        </div>
+                    </Col>
+                    <Col xs={24} xl={12}>
+                        <Text strong>Drawdown comparison (%)</Text>
+                        <div style={{ width: '100%', height: 280 }}>
+                            <ResponsiveContainer width="100%" height="100%">
+                                <LineChart data={cmpDd} margin={{ top: 10, right: 16, bottom: 0, left: 0 }}>
+                                    <CartesianGrid strokeDasharray="3 3" stroke={style.grid} />
+                                    <XAxis dataKey="date" tickFormatter={(value) => dayjs(value).format('MMM YY')} tick={style.axisTick} stroke={style.grid} minTickGap={40} />
+                                    <YAxis tickFormatter={(value) => `${value}%`} tick={style.axisTick} stroke={style.grid} width={55} />
+                                    <ChartTooltip {...style.tooltip} labelFormatter={(value) => dayjs(value).format('DD MMM YYYY')} formatter={(value, name) => [`${value}%`, name]} />
+                                    <Legend />
+                                    {strategies.map((s, i) => (
+                                        <Line key={s.id} type="monotone" dataKey={s.id} name={s.name} stroke={COLORS[i % COLORS.length]} strokeWidth={s.id === strategy?.id ? 2.5 : 1.5} dot={false} />
+                                    ))}
+                                    <Line type="monotone" dataKey="buyAndHold" name="Buy and hold" stroke={BH_COLOR} strokeDasharray="5 5" strokeWidth={2} dot={false} />
+                                </LineChart>
+                            </ResponsiveContainer>
+                        </div>
+                    </Col>
+                </Row>
+            );
+        } else {
+            curves = <Empty description="No comparison series available for this stock and period." />;
+        }
+    } else if (!series.listed) {
         curves = (
             <Alert
                 type="info"
@@ -530,7 +613,22 @@ function ChartsTab({ strategy, period, symbol, seriesInfo, series, token }) {
 
     return (
         <div>
-            <Card size="small" title={`Equity and drawdown: ${symbol ?? 'stock'}, ${strategy?.name ?? 'strategy'}, ${PERIOD_LABEL[period]}`} style={{ marginBottom: 16 }}>
+            <Card
+                size="small"
+                title={`Equity and drawdown: ${symbol ?? 'stock'}, ${chartMode === 'compare' ? 'all strategies' : strategy?.name ?? 'strategy'}, ${PERIOD_LABEL[period]}`}
+                extra={
+                    <Segmented
+                        size="small"
+                        value={chartMode}
+                        onChange={setChartMode}
+                        options={[
+                            { value: 'single', label: 'Selected strategy' },
+                            { value: 'compare', label: 'Compare all strategies' },
+                        ]}
+                    />
+                }
+                style={{ marginBottom: 16 }}
+            >
                 {curves}
                 <Text type="secondary" style={{ display: 'block', marginTop: 8, fontSize: 12 }}>
                     Drawdown is calculated here from the stored equity values (value divided by the highest value so far, minus 1).
@@ -571,16 +669,38 @@ function TradesTab({ strategy, period, symbol, seriesInfo, series }) {
     const columns = [
         { title: 'Entry', dataIndex: 'entryDate', render: (value) => value ?? '—' },
         { title: 'Exit', dataIndex: 'exitDate', render: (value) => value ?? '—' },
+        { title: 'Qty', dataIndex: 'qty', align: 'right', render: (value) => (isNumber(value) ? value.toLocaleString('en-IN') : '—') },
         { title: 'Entry price', dataIndex: 'entryPrice', align: 'right', render: (value) => (isNumber(value) ? num(value) : '—') },
         { title: 'Exit price', dataIndex: 'exitPrice', align: 'right', render: (value) => (isNumber(value) ? num(value) : '—') },
         {
-            title: 'Return',
-            dataIndex: 'return',
+            title: 'P&L',
+            dataIndex: 'pnl',
             align: 'right',
-            render: (value) => <span style={{ color: tone(value) }}>{pct(value, 2, true)}</span>,
+            render: (value) => <span style={{ color: tone(value) }}>{isNumber(value) ? `${value > 0 ? '+' : value < 0 ? '-' : ''}₹${Math.abs(value).toLocaleString('en-IN', { maximumFractionDigits: 0 })}` : '—'}</span>,
         },
-        { title: 'Days held', dataIndex: 'holdDays', align: 'right', render: (value) => (isNumber(value) ? value : '—') },
-        { title: 'Exit reason', dataIndex: 'exitReason', render: (value) => value ?? '—' },
+        {
+            title: 'Return',
+            key: 'return',
+            align: 'right',
+            render: (_, row) => {
+                const value = row.return ?? row.returnPct;
+                return <span style={{ color: tone(value) }}>{pct(value, 2, true)}</span>;
+            },
+        },
+        {
+            title: 'Days held',
+            key: 'holdDays',
+            align: 'right',
+            render: (_, row) => {
+                const value = row.holdDays ?? row.days;
+                return isNumber(value) ? value : '—';
+            },
+        },
+        {
+            title: 'Exit reason',
+            key: 'exitReason',
+            render: (_, row) => row.exitReason ?? row.reason ?? '—',
+        },
     ];
 
     if (series.status === 'ready' && Array.isArray(series.data?.trades)) {
@@ -701,13 +821,21 @@ function MethodTab({ results, strategies, selectedId }) {
             </Card>
 
             {tenRows.length > 0 ? (
-                <Card size="small" title="Original ten stocks (as stored)" style={{ marginBottom: 16 }}>
+                <Card size="small" title="Original ten stocks (test period)" style={{ marginBottom: 16 }}>
                     <Table rowKey="id" size="small" columns={tenColumns} dataSource={tenRows} pagination={false} scroll={{ x: 600 }} />
                     <Text type="secondary" style={{ display: 'block', marginTop: 8, fontSize: 12 }}>
-                        The results file does not say which period this block covers. See the report.
+                        Computed on the untouched test period across the original 10 NSE large-cap symbols.
                     </Text>
                 </Card>
             ) : null}
+
+            <Card size="small" title="Accounting & data-integrity notes" style={{ marginBottom: 16 }}>
+                <ul style={{ margin: 0, paddingLeft: 20 }}>
+                    <li><Paragraph style={{ marginBottom: 6 }}><Text strong>Individual-stock vs portfolio metrics:</Text> Each stock is simulated independently with the full starting capital. Reported "Avg return" is the arithmetic mean of individual stock returns (matching a static, never-rebalanced equal-weight portfolio), whereas reported Sharpe and Max Drawdown are means of per-stock numbers rather than a combined portfolio curve.</Paragraph></li>
+                    <li><Paragraph style={{ marginBottom: 6 }}><Text strong>Idle cash:</Text> Cash held between trades earns 0% return (strategies with lower market exposure carry zero cash yield).</Paragraph></li>
+                    <li><Paragraph style={{ marginBottom: 6 }}><Text strong>Survivorship bias &amp; price adjustments:</Text> Testing uses today&apos;s surviving NSE large-cap constituents, and Upstox daily candle corporate-action adjustments are not independently verified (large single-day moves &gt;25% are flagged in Data warnings below).</Paragraph></li>
+                </ul>
+            </Card>
 
             {warnings.length > 0 ? (
                 <Alert
@@ -878,7 +1006,7 @@ export default function BacktestPage() {
                     items={[
                         { key: 'overview', label: 'Strategies', children: <OverviewTab strategies={strategies} strategy={strategy} period={period} selectedId={selectedId} token={token} /> },
                         { key: 'stock', label: 'By stock', children: <ByStockTab strategies={strategies} strategy={strategy} period={period} symbol={symbol} setSymbol={setSymbol} token={token} /> },
-                        { key: 'charts', label: 'Charts', children: <ChartsTab strategy={strategy} period={period} symbol={symbol} seriesInfo={state.payload.series} series={series} token={token} /> },
+                        { key: 'charts', label: 'Charts', children: <ChartsTab strategies={strategies} strategy={strategy} period={period} symbol={symbol} seriesInfo={state.payload.series} series={series} token={token} /> },
                         { key: 'trades', label: 'Trades', children: <TradesTab strategy={strategy} period={period} symbol={symbol} seriesInfo={state.payload.series} series={series} /> },
                         { key: 'method', label: 'Method and limits', children: <MethodTab results={results} strategies={strategies} selectedId={selectedId} /> },
                     ]}

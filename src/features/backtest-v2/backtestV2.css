@@ -1,0 +1,40 @@
+/* src/features/backtest-v2/backtestV2.css
+   Uses the app's existing CSS variables (with safe fallbacks). No global selectors, everything is prefixed qs-bt2. */
+
+.qs-bt2 { display: flex; flex-direction: column; gap: 16px; padding: 4px 0 24px; }
+.qs-bt2-card {
+  background: var(--gradient-card, transparent);
+  border: 1px solid var(--border-card, rgba(128, 128, 128, 0.25));
+  border-radius: var(--radius-lg, 12px);
+  padding: 20px;
+  box-shadow: var(--shadow-card, none);
+  min-width: 0;
+}
+.qs-bt2-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.qs-bt2-title { font-size: 1.25rem; font-weight: 700; margin: 0; }
+.qs-bt2-sub { font-size: 0.8rem; color: var(--text-muted, #888); margin-top: 2px; }
+.qs-bt2-h { font-size: 0.95rem; font-weight: 700; margin: 0 0 4px; }
+.qs-bt2-note { font-size: 0.75rem; color: var(--text-muted, #888); margin: 0 0 12px; }
+.qs-bt2-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 12px; }
+.qs-bt2-toolbar .ant-select { min-width: 240px; max-width: 100%; }
+.qs-bt2-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.78rem; color: var(--text-muted, #888); }
+.qs-bt2-meta b { color: inherit; font-weight: 600; }
+.qs-bt2-pos { color: var(--accent-green, #16a34a); }
+.qs-bt2-neg { color: var(--accent-red, #dc2626); }
+.qs-bt2-mono { font-family: var(--font-mono, ui-monospace, monospace); }
+.qs-bt2-bh-row td { font-weight: 600; }
+.qs-bt2-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 8px; }
+.qs-bt2-chart { width: 100%; height: 300px; }
+.qs-bt2-chart-sm { height: 220px; }
+.qs-bt2-details summary { cursor: pointer; font-weight: 600; font-size: 0.85rem; padding: 4px 0; }
+.qs-bt2-details ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.8rem; }
+.qs-bt2-details pre { font-size: 0.72rem; overflow-x: auto; margin: 6px 0; }
+.qs-bt2 .ant-table-wrapper { max-width: 100%; }
+
+@media (max-width: 768px) {
+  .qs-bt2-card { padding: 14px; }
+  .qs-bt2-chart { height: 240px; }
+  .qs-bt2-chart-sm { height: 180px; }
+  .qs-bt2-toolbar .ant-select { min-width: 100%; }
+  .qs-bt2-title { font-size: 1.05rem; }
+}

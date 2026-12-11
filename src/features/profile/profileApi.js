@@ -1,5 +1,7 @@
 // src/features/profile/profileApi.js
-const BASE = 'http://localhost:3001/api/assistant';
+import { API_URL } from '../../services/config';
+
+const BASE = `${API_URL}/api/assistant`;
 
 async function request(path, options) {
     let response;

@@ -1,0 +1,291 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\linespread{1.04}
+\hyphenation{Quant-Sentinel}
+
+\begin{document}
+
+\title{QuantSentinel-AI: A Multi-Agent Trading Intelligence and Evaluation Platform with Human-in-the-Loop Review for NSE Equity Markets}
+
+\author{
+\IEEEauthorblockN{Rishika Tiwari}
+\IEEEauthorblockA{\textit{Dept.\ of CSE (AIML)}\\
+\textit{United College of Engineering \& Research}\\
+Prayagraj, India\\
+Roll No.\ 2300101530115}
+\and
+\IEEEauthorblockN{Mohammad Zarque Shamshad}
+\IEEEauthorblockA{\textit{Dept.\ of CSE (AIML)}\\
+\textit{United College of Engineering \& Research}\\
+Prayagraj, India\\
+Roll No.\ 2300101530081}
+\and
+\IEEEauthorblockN{Arshil Abbas}
+\IEEEauthorblockA{\textit{Dept.\ of CSE (AIML)}\\
+\textit{United College of Engineering \& Research}\\
+Prayagraj, India\\
+Roll No.\ 2300101530034}
+\thanks{Supervised by Dr.\ Dharmendra Kumar (Associate Professor) and Ms.\ Suchitra Dutta (Co-Mentor), Dr.\ A.P.J.\ Abdul Kalam Technical University, Lucknow.}
+}
+
+\maketitle
+
+\begin{abstract}
+Algorithmic trading tools for retail investors in Indian equity markets are frequently opaque, rely narrowly on unvalidated technical indicators, and rarely benchmark learned models against simple baselines. This paper presents the design, implementation, and empirical evaluation of QuantSentinel-AI, a modular multi-agent trading intelligence and research platform built for National Stock Exchange (NSE) equities. Alongside a target intraday specification, we document the working software implementation comprising a React~18 + Ant Design frontend, a Node.js/Express + SQLite operational backend, and a Python FastAPI machine-learning microservice. Three analytical signals---an explainable rule-based technical scorer, a PyTorch LSTM next-day direction classifier, and a FinBERT financial news sentiment scorer over Google News RSS---are orchestrated via a five-node LangGraph state graph equipped with a deterministic Risk Guardrail veto ($R\in\{0,1\}$) and a ChromaDB retrieval-augmented generation (RAG) knowledge base. A human-in-the-loop (HITL) Signal Review module persists user verdicts in SQLite and synchronises reviewer notes into ChromaDB for contextual recall, while a Practice Trading simulator and portfolio/risk analytics module support educational exploration without live capital. Crucially, we report honest out-of-sample evaluations rather than design targets alone: across 10 NSE large-cap stocks over 11 chronological 60-day walk-forward folds, the daily LSTM achieved 50.64\% directional accuracy versus 50.88\% for the majority-class baseline and 48.55\% for persistence; in a zero-lookahead Backtest V2 study over 30 NSE large caps (2018--2026), all five tested rule-based strategies recorded negative untouched test-period mean returns ($-2.9\%$ to $-10.9\%$) against $+5.8\%$ for equal-weight Buy \& Hold. A controlled, feedback-driven consensus-weight adaptation mechanism is implemented, unit-tested on synthetic reviews, and was run once on 11 real single-reviewer reviews, where it correctly rejected the proposed weights because holdout performance did not improve. We explicitly separate implemented modules from unbuilt blueprint components (live Dhan broker execution, TimescaleDB/Redis/Airflow, and neural-network retraining from human feedback) and analyse the methodological limitations observed.
+\end{abstract}
+
+\begin{IEEEkeywords}
+algorithmic trading, multi-agent systems, LSTM, FinBERT, LangGraph, retrieval-augmented generation, human-in-the-loop, NSE, backtesting.
+\end{IEEEkeywords}
+
+%==============================================================
+\section{Introduction}
+India's National Stock Exchange (NSE) and Bombay Stock Exchange (BSE) have experienced substantial retail participation, creating demand for analytical tools that go beyond raw price charts. Retail traders face three recurring limitations in conventional trading scripts and black-box bots. First, predictions are often presented without explainability or uncertainty context, making it hard to inspect why a bias was generated. Second, quantitative models frequently ignore qualitative news flow. Third, published evaluations often omit chronological out-of-sample splits, realistic transaction costs, and comparisons against trivial baselines, leading to overstated claims of profitability \cite{bailey}.
+
+QuantSentinel-AI was originally specified as a multi-agent trading ecosystem combining deep price forecasting, FinBERT news sentiment, deterministic risk guardrails, LangGraph orchestration, ChromaDB RAG memory, and human-in-the-loop (HITL) review. In the implemented system evaluated here, we realised the end-to-end research and educational platform on end-of-day NSE market data while enforcing strict honesty rules: missing values are marked unavailable rather than interpolated, baseline comparisons are always displayed alongside ML outputs, and negative empirical findings are reported directly. The principal contributions of the implemented work are:
+\begin{enumerate}
+\item a decoupled dual-backend architecture connecting a React~18 frontend, Node.js/Express/SQLite portfolio and analytics server, and FastAPI/PyTorch/HuggingFace/LangGraph/ChromaDB ML service;
+\item a transparent LangGraph multi-source consensus graph that gates LSTM voting on verified walk-forward outperformance over simple baselines and pairs rule/sentiment votes with RAG-retrieved limitations;
+\item a human-in-the-loop Signal Review workflow with provenance-tracked reviewer verdicts in SQLite, and a controlled consensus-weight adaptation mechanism (bounded weights, chronological holdout check, rollback) that adjusts only the rule, LSTM and sentiment weights and never the Risk Guardrail; and
+\item a reproducible, zero-lookahead Backtest V2 framework with chronological train/validation/test separation, transaction costs, ATR stops, sign tests, and forensic diagnostics over 30 NSE large-cap stocks.
+\end{enumerate}
+
+%==============================================================
+\section{Related Work}
+\subsection{Deep Learning for Price Prediction}
+Long short-term memory (LSTM) networks \cite{lstm} mitigate vanishing gradients in recurrent architectures and have been widely studied for financial time series. Fischer and Krauss \cite{fischer} applied LSTMs to S\&P~500 constituents and observed that predictive edge diminishes as markets evolve and transaction costs accumulate. Bidirectional variants \cite{birnn} process fixed historical windows in both temporal directions; however, careful chronological splitting and training-only feature scaling are essential to prevent subtle look-ahead leakage \cite{bailey}. Under the weak-form efficient market hypothesis \cite{fama}, short-horizon directional predictability from daily closing prices alone is expected to be small.
+
+\subsection{Financial Text and Sentiment}
+General-domain language models such as BERT \cite{bert} miss domain-specific polarity in financial journalism. FinBERT \cite{finbert} adapts BERT on financial corpora and fine-tunes it for three-class sentiment (positive, negative, neutral). In QuantSentinel-AI, the pre-trained \texttt{ProsusAI/finbert} model scores recent company-filtered headlines from Google News RSS.
+
+\subsection{Multi-Agent Systems, Explainability, and RAG}
+Separating technical rules, learned forecasting, sentiment scoring, and risk constraints makes each decision source auditable. Post-hoc methods such as SHAP \cite{shap} explain neural models, while stateful graph orchestrators like LangGraph \cite{langgraph} coordinate heterogeneous agents with explicit transition logic. Retrieval-augmented generation (RAG) \cite{rag} grounds generated explanations and consensus outputs in retrieved external notes stored in a vector index such as ChromaDB.
+
+%==============================================================
+\section{Problem Formulation}
+Given historical daily OHLCV candles $\{(O_t, H_t, L_t, C_t, V_t)\}_{t=1}^T$ for an NSE equity and recent financial headlines $H_t$, the platform addresses two complementary tasks:
+\begin{enumerate}
+\item \textbf{Multi-Source Signal Transparency:} Produce an interpretable directional assessment across deterministic technical rules ($b_{\text{rule}} \in \{\text{bullish}, \text{neutral}, \text{bearish}\}$), a next-day LSTM probability $p_{\uparrow} = P(C_{t+1} > C_t \mid X_t)$, and headline sentiment ($S \in [-1, 1]$), explicitly exposing agreement, conflict, and missing sources.
+\item \textbf{Rigorous Strategy Validation:} Evaluate rule-based strategies over chronological non-overlapping segments---Train, Validation, and untouched Test---measuring total return, CAGR, annualised Sharpe ratio \cite{sharpe} (0\% risk-free benchmark rate in backtest metrics), Sortino ratio, profit factor, and maximum drawdown:
+\begin{equation}
+\text{MDD} = \max_t \frac{V_{\text{peak}}(t) - V_t}{V_{\text{peak}}(t)},
+\end{equation}
+where $V_t$ is daily strategy equity and $V_{\text{peak}}(t)$ its running maximum.
+\end{enumerate}
+
+While the original Software Requirements Specification (SRS) set design targets of out-of-sample Sharpe $> 1.5$, directional win rate $\ge 55\%$, 15-minute LSTM accuracy $> 58\%$, and rolling drawdown $< 15\%$, those represent aspirational specifications; Section~\ref{sec:results} reports the actual measured results obtained on daily NSE data.
+
+%==============================================================
+\section{Implemented System Architecture}
+QuantSentinel-AI is implemented as a three-tier local web platform:
+\begin{enumerate}
+\item \textbf{Frontend (React~18 + Vite + Ant Design~5 + Recharts):} Provides pages for Dashboard, Markets, Portfolio, Practice Trading, AI Signals, LangGraph Consensus, Signal Review (HITL), Analytics, Backtest V2, AI Prediction, Risk Manager, Stock Screener, Alerts, Guide, Caution, Profile, and Settings, plus an interactive Quanty chat drawer.
+\item \textbf{Application Backend (Node.js~24 + Express~5 + SQLite):} Uses Node's built-in \texttt{node:sqlite} database (\texttt{quantsentinel.db} and \texttt{feedback.db}) for portfolio transactions, weighted-average cost P\&L, risk/performance analytics, cached Upstox daily candles, practice trading accounts, signal scanning, and HITL review storage. Groq SDK (\texttt{openai/gpt-oss-20b}) powers the Quanty assistant and signal explanations with PII redaction.
+\item \textbf{ML Microservice (Python FastAPI):} Serves FinBERT news sentiment (\texttt{/sentiment}), PyTorch LSTM training/inference and benchmark results (\texttt{/lstm/predict}, \texttt{/lstm/results}), ChromaDB vector indexing/search (\texttt{/rag/index}, \texttt{/rag/search}), and the LangGraph consensus workflow (\texttt{/consensus/run}).
+\end{enumerate}
+
+Table~\ref{tab:stack_diff} compares the original SRS/synopsis blueprint against the verified software implementation, and Fig.~\ref{fig:arch} illustrates the runtime data flow and LangGraph orchestration across the three tiers.
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+    node distance=5mm and 7mm,
+    box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, inner sep=4pt, minimum height=9mm, fill=white},
+    tier/.style={draw, dashed, rounded corners=3pt, inner sep=5pt, fill=black!3},
+    arr/.style={-{Stealth[length=2mm]}, thick}
+]
+% Tier 1
+\node[box, minimum width=26mm] (ui) {React 18 + AntD\\Dashboard, Consensus,\\Backtest V2, Review};
+% Tier 2
+\node[box, right=10mm of ui, minimum width=30mm] (node) {Node.js 24 / Express 5\\Upstox EOD, Rules,\\Portfolio/Risk, Practice};
+\node[box, below=6mm of node, minimum width=30mm] (sql) {SQLite (\texttt{node:sqlite})\\Portfolios, Candles,\\Feedback (\texttt{feedback.db})};
+% Tier 3
+\node[box, right=11mm of node, minimum width=28mm] (lstm) {LSTM Node\\PyTorch + WF Edge};
+\node[box, right=5mm of lstm, minimum width=26mm] (sent) {Sentiment Node\\FinBERT RSS};
+\node[box, below=6mm of lstm, minimum width=28mm] (risk) {Risk Node ($R\in\{0,1\}$)\\ATR, 30D Vol, 60D DD};
+\node[box, right=5mm of risk, minimum width=26mm] (rag) {RAG + Decide\\ChromaDB + Consensus};
+
+\draw[arr] (ui) -- node[above, font=\scriptsize]{REST} (node);
+\draw[arr] (node) -- (sql);
+\draw[arr] (node) -- node[above, font=\scriptsize]{POST} (lstm);
+\draw[arr] (lstm) -- (sent);
+\draw[arr] (sent.south) -- ++(0,-2mm) -| (risk.north);
+\draw[arr] (risk) -- (rag);
+\draw[arr] (sql.east) -- node[below, font=\scriptsize]{HITL sync} (rag.south west);
+
+\begin{scope}[on background layer]
+\node[tier, fit=(ui), label={[font=\scriptsize\bfseries]above:Presentation Tier}] {};
+\node[tier, fit=(node)(sql), label={[font=\scriptsize\bfseries]above:Application \& Storage Tier}] {};
+\node[tier, fit=(lstm)(sent)(risk)(rag), label={[font=\scriptsize\bfseries]above:FastAPI ML \& LangGraph Tier}] {};
+\end{scope}
+\end{tikzpicture}
+\caption{Implemented three-tier system architecture and 5-node LangGraph consensus pipeline with deterministic Risk Guardrail and HITL-to-ChromaDB feedback synchronisation.}
+\label{fig:arch}
+\end{figure*}
+
+\begin{table}[!t]
+\caption{Original Blueprint vs.\ Implemented System}
+\label{tab:stack_diff}
+\centering
+\footnotesize
+\begin{tabular}{p{0.23\columnwidth}p{0.31\columnwidth}p{0.32\columnwidth}}
+\toprule
+\textbf{Subsystem} & \textbf{Original SRS Blueprint} & \textbf{Implemented System}\\
+\midrule
+Market data & Dhan WebSocket tick feed & Public Upstox daily OHLCV candles (EOD, cached)\\
+Predictor & 60-step, 47-feature 15-min BiLSTM & 30-day, 5-feature daily PyTorch LSTM\\
+Sentiment & Moneycontrol/ET RSS + Redis cache & Google News RSS (\texttt{when:7d}) + \texttt{ProsusAI/finbert}\\
+Risk layer & In-graph Risk Agent ($R\in\{0,1\}$ veto, Kelly) & Deterministic Risk Guardrail ($R\in\{0,1\}$) + Risk Analytics\\
+Consensus & Weighted voting $0.5C_p + 0.3S'$ & 5-node LangGraph weighted vote (bounded, reviewer-adapted weights) gated by LSTM edge \& Risk veto\\
+RAG \& HITL & Annotate trades $\rightarrow$ ChromaDB weight shift & SQLite HITL verdicts synced to ChromaDB RAG context; bounded consensus-weight adaptation (no neural retraining)\\
+Execution & Live Dhan broker API & Simulated Practice Trading (0.1\% fee/side)\\
+Storage & TimescaleDB, Redis, Airflow & SQLite (\texttt{node:sqlite}), JSON cache, ChromaDB\\
+Backtesting & VectorBT (FY 2023--2024) & Custom zero-lookahead Node.js Backtest V2 (30 stocks)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%==============================================================
+\section{Module Methodology}
+
+\subsection{Market Data and Portfolio/Risk Analytics}
+Historical daily candles for 50 large-cap NSE symbols and 5 indices (NIFTY~50, SENSEX, BANK~NIFTY, NIFTY~IT, NIFTY~MIDCAP~150) are fetched from Upstox public endpoints without requiring broker credentials and cached in SQLite (\texttt{md\_candles}). Portfolio accounting uses weighted-average cost basis, computes time-weighted daily return series unaffected by buys/sells, and calculates annualised volatility, Sharpe ratio (using a 6.5\% annual risk-free assumption in portfolio risk analytics), maximum drawdown, NIFTY~50 beta, and component risk contributions only when $\ge 30$ aligned trading observations exist.
+
+\subsection{Rule-Based Signal Scorer}
+The signal scanner (\texttt{server/features/signals/}) evaluates nine deterministic scoring rules over SMA(50), SMA(200), the SMA(50)/SMA(200) crossover, RSI(14) with Wilder smoothing, MACD(12,26,9) (two rules: MACD line versus signal line, and histogram direction), Bollinger Bands(20,2), ATR(14) volatility, and the 52-week range. Each rule adds or subtracts a fixed number of points and the total is clamped to $[-100, +100]$. Scores $\ge 15$ are labelled \emph{bullish bias}, $\le -15$ \emph{bearish bias}, and intermediate values \emph{neutral}. Requiring $\ge 210$ daily candles avoids incomplete indicators, and historical context (share of past same-bias signals followed by a positive 20-day return, strictly without look-ahead) is hidden whenever fewer than 30 prior instances exist.
+
+\subsection{LSTM Next-Day Direction Model}
+Implemented in \texttt{ml-service/lstm\_api.py} and \texttt{lstm\_eval.py}, the predictor constructs five daily features per closing price series $C_t$ and volume $V_t$: 1-day return $r_1$, 5-day return $r_5$, 10-day rolling return volatility, price-to-SMA(20) ratio minus 1, and log volume ratio $\ln(V_t / V_{t-1})$. Sequences of length $\text{SEQ}=30$ feed a single-layer PyTorch LSTM (hidden size 32) followed by a linear output logit trained with \texttt{BCEWithLogitsLoss} for 15 epochs using Adam ($\text{lr}=10^{-3}$, fixed seeds 42). Feature standardisation ($\mu, \sigma$) is fitted strictly on training indices to prevent data leakage. For walk-forward evaluation, training begins at $\text{MIN\_TRAIN}=500$ observations and advances in non-overlapping 60-day test blocks.
+
+\subsection{FinBERT News Sentiment}
+The FastAPI service retrieves up to 60 Google News RSS items for the last 7 days, strips publisher suffixes, deduplicates headlines, filters by company keywords, and scores up to 10 relevant headlines using \texttt{ProsusAI/finbert}. Each item receives probabilities $(p_{\text{pos}}, p_{\text{neg}}, p_{\text{neu}})$ and signed score $p_{\text{pos}} - p_{\text{neg}}$; overall mood is classified as \emph{Positive} ($> +0.15$), \emph{Negative} ($< -0.15$), or \emph{Neutral}. When zero relevant headlines match, the API returns \texttt{available: false} and \texttt{label: "Unavailable"} so missing news is never conflated with neutral sentiment.
+
+\subsection{LangGraph Consensus Engine}
+\texttt{ml-service/consensus.py} defines a five-node LangGraph \texttt{StateGraph}: \texttt{lstm} $\rightarrow$ \texttt{sentiment} $\rightarrow$ \texttt{risk} $\rightarrow$ \texttt{rag} $\rightarrow$ \texttt{decide}. Node~1 runs LSTM inference and reads its saved walk-forward edge over the best simple baseline (majority class or persistence). Node~2 invokes the FinBERT sentiment scorer in-process. Node~3 (\texttt{risk}) evaluates deterministic candle risk telemetry forwarded by the Node backend---daily ATR percentage ($\le 3.5\%$), 30-day annualised volatility ($\le 35\%$), and 60-day maximum drawdown ($\ge -15\%$)---producing a binary Risk Guardrail state $R \in \{0, 1\}$. Node~4 queries ChromaDB for relevant methodological caveats and prior symbol review notes.
+
+Node~5 assigns directional votes $v_k \in \{-1, 0, +1\}$ for $k\in\{\text{rule},\text{LSTM},\text{sent}\}$: the rule vote always counts; the sentiment vote counts when $|(n_{pos}-n_{neg})/n| > 0.2$; and the LSTM vote ($p_\uparrow \ge 0.55$ bullish, $\le 0.45$ bearish) counts \emph{only} if its historical walk-forward accuracy exceeded the best baseline by more than 2 percentage points ($\text{edge} > 0.02$). Sources that are unavailable carry no vote and are reported explicitly. When the backend supplies consensus weights $w_k$ (default $0.4/0.3/0.3$ in the API schema; each clipped to $[0.15, 0.65]$ and renormalised to sum to one), the node also computes a weighted score over counted votes only,
+\begin{equation}
+s = \frac{\sum_{k} w_k v_k}{\sum_{k} w_k}, \qquad k \in \text{counted votes}.
+\end{equation}
+The verdict is then chosen as follows. If the counted votes include both $+1$ and $-1$, the verdict is \emph{Weighted bullish/bearish (conflict resolved)} when $|s| \ge 0.25$, and \emph{Conflict: the sources disagree} otherwise. If at least two counted non-zero votes agree, the verdict is \emph{Aligned bullish} or \emph{Aligned bearish}. If exactly one non-zero vote exists and $|s| \ge 0.50$, the verdict is \emph{Weighted bullish/bearish}; in all other cases it is \emph{No clear agreement}. Finally, whenever $R=0$ the verdict is replaced by an explicit \emph{Vetoed by Risk Guardrail} status that names the underlying verdict. The guardrail is not a weighted term, so no weight setting can bypass it.
+
+\subsection{RAG Knowledge Base, Quanty, and HITL Signal Review}
+ChromaDB uses \texttt{all-MiniLM-L6-v2} embeddings with cosine distance threshold $\le 0.70$ over chunks drawn from \texttt{glossary.md}, \texttt{limits.md}, \texttt{backtest-results.json}, \texttt{backtest-v2.json}, and persisted human reviews (\texttt{signal-review-hitl}). During \texttt{POST /api/chat}, the Node backend masks sensitive patterns (PAN, IFSC, card numbers, OTPs), retrieves up to 3 RAG notes, attaches optional SQLite portfolio context and investor profile, queries Groq, and returns source attribution filenames. For HITL review, users submit agree/disagree verdicts and optional notes either from \texttt{FeedbackPage} or directly inside the \texttt{SignalsPage} detail drawer, persisting records in \texttt{server/data/feedback.db} and best-effort upserting the review rationale into ChromaDB via \texttt{POST /rag/feedback}. Thus human annotations inform subsequent Quanty chat and LangGraph explanations as contextual memory. Separately, validated reviews feed the controlled consensus-weight adaptation described in the following subsection; no neural model is retrained.
+
+\subsection{Human-in-the-Loop Weight Adaptation}
+Reviewers label a displayed signal as agree, disagree or uncertain; each review stores the agent votes that were shown, and a reviewer must validate it before it can be used. A learning run uses only validated directional reviews with stored agent votes, and requires at least 10 of them. Reviews are ordered by the date of the underlying signal (falling back to the review's save date, then to identifier) and split chronologically (earliest 60\% for calibration, latest 40\%, at least 4, for holdout), so calibration never uses signals later than the holdout. Each agent's weight is nudged by at most 0.05 toward the agent whose votes better matched the reviewers, then projected onto weights in $[0.15, 0.65]$ that sum to one. A proposal is promoted only if both holdout agreement and holdout consistency with reviewer labels are finite, neither is lower than under the current weights, and at least one is strictly higher, so a tie is rejected; every version is stored and can be rolled back, and every run is written to an audit log. The Risk Guardrail ($R\in\{0,1\}$) is not part of the weights and its veto is applied after the weighted vote.
+
+This is adaptation of consensus weights, not retraining of the LSTM. The metric is agreement with human labels, not market returns, and a proposal that merely ties the current weights is not promoted. The holdout agreement score is not a plain hit rate: it gives half credit when the reviewer disagreed and the weighted prediction did not match the displayed signal. Twelve unit tests on synthetic reviews pass. A learning cycle was also run on the live system using 11 validated reviews from a single reviewer (6 for calibration, 5 for holdout, signals dated 4--10 December 2026, almost all for one stock). The proposed weights changed holdout agreement from 70.0\% to 70.0\% and consistency from 80.0\% to 80.0\%, so the safeguard rejected them and the baseline weights were kept; repeated runs gave identical results. No promotion has been observed, and we make no claim that adaptation improves decisions.
+
+\subsection{Compliant Execution Gate (Practice Broker)}
+A pre-trade gate sits between a trading idea and any order. An order is first proposed, 13 pre-trade controls are evaluated (quantity, order value, position and cash limits, risk per trade, stop-loss requirement, daily order and turnover limits, price staleness, duplicate detection, kill switch, and the Risk Guardrail for purchases), a named human must then confirm it, and all controls are evaluated again before a simulated fill. A kill switch halts new orders. Every decision, including refusals, is written to a hash-chained, append-only audit log whose integrity can be verified; this makes tampering detectable but not impossible. A guardrail outage or veto refuses a purchase (fail-closed), while sales are not blocked by it. The only broker is a practice broker, and a request for live mode makes the gate refuse to start. In a run on the live local stack (one practice purchase of one TCS share, confirmed by a named reviewer; one sale proposal; a kill-switch drill), the controls passed 13/13, the Risk Guardrail approved the purchase, the kill switch refused a new order, and the audit chain verified across nine entries; nine automated tests also pass. The gate is modelled on regulated pre-trade controls for educational purposes. It is not a certified SEBI compliance engine, no licensed broker is connected, and live execution remains unbuilt.
+
+\subsection{Backtest V2 Engine and Diagnostics}
+\texttt{server/features/backtest/v2/} executes daily bar-by-bar simulations across 30 NSE large-cap stocks cached from Upstox (\texttt{2018-12-05} to \texttt{2026-12-02}, 1,982 candles per stock). Decisions are computed strictly from data available at close $i$ and filled at open $i+1$ with 0.10\% fee and 0.05\% slippage per side. Intraday stops and trailing ATR stops trigger at stop price (or open on a downward gap) with a 3-day post-stop cooldown; idle cash earns 0\%. Each stock is partitioned chronologically into Train (up to \texttt{2022-12-01}), Validation (\texttt{2022-12-01} to \texttt{2024-12-01}), and untouched Test (\texttt{2024-12-01} to \texttt{2026-12-02}). Parameter grids are ranked by mean Train Sharpe, top-3 shortlisted by Validation Sharpe, and evaluated once on Test. Five strategies are compared against identical Buy \& Hold execution: \emph{Baseline (rules.js)}, \emph{Trend following}, \emph{Momentum breakout}, \emph{Mean reversion}, and \emph{Regime-aware hybrid}. Equity curves and trade histories are exported to \texttt{backtest-v2-series.json} and visualised interactively on the Backtest V2 dashboard.
+
+%==============================================================
+\section{Experimental Results and Discussion}
+\label{sec:results}
+
+\subsection{LSTM Walk-Forward Evaluation}
+Running \texttt{ml-service/lstm\_eval.py} across 10 NSE large-cap stocks with 11 chronological 60-day folds per stock produced the directional accuracies in Table~\ref{tab:lstm_res} (saved in \texttt{ml-service/lstm-results.json}). Across all 10 symbols, the LSTM averaged \textbf{50.64\%}, trailing the majority-class baseline (\textbf{50.88\%}) by 0.24 percentage points and exceeding the persistence baseline (\textbf{48.55\%}) by 2.09 percentage points. Because daily directional predictability from 5 OHLCV-derived features hovers near coin-flip levels, the LangGraph consensus node appropriately excluded the LSTM vote on stocks lacking a positive $>2$\,pp edge (e.g.\ TCS at 49.85\% vs 54.24\% majority baseline).
+
+\begin{table}[!t]
+\caption{LSTM 11-Fold Chronological Walk-Forward Accuracy (60-Day Folds)}
+\label{tab:lstm_res}
+\centering
+\footnotesize
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Symbol} & \textbf{LSTM} & \textbf{Majority Baseline} & \textbf{Persistence}\\
+\midrule
+BHARTIARTL & 52.42\% & 52.88\% & 47.73\%\\
+HDFCBANK & 48.18\% & 48.64\% & 49.24\%\\
+HINDUNILVR & 49.55\% & 52.73\% & 45.91\%\\
+ICICIBANK & 51.36\% & 52.12\% & 50.61\%\\
+INFY & 51.36\% & 49.85\% & 47.12\%\\
+ITC & 50.00\% & 46.21\% & 50.00\%\\
+LT & 47.42\% & 49.39\% & 48.64\%\\
+RELIANCE & 52.27\% & 50.00\% & 46.82\%\\
+SBIN & 53.94\% & 52.73\% & 48.64\%\\
+TCS & 49.85\% & 54.24\% & 50.76\%\\
+\midrule
+\textbf{10-Stock Average} & \textbf{50.64\%} & \textbf{50.88\%} & \textbf{48.55\%}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each stock has about 660 test days (11 folds of 60 days), so the standard error of a single accuracy figure is about 1.9 percentage points. The LSTM exceeded the majority baseline on 4 of 10 stocks. These differences are within sampling noise; we therefore cannot claim that the LSTM outperforms or underperforms the baselines, only that it shows no demonstrable edge.
+
+\subsection{Backtest V2 Out-of-Sample Results}
+Table~\ref{tab:bt_v2} summarises the untouched test-period (\texttt{2024-12-01} to \texttt{2026-12-02}) results over 30 NSE large-cap stocks from \texttt{backtest-v2.json}, and \texttt{diagnostics/diagnose.js} verified, across all 450 strategy--period--stock combinations, that each strategy and its Buy \& Hold comparator cover identical dates and lengths (zero mismatches). All five rule-based strategies produced negative average test returns ($-2.9\%$ to $-10.9\%$) and profit factors below 1.0, underperforming equal-weight Buy \& Hold ($+5.8\%$ mean return, 0.17 mean stock Sharpe, $-28.3\%$ mean stock max drawdown; static equal-weight portfolio Sharpe $0.29$, portfolio max drawdown $-11.9\%$). Sign-test $p$-values and diagnostic Monte Carlo random-entry controls confirmed that none of the tested rule sets exhibited statistically significant outperformance during this test phase. Diagnostic decomposition identified three contributors: (1)~0.30\% round-trip fee/slippage drag (1.0--4.0 percentage points over 2 years), (2)~0\% interest on idle cash while exposure ranged from 5\% (Mean reversion) to 48\% (Baseline), and (3)~a sideways regime in IT/consumer constituents where trend and breakout signals suffered stop-outs.
+
+\begin{table}[!t]
+\caption{Backtest V2 Out-of-Sample Test Results (30 NSE Stocks, 2024--2026)}
+\label{tab:bt_v2}
+\centering
+\footnotesize
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Strategy} & \textbf{Avg Ret.} & \textbf{Sharpe} & \textbf{Max DD} & \textbf{PF} & \textbf{Beat B\&H}\\
+\midrule
+Baseline (\texttt{rules.js}) & $-6.0\%$ & $-0.21$ & $-22.9\%$ & 0.78 & 13 / 30\\
+Trend following & $-10.9\%$ & $-0.39$ & $-21.9\%$ & 0.53 & 7 / 30\\
+Momentum breakout & $-9.6\%$ & $-0.42$ & $-18.7\%$ & 0.43 & 8 / 30\\
+Mean reversion & $-2.9\%$ & $-0.26$ & $-7.7\%$ & 0.58 & 13 / 30\\
+Regime hybrid & $-4.7\%$ & $-0.31$ & $-13.9\%$ & 0.59 & 11 / 30\\
+\midrule
+Buy \& Hold (mean) & $+5.8\%$ & $+0.17$ & $-28.3\%$ & --- & ---\\
+\bottomrule
+\end{tabular}
+% CHECK: Baseline "Beat B&H" is 13/30 here but 8/30 on the dashboard. Confirm which measure each uses and define it in the caption.
+\end{table}
+
+\subsection{Software Verification}
+In the final recorded run on 11 December 2026, 27 Node.js/frontend test suites (188 unit and API tests using isolated temporary SQLite databases) and 7 Python FastAPI/ML tests (28 suites and 195 tests in total) passed with zero failures, and the Vite production bundle compiled cleanly (3,674 modules). The live feedback database was confirmed unchanged by the feedback test suites. Live HTTP integration checks between React API payloads, Node.js, FastAPI, Upstox public candles, Google News RSS + FinBERT, ChromaDB RAG, LangGraph consensus, Groq chat, and SQLite persistence succeeded on isolated test databases.
+
+%==============================================================
+\section{Limitations and Threats to Validity}
+Several important limitations bound interpretation of these results:
+\begin{itemize}
+\item \textbf{Empirical Performance:} Neither the daily LSTM nor any of the five rule-based strategies outperformed simple Buy \& Hold out of sample. Classification accuracy around 50.6\% does not imply trading profitability.
+\item \textbf{Data Horizon, Survivorship, and Corporate Actions:} Upstox public endpoints provide end-of-day candles rather than live 15-minute ticks. Testing current NSE large caps introduces survivorship bias, and corporate-action adjustments are unverified (forensic checks flagged a $+27.9\%$ single-day move in \texttt{AXISBANK} in \texttt{dataWarnings}).
+\item \textbf{Backtest Engine Caveats:} Each stock is simulated independently with 100\% capital and 0\% idle cash return. Furthermore, code audit of \texttt{strategies.js} confirmed that the Regime-aware hybrid's mean-reversion entries inherit the trend leg's ATR trailing stop and omit the 15-day time limit.
+\item \textbf{Statistical Caveats:} Sign-test $p$-values treat stocks as independent although large caps move together, so they are optimistic. Strategy figures are averages of single-stock simulations, whereas the equal-weight portfolio statistics apply only to the Buy \& Hold benchmark and are not directly comparable.
+\item \textbf{Human-in-the-Loop Evidence:} The weight-adaptation mechanism has been run on only 11 real reviews from a single reviewer, concentrated on one stock and a one-week span; its only real run was rejected for lack of improvement, so adaptation has not been shown to help.
+\item \textbf{Architecture Scope Gaps:} Live Dhan broker execution, TimescaleDB, Redis, Airflow, Prometheus/Grafana, and automated HITL retraining of neural weights remain unimplemented future work.
+\end{itemize}
+
+%==============================================================
+\section{Conclusion and Future Work}
+We presented QuantSentinel-AI, an implemented multi-agent trading intelligence and research platform for Indian equities combining React~18, Node.js/Express/SQLite, FastAPI, PyTorch LSTM forecasting, FinBERT headline sentiment, LangGraph consensus, ChromaDB RAG, HITL Signal Review, and zero-lookahead Backtest V2 evaluation. Rather than reporting speculative design targets as results, we demonstrated transparent, reproducible empirical benchmarking that exposes when learned models fail to beat simple baselines and how transaction costs and cash drag affect rule-based strategies. Future work focuses on intraday 15-minute feature pipelines with richer cross-sectional and derivative predictors, corporate-action-verified datasets, collecting enough genuine reviewer feedback to evaluate weight adaptation, audited execution controls ahead of any live broker integration, and validating paper-trading execution against calibrated uncertainty thresholds.
+
+\section*{Acknowledgment}
+The authors thank their mentors, Dr.\ Dharmendra Kumar and Ms.\ Suchitra Dutta, for their guidance, and the Department of Computer Science and Engineering, United College of Engineering \& Research, Prayagraj.
+
+%==============================================================
+\begin{thebibliography}{13}
+\bibitem{lstm} S. Hochreiter and J. Schmidhuber, ``Long short-term memory,'' \emph{Neural Comput.}, vol. 9, no. 8, pp. 1735--1780, 1997.
+\bibitem{birnn} M. Schuster and K. K. Paliwal, ``Bidirectional recurrent neural networks,'' \emph{IEEE Trans. Signal Process.}, vol. 45, no. 11, pp. 2673--2681, Nov. 1997.
+\bibitem{fischer} T. Fischer and C. Krauss, ``Deep learning with long short-term memory networks for financial market predictions,'' \emph{Eur. J. Oper. Res.}, vol. 270, no. 2, pp. 654--669, 2018.
+\bibitem{finbert} D. Araci, ``FinBERT: Financial sentiment analysis with pre-trained language models,'' arXiv:1908.10063, 2019.
+\bibitem{bert} J. Devlin, M.-W. Chang, K. Lee, and K. Toutanova, ``BERT: Pre-training of deep bidirectional transformers for language understanding,'' in \emph{Proc. NAACL-HLT}, 2019, pp. 4171--4186.
+\bibitem{rag} P. Lewis \emph{et al.}, ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \emph{Proc. NeurIPS}, vol. 33, 2020, pp. 9459--9474.
+\bibitem{kelly} J. L. Kelly Jr., ``A new interpretation of information rate,'' \emph{Bell Syst. Tech. J.}, vol. 35, no. 4, pp. 917--926, 1956.
+\bibitem{sharpe} W. F. Sharpe, ``The Sharpe ratio,'' \emph{J. Portfolio Manage.}, vol. 21, no. 1, pp. 49--58, 1994.
+\bibitem{langgraph} LangChain, ``LangGraph documentation.'' [Online]. Available: \url{https://langchain-ai.github.io/langgraph/}
+\bibitem{dhan} DhanHQ, ``Dhan API documentation.'' [Online]. Available: \url{https://dhanhq.co/docs/}
+\bibitem{fama} E. F. Fama, ``Efficient capital markets: A review of theory and empirical work,'' \emph{J. Finance}, vol. 25, no. 2, pp. 383--417, 1970.
+\bibitem{bailey} D. H. Bailey, J. M. Borwein, M. L\'opez de Prado, and Q. J. Zhu, ``The probability of backtest overfitting,'' \emph{J. Comput. Finance}, vol. 20, no. 4, pp. 39--69, 2017.
+\bibitem{shap} S. M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \emph{Proc. NeurIPS}, vol. 30, 2017, pp. 4765--4774.
+\end{thebibliography}
+
+\end{document}
