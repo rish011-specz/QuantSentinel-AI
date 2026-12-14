@@ -1,0 +1,14 @@
+.qs-alerts-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.qs-alerts-page-header .ant-typography {
+    margin: 0;
+}
+
+.qs-alerts-page-header .ant-typography-secondary {
+    display: block;
+    margin-top: 5px;
+}

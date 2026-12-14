@@ -4,6 +4,10 @@
 export const DEFAULT_FILTERS = {
     text: '',
     period: '3M',
+    minPrice: null,
+    maxPrice: null,
+    minChange: null,
+    maxChange: null,
     minReturn: null,
     maxReturn: null,
     withinHighPercent: null,
@@ -11,12 +15,13 @@ export const DEFAULT_FILTERS = {
     aboveSma200: false,
     rsiMin: null,
     rsiMax: null,
+    minAvgVolume: null,
     minVolumeRatio: null,
 };
 
 export const PRESETS = [
     { id: 'momentum', label: 'Strong 3-month momentum', filters: { period: '3M', minReturn: 10, aboveSma50: true, aboveSma200: true } },
-    { id: 'nearHigh', label: 'Within 5% of 52-week high', filters: { withinHighPercent: 5 } },
+    { id: 'nearHigh', label: 'Within 5% of available high', filters: { withinHighPercent: 5 } },
     { id: 'oversold', label: 'RSI below 30 (oversold)', filters: { rsiMax: 30 } },
     { id: 'volume', label: 'Volume at least 2x average', filters: { minVolumeRatio: 2 } },
 ];
@@ -33,6 +38,16 @@ export function applyFilters(rows, filters) {
         if (!m) return false;
         if (text && !(row.symbol.toLowerCase().includes(text) || (row.name ?? '').toLowerCase().includes(text))) return false;
 
+        if (isNumber(f.minPrice) || isNumber(f.maxPrice)) {
+            if (!isNumber(m.lastClose)) return false;
+            if (isNumber(f.minPrice) && m.lastClose < f.minPrice) return false;
+            if (isNumber(f.maxPrice) && m.lastClose > f.maxPrice) return false;
+        }
+        if (isNumber(f.minChange) || isNumber(f.maxChange)) {
+            if (!isNumber(m.changePercent)) return false;
+            if (isNumber(f.minChange) && m.changePercent < f.minChange) return false;
+            if (isNumber(f.maxChange) && m.changePercent > f.maxChange) return false;
+        }
         if (isNumber(f.minReturn) || isNumber(f.maxReturn)) {
             const value = m[`ret${f.period}`];
             if (!isNumber(value)) return false;
@@ -46,6 +61,7 @@ export function applyFilters(rows, filters) {
         if (f.aboveSma200 === true && m.aboveSma200 !== true) return false;
         if (isNumber(f.rsiMin) && (!isNumber(m.rsi14) || m.rsi14 < f.rsiMin)) return false;
         if (isNumber(f.rsiMax) && (!isNumber(m.rsi14) || m.rsi14 > f.rsiMax)) return false;
+        if (isNumber(f.minAvgVolume) && (!isNumber(m.avgVolume20) || m.avgVolume20 < f.minAvgVolume)) return false;
         if (isNumber(f.minVolumeRatio) && (!isNumber(m.volumeRatio) || m.volumeRatio < f.minVolumeRatio)) return false;
         return true;
     });

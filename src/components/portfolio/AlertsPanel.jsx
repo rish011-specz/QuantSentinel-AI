@@ -9,11 +9,13 @@ import {
     Card,
     Empty,
     Form,
+    Input,
     InputNumber,
     Popconfirm,
     Select,
     Skeleton,
     Space,
+    Statistic,
     Switch,
     Table,
     Tag,
@@ -28,6 +30,8 @@ import {
     fetchHoldings,
     setAlertActive,
 } from '../../services/portfolioApi';
+import { currentAlertStatus, filterAlerts } from './alertFilters';
+import './alerts.css';
 
 const { Text } = Typography;
 
@@ -38,12 +42,14 @@ const STATUS = {
     paused: { color: 'default', label: 'Paused' },
 };
 
+export { filterAlerts } from './alertFilters';
+
 function formatThreshold(alert) {
     if (alert.unit === '%') return `${alert.threshold}%`;
     return `₹${Number(alert.threshold).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 }
 
-function AlertForm({ types, stocks, onCreated }) {
+function AlertForm({ types, stocks, onCreated, messageApi }) {
     const [form] = Form.useForm();
     const [saving, setSaving] = useState(false);
     const selectedType = Form.useWatch('type', form);
@@ -63,11 +69,11 @@ function AlertForm({ types, stocks, onCreated }) {
                 threshold: values.threshold,
                 stock_id: meta?.needsStock ? values.stockId : undefined,
             });
-            message.success('Alert saved.');
+            messageApi.success('Alert saved.');
             form.resetFields();
             onCreated();
         } catch (err) {
-            message.error(err.message);
+            messageApi.error(err.message);
         } finally {
             setSaving(false);
         }
@@ -106,7 +112,15 @@ function AlertForm({ types, stocks, onCreated }) {
                         },
                     ]}
                 >
-                    <InputNumber addonBefore={meta?.unit} style={{ width: 180 }} min={0} max={meta?.unit === '%' ? 100 : undefined} />
+                    <Space.Compact className="qs-alert-threshold">
+                        {meta?.unit ? <span className="qs-alert-threshold-unit">{meta.unit}</span> : null}
+                        <InputNumber
+                            aria-label="Threshold value"
+                            style={{ width: 180 }}
+                            min={0}
+                            max={meta?.unit === '%' ? 100 : undefined}
+                        />
+                    </Space.Compact>
                 </Form.Item>
 
                 <Form.Item label=" " colon={false}>
@@ -133,6 +147,10 @@ export default function AlertsPanel({ refreshKey }) {
     const [stocks, setStocks] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [query, setQuery] = useState('');
+    const [statusFilter, setStatusFilter] = useState('all');
+    const [categoryFilter, setCategoryFilter] = useState('all');
+    const [messageApi, contextHolder] = message.useMessage();
 
     const load = useCallback(async () => {
         setLoading(true);
@@ -162,67 +180,87 @@ export default function AlertsPanel({ refreshKey }) {
             await setAlertActive(alert.id, active);
             load();
         } catch (err) {
-            message.error(err.message);
+            messageApi.error(err.message);
         }
     };
 
     const handleDelete = async (alert) => {
         try {
             await deleteAlert(alert.id);
-            message.success('Alert deleted.');
+            messageApi.success('Alert deleted.');
             load();
         } catch (err) {
-            message.error(err.message);
+            messageApi.error(err.message);
         }
     };
 
     if (error) {
         return (
-            <Alert
-                type="error"
-                showIcon
-                message="Could not load your alerts"
-                description={error}
-                action={
-                    <Button size="small" onClick={load}>
-                        Retry
-                    </Button>
-                }
-            />
+            <>
+                {contextHolder}
+                <Alert
+                    type="error"
+                    showIcon
+                    message="Could not load your alerts"
+                    description={error}
+                    action={
+                        <Button size="small" onClick={load}>
+                            Retry
+                        </Button>
+                    }
+                />
+            </>
         );
     }
 
     if (loading && !data) {
         return (
-            <Card>
-                <Skeleton active paragraph={{ rows: 6 }} />
-            </Card>
+            <>
+                {contextHolder}
+                <Card>
+                    <Skeleton active paragraph={{ rows: 6 }} />
+                </Card>
+            </>
         );
     }
 
-    const triggered = data.alerts.filter((alert) => alert.status === 'triggered');
+    const triggered = data.alerts.filter((alert) => alert.active && alert.status === 'triggered');
+    const paused = data.alerts.filter((alert) => !alert.active).length;
+    const unavailable = data.alerts.filter((alert) => alert.active && alert.status === 'unavailable').length;
+    const visibleAlerts = filterAlerts(data.alerts, query, statusFilter, categoryFilter);
 
     const columns = [
         {
             title: 'Alert',
             key: 'alert',
+            width: 260,
             render: (_, alert) => (
-                <div>
+                <div className="qs-alert-name">
                     {alert.symbol ? (
-                        <Text strong>
-                            {alert.symbol} · {alert.exchange}:{' '}
-                        </Text>
+                        <Text strong>{alert.symbol} · {alert.exchange}</Text>
                     ) : null}
-                    {alert.label} <Text strong>{formatThreshold(alert)}</Text>
+                    <Text>{alert.label} <Text strong>{formatThreshold(alert)}</Text></Text>
                 </div>
             ),
         },
         {
-            title: 'Status',
-            dataIndex: 'status',
-            render: (status) => <Tag color={STATUS[status]?.color}>{STATUS[status]?.label ?? status}</Tag>,
+            title: 'Category',
+            key: 'category',
+            render: (_, alert) => <Tag color={alert.symbol ? 'blue' : 'purple'}>{alert.symbol ? 'Stock-specific' : 'Portfolio'}</Tag>,
         },
-        { title: 'Details', dataIndex: 'message' },
+        {
+            title: 'Status',
+            key: 'status',
+            render: (_, alert) => {
+                const status = currentAlertStatus(alert);
+                return <Tag color={STATUS[status]?.color}>{STATUS[status]?.label ?? status}</Tag>;
+            },
+        },
+        {
+            title: 'Latest check',
+            dataIndex: 'message',
+            render: (text) => <Text type="secondary">{text}</Text>,
+        },
         {
             title: 'Active',
             key: 'active',
@@ -243,42 +281,106 @@ export default function AlertsPanel({ refreshKey }) {
 
     return (
         <div>
+            {contextHolder}
             <Alert
                 type="warning"
                 showIcon
-                style={{ marginBottom: 16 }}
+                className="qs-alert-disclosure"
                 message="Live price alerts are not active"
                 description={data.monitoring.note}
+            />
+
+            <Alert
+                type="info"
+                showIcon
+                className="qs-alert-disclosure"
+                message="Current API capabilities"
+                description="You can create, pause/resume and delete alerts. Threshold editing and historical alert events are not provided; a Triggered label shows the latest evaluation only."
             />
 
             {triggered.length > 0 ? (
                 <Alert
                     type="error"
                     showIcon
-                    style={{ marginBottom: 16 }}
+                    className="qs-alert-disclosure"
                     message={`${triggered.length} alert${triggered.length === 1 ? ' is' : 's are'} triggered right now`}
-                    description="Based on your manual prices and recorded holdings."
+                    description="Current evaluation only, based on the manually entered prices and recorded holdings returned by the API."
                 />
             ) : null}
 
-            <Card size="small" title="Add an alert" style={{ marginBottom: 16 }}>
-                <AlertForm types={data.types} stocks={stocks} onCreated={load} />
+            <section className="qs-alert-summary" aria-label="Alert overview">
+                <Card size="small"><Statistic title="Total alerts" value={data.alerts.length} /></Card>
+                <Card size="small"><Statistic title="Triggered now" value={triggered.length} valueStyle={{ color: 'var(--accent-red)' }} /></Card>
+                <Card size="small"><Statistic title="Paused" value={paused} /></Card>
+                <Card size="small"><Statistic title="Cannot be checked" value={unavailable} valueStyle={{ color: 'var(--accent-orange)' }} /></Card>
+            </section>
+
+            <Card size="small" title="Create an alert" className="qs-alert-card">
+                <AlertForm types={data.types} stocks={stocks} onCreated={load} messageApi={messageApi} />
             </Card>
 
             <Card
                 size="small"
                 title="Your alerts"
+                className="qs-alert-card"
                 extra={
                     <Button size="small" icon={<ReloadOutlined />} onClick={load} loading={loading}>
-                        Refresh
+                        Refresh checks
                     </Button>
                 }
             >
                 {data.alerts.length === 0 ? (
                     <Empty description="No alerts yet." />
                 ) : (
-                    <Table rowKey="id" columns={columns} dataSource={data.alerts} pagination={false} scroll={{ x: 800 }} />
+                    <>
+                        <div className="qs-alert-filters">
+                            <Input.Search
+                                allowClear
+                                value={query}
+                                onChange={(event) => setQuery(event.target.value)}
+                                placeholder="Search symbol, type or message"
+                                aria-label="Search alerts"
+                            />
+                            <Select
+                                aria-label="Filter alerts by status"
+                                value={statusFilter}
+                                onChange={setStatusFilter}
+                                options={[
+                                    { value: 'all', label: 'All statuses' },
+                                    { value: 'triggered', label: 'Triggered now' },
+                                    { value: 'ok', label: 'Not triggered' },
+                                    { value: 'unavailable', label: 'Cannot be checked' },
+                                    { value: 'paused', label: 'Paused' },
+                                ]}
+                            />
+                            <Select
+                                aria-label="Filter alerts by category"
+                                value={categoryFilter}
+                                onChange={setCategoryFilter}
+                                options={[
+                                    { value: 'all', label: 'All categories' },
+                                    { value: 'stock', label: 'Stock-specific' },
+                                    { value: 'portfolio', label: 'Portfolio' },
+                                ]}
+                            />
+                        </div>
+                        <Table
+                            rowKey="id"
+                            columns={columns}
+                            dataSource={visibleAlerts}
+                            pagination={{ pageSize: 8, showSizeChanger: false }}
+                            loading={loading}
+                            scroll={{ x: 900 }}
+                            locale={{ emptyText: 'No alerts match these filters.' }}
+                        />
+                    </>
                 )}
+            </Card>
+            <Card size="small" title="Alert history" className="qs-alert-history">
+                <Empty
+                    image={Empty.PRESENTED_IMAGE_SIMPLE}
+                    description="Historical trigger events are not available from the current backend API."
+                />
             </Card>
         </div>
     );

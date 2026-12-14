@@ -1,0 +1,140 @@
+.qs-eod-chart {
+    min-width: 0;
+    color: var(--text-primary);
+}
+
+.qs-eod-chart-toolbar > .ant-space,
+.qs-eod-indicator-controls {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.qs-eod-chart-toolbar,
+.qs-eod-chart-legend,
+.qs-eod-hover-readout,
+.qs-eod-momentum-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+}
+
+.qs-eod-chart-toolbar {
+    margin-bottom: 12px;
+}
+
+.qs-eod-chart-toolbar > .ant-typography {
+    font-size: 11px;
+}
+
+.qs-eod-chart-toolbar .ant-segmented {
+    max-width: 100%;
+}
+
+.qs-eod-indicator-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin-bottom: 8px;
+}
+
+.qs-eod-indicator-controls .ant-checkbox-wrapper {
+    font-size: 12px;
+}
+
+.qs-eod-indicator-limit {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+    font-size: 11px;
+}
+
+.qs-eod-svg-wrap {
+    width: 100%;
+    min-width: 0;
+}
+
+.qs-eod-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 250px;
+    touch-action: none;
+    cursor: crosshair;
+    user-select: none;
+}
+
+.qs-eod-axis-label {
+    fill: var(--text-secondary);
+    font-size: 11px;
+}
+
+.qs-eod-hover-readout {
+    justify-content: flex-start;
+    gap: 6px 16px;
+    padding: 9px 11px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--bg-card-hover);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.qs-eod-volume-note,
+.qs-eod-indicator-empty {
+    display: block;
+    margin-top: 8px;
+    font-size: 11px;
+}
+
+.qs-eod-momentum-panel {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--surface-neutral);
+}
+
+.qs-eod-momentum-heading {
+    font-size: 12px;
+}
+
+.qs-eod-momentum-panel svg {
+    display: block;
+    width: 100%;
+    height: 68px;
+}
+
+.qs-eod-chart-legend {
+    margin-top: 8px;
+    font-size: 11px;
+}
+
+.qs-eod-chart-empty {
+    padding: 32px 12px;
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+@media (max-width: 640px) {
+    .qs-eod-svg {
+        min-height: 220px;
+    }
+
+    .qs-eod-chart-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .qs-eod-chart-toolbar .ant-space {
+        width: 100%;
+    }
+
+    .qs-eod-chart-toolbar .ant-segmented {
+        flex: 0 1 auto;
+        overflow-x: auto;
+    }
+}

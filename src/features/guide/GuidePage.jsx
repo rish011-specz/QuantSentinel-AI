@@ -2,7 +2,8 @@
 // A plain-English guide for new users. No data is fetched here.
 
 import React from 'react';
-import { Alert, Button, Card, Col, Collapse, Row, Tag, Typography } from 'antd';
+import { Alert, Button, Card, Col, Collapse, Row, Segmented, Tag, Typography } from 'antd';
+import { useSettings } from '../../context/SettingsContext';
 
 const { Title, Paragraph, Text } = Typography;
 
@@ -33,21 +34,39 @@ const QUICK_START = [
     },
     {
         title: 'Ask Quanty',
-        text: 'Use the round assistant button at the bottom right to ask about your portfolio or about finance terms. It explains numbers. It does not predict prices.',
-        page: null,
-        button: null,
+        text: 'Open Quanty from the sidebar for general market education and help navigating the app. It does not give personalised investment advice.',
+        page: 'assistant',
+        button: 'Open Quanty',
+    },
+    {
+        title: 'Learn the basics',
+        text: 'Use the Trading Academy for beginner modules on markets, charts, indicators, order concepts, risk and simulated practice.',
+        page: 'trading-academy',
+        button: 'Open Trading Academy',
     },
 ];
 
 const PAGES = [
     { key: 'dashboard', title: 'Dashboard', text: 'Your portfolio summary, the main Indian indices and an index chart.' },
+    { key: 'stock-terminal', title: 'Professional Trading Terminal', text: 'Symbol lookup, actual EOD OHLCV history, chart ranges, technical indicators, stock comparison and news links.' },
     { key: 'markets', title: 'Markets', text: 'Index closes, plus a lookup for any NSE stock with its price history.' },
+    { key: 'global', title: 'Global Markets', text: 'Honest global-market availability and unsupported-data disclosures. It does not fabricate global prices.' },
+    { key: 'screener', title: 'Stock Screener', text: 'Screen supported NSE stocks, filter results, sort columns and open a professional stock-terminal context.' },
+    { key: 'watchlist', title: 'Watchlist', text: 'Create browser-local named watchlists, add or remove symbols and use existing EOD lookup data.' },
+    { key: 'news-sentiment', title: 'News & Sentiment', text: 'Read company-specific Google News headlines and existing FinBERT labels, counts and returned probabilities.' },
     { key: 'portfolio', title: 'Portfolio', text: 'Holdings, transactions, allocation, performance, risk, goals and alerts.' },
     { key: 'ai-signals', title: 'AI Signals', text: 'Rule-based technical signals (bullish, neutral or bearish bias) with the rules that fired.' },
+    { key: 'consensus', title: 'Consensus', text: '5-node LangGraph consensus combining Rules, walk-forward-gated LSTM, FinBERT news sentiment, ChromaDB RAG, and an independent Risk Guardrail veto (R in {0, 1}).' },
+    { key: 'review', title: 'Signal Review', text: 'Human-in-the-loop review queue to validate or reject signals, sync notes to ChromaDB, and run bounded consensus-weight adaptation.' },
+    { key: 'prediction', title: 'AI Prediction', text: 'PyTorch next-day LSTM direction forecast shown alongside honest 10-stock 11-fold walk-forward baseline comparisons (50.64% vs 50.88% majority).' },
+    { key: 'backtest-v2', title: 'Backtest V2', text: 'Zero-lookahead 30-stock historical backtest (2018-2026) comparing 5 rule strategies against equal-weight Buy & Hold with Train/Validation/Test splits.' },
+    { key: 'execution', title: 'Compliant Execution', text: 'Practice-broker pre-trade gate running 13 controls, named human confirmation, a kill switch, and a hash-chained audit log (educational only; no live broker).' },
     { key: 'analytics', title: 'Analytics', text: 'Your portfolio against the NIFTY 50, month by month, with best and worst days.' },
     { key: 'risk', title: 'Risk Manager', text: 'Volatility, drawdown, your own limits, stress tests and a position-size calculator.' },
-    { key: 'screener', title: 'Stock Screener', text: 'Filter about 50 large NSE stocks by returns, trend, RSI and volume.' },
     { key: 'alerts', title: 'Alerts', text: 'Warnings checked against your latest prices when you open the page.' },
+    { key: 'progress', title: 'Project Progress', text: 'Audit control centre showing verified module gates, test suite results, synopsis objectives, and remaining deliverables.' },
+    { key: 'assistant', title: 'Quanty', text: 'Dedicated education and app-help chat with optional voice input. Not personalised financial advice.' },
+    { key: 'trading-academy', title: 'Trading Academy', text: 'Twelve beginner/intermediate chapters covering market basics, companies, charts, patterns, indicators, valuation, risk, the Indian market and paper trading.' },
 ];
 
 const GLOSSARY = [
@@ -68,7 +87,7 @@ const GLOSSARY = [
 const FAQ = [
     [
         'Can I invest or trade from this app?',
-        'No. QuantSentinel-AI does not place orders, and it never asks for bank or broker passwords. Orders are placed in your own broker\'s app or website. Connecting a broker would need the broker\'s official login (OAuth), where you sign in on the broker\'s site and this app never sees your password. That is not set up.',
+        'No real-money orders are available. Paper Trading is a simulation using virtual funds; its trades do not reach an exchange. QuantSentinel-AI does not connect to a real-money broker.',
     ],
     [
         'Why are prices not live?',
@@ -84,16 +103,60 @@ const FAQ = [
     ],
     [
         'Is Quanty giving me financial advice?',
-        'No. Quanty explains the numbers in your records and general finance ideas. It can make mistakes, so check anything important yourself.',
+        'No. Quanty is for general education and app help. It does not provide personalised investment instructions and can make mistakes, so verify important information independently.',
     ],
 ];
 
+const QUICK_COPY_HI = {
+    'Record an investment': ['निवेश दर्ज करें', 'पोर्टफोलियो खोलें और Add Investment दबाएँ। सिंबल, एक्सचेंज, मात्रा, कीमत, तारीख और चार्ज दर्ज करें।'],
+    'Get prices': ['कीमतें प्राप्त करें', 'पोर्टफोलियो में “Refresh prices (last close)” दबाएँ। पहली बार NSE सूची डाउनलोड होने में समय लग सकता है।'],
+    'Read your numbers': ['अपने आँकड़े पढ़ें', 'Overview लाभ-हानि दिखाता है। Allocation वितरण दिखाता है। Performance, Risk और Analytics मूवमेंट बताते हैं।'],
+    'Set limits and goals': ['सीमा और लक्ष्य सेट करें', 'Risk Manager में अपनी सीमा चुनें। Portfolio के Goals और Alerts टैब लक्ष्य और चेतावनी ट्रैक करते हैं।'],
+    'Ask Quanty': ['Quanty से पूछें', 'सामान्य बाजार शिक्षा और ऐप नेविगेशन के लिए Quanty खोलें। यह व्यक्तिगत सलाह नहीं देता।'],
+    'Learn the basics': ['मूल बातें सीखें', 'ट्रेडिंग अकादमी में बाजार, चार्ट, इंडिकेटर, ऑर्डर, जोखिम और सिमुलेटेड अभ्यास सीखें।'],
+};
+
+const PAGE_COPY_HI = {
+    dashboard: ['डैशबोर्ड', 'आपका पोर्टफोलियो सारांश, प्रमुख भारतीय सूचकांक और इंडेक्स चार्ट।'],
+    'stock-terminal': ['प्रोफेशनल ट्रेडिंग टर्मिनल', 'सिंबल खोज, वास्तविक EOD OHLCV इतिहास, रेंज, तकनीकी संकेतक, तुलना और समाचार लिंक।'],
+    markets: ['मार्केट ओवरव्यू', 'सूचकांक के अंतिम क्लोज़ और उपलब्ध NSE स्टॉक का मूल्य इतिहास।'],
+    global: ['ग्लोबल मार्केट्स', 'उपलब्ध वैश्विक डेटा की स्पष्ट स्थिति; बिना डेटा की असली कीमतें नहीं बनाई जातीं।'],
+    screener: ['स्टॉक स्क्रीनर', 'समर्थित NSE स्टॉक स्क्रीन करें, फिल्टर करें, क्रमबद्ध करें और टर्मिनल खोलें।'],
+    watchlist: ['वॉचलिस्ट', 'ब्राउज़र में नामित वॉचलिस्ट बनाएँ, शेयर जोड़ें या हटाएँ और EOD डेटा देखें।'],
+    'news-sentiment': ['समाचार और सेंटीमेंट', 'कंपनी-विशिष्ट समाचार शीर्षक और मौजूदा FinBERT लेबल, गणना व संभावना देखें।'],
+    portfolio: ['पोर्टफोलियो', 'होल्डिंग, लेनदेन, आवंटन, प्रदर्शन, जोखिम, लक्ष्य और अलर्ट।'],
+    'ai-signals': ['AI सिग्नल्स', 'गणना किए गए तकनीकी नियम, लागू शर्तें और उपलब्ध EOD संदर्भ।'],
+    consensus: ['AI कंसेंसस', 'LSTM, सेंटीमेंट, जोखिम, RAG और निर्णय नोड का संयुक्त परिणाम।'],
+    review: ['सिग्नल समीक्षा', 'मानव समीक्षा, वेलिडेशन और निरंतर सीखने की मौजूदा स्थिति।'],
+    prediction: ['AI प्रेडिक्शन', 'NSE LSTM दिशा अनुमान और पैदल चलकर सटीकता की सीमाएँ।'],
+    'backtest-v2': ['बैकटेस्ट V2', 'ऐतिहासिक रणनीति रिपोर्ट, ट्रेन/वैलिडेशन/टेस्ट विभाजन और स्पष्ट सीमाएँ।'],
+    execution: ['कंप्लायंट एग्ज़ीक्यूशन', 'सिमुलेटेड प्री-ट्रेड नियंत्रण, पुष्टि, किल स्विच और ऑडिट लॉग।'],
+    analytics: ['एनालिटिक्स', 'पोर्टफोलियो बनाम NIFTY और दैनिक/मासिक परिणाम।'],
+    risk: ['रिस्क मैनेजर', 'एक्सपोज़र, ड्रॉडाउन, सीमा और पोज़िशन साइज कैल्कुलेटर।'],
+    alerts: ['अलर्ट', 'मौजूदा कीमतों पर कार्यशील अलर्ट और चेतावनी स्थिति।'],
+    progress: ['प्रोजेक्ट प्रोग्रेस', 'मोबाइल, परीक्षण, API और मॉड्यूल गेट की प्रमाण-आधारित स्थिति।'],
+    assistant: ['Quanty', 'शिक्षा, एप नेविगेशन और सामान्य बाजार प्रश्नों के लिए चैट।'],
+    'trading-academy': ['ट्रेडिंग अकादमी', 'बाजार मूल बातें, चार्ट, पैटर्न, इंडिकेटर, जोखिम और पेपर ट्रेडिंग।'],
+};
+
 export default function GuidePage({ onNavigate }) {
+    const { settings, updateSetting } = useSettings();
+    const isHindi = settings.language === 'hi';
     return (
         <div className="qs-content fade-in">
-            <Title level={3} style={{ marginTop: 0 }}>
-                Guide: how QuantSentinel-AI works
-            </Title>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12 }}>
+                <Title level={3} style={{ margin: 0 }}>
+                    {isHindi ? 'गाइड: QuantSentinel-AI कैसे काम करता है' : 'Guide: how QuantSentinel-AI works'}
+                </Title>
+                <Segmented
+                    value={settings.language === 'hi' ? 'hi' : 'en'}
+                    onChange={(value) => updateSetting('language', value)}
+                    options={[
+                        { label: 'English', value: 'en' },
+                        { label: 'हिंदी', value: 'hi' },
+                    ]}
+                />
+            </div>
             <Alert
                 type="info"
                 showIcon
@@ -115,9 +178,9 @@ export default function GuidePage({ onNavigate }) {
                         <Col xs={24} md={12} xl={8} key={step.title}>
                             <Card size="small" style={{ height: '100%' }}>
                                 <Tag color="blue">Step {index + 1}</Tag>
-                                <Text strong>{step.title}</Text>
+                                <Text strong>{isHindi && QUICK_COPY_HI[step.title] ? QUICK_COPY_HI[step.title][0] : step.title}</Text>
                                 <Paragraph type="secondary" style={{ margin: '8px 0' }}>
-                                    {step.text}
+                                    {isHindi && QUICK_COPY_HI[step.title] ? QUICK_COPY_HI[step.title][1] : step.text}
                                 </Paragraph>
                                 {step.page ? (
                                     <Button size="small" onClick={() => onNavigate?.(step.page)}>
@@ -135,9 +198,9 @@ export default function GuidePage({ onNavigate }) {
                     {PAGES.map((page) => (
                         <Col xs={24} md={12} xl={6} key={page.key}>
                             <Card size="small" style={{ height: '100%' }}>
-                                <Text strong>{page.title}</Text>
+                                <Text strong>{isHindi && PAGE_COPY_HI[page.key] ? PAGE_COPY_HI[page.key][0] : page.title}</Text>
                                 <Paragraph type="secondary" style={{ margin: '6px 0 8px' }}>
-                                    {page.text}
+                                    {isHindi && PAGE_COPY_HI[page.key] ? PAGE_COPY_HI[page.key][1] : page.text}
                                 </Paragraph>
                                 <Button size="small" onClick={() => onNavigate?.(page.key)}>
                                     Open
@@ -156,8 +219,11 @@ export default function GuidePage({ onNavigate }) {
                     <Text strong>Market prices:</Text> daily closing prices from Upstox's public data, end of day, not live. You can
                     also type a price by hand, and it is labelled "manual".
                 </Paragraph>
+                <Paragraph>
+                    <Text strong>Backtest V2 Hybrid exit caveat:</Text> Standalone Mean Reversion enforces a 15-day maximum hold (<Text code>maxHold: 15</Text>) and fixed ATR stop, whereas the Regime-aware hybrid strategy inherits the trend leg's ATR trailing stop settings and sets <Text code>maxHold: null</Text> on <Text code>hybrid.build()</Text>, so sideways mean-reversion entries under Hybrid exit on RSI recovery, bear-regime flip, or ATR trail rather than a 15-day time cutoff.
+                </Paragraph>
                 <Paragraph style={{ marginBottom: 0 }}>
-                    <Text strong>Nothing is simulated.</Text> If data is missing, the app says so instead of filling in numbers.
+                    <Text strong>Nothing is invented.</Text> If data is missing, the app says so instead of filling in numbers.
                 </Paragraph>
             </Card>
 

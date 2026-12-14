@@ -41,15 +41,24 @@ export default function VoiceAssistantSettings({ onNavigate }) {
 
   const testVoice = () => {
     if (!hasSpeechSyn) { message.error('Speech synthesis not supported in this browser.'); return; }
-    const utterance = new SpeechSynthesisUtterance(
-      `Hello, I am ${settings.assistantName}. Your AI trading assistant is ready.`
-    );
-    if (settings.selectedVoiceURI) {
-      const voice = voices.find(v => v.voiceURI === settings.selectedVoiceURI);
-      if (voice) utterance.voice = voice;
+    const language = settings.selectedVoiceLang || 'en-US';
+    const languagePrefix = language.split('-')[0].toLowerCase();
+    const languageVoice = voices.find((voice) => voice.lang.toLowerCase().startsWith(languagePrefix));
+    const selectedVoice = voices.find((voice) => voice.voiceURI === settings.selectedVoiceURI);
+    const selectedVoiceMatches = selectedVoice?.lang.toLowerCase().startsWith(languagePrefix);
+    const voice = selectedVoiceMatches ? selectedVoice : languageVoice;
+    const phrase = languagePrefix === 'hi'
+      ? `नमस्ते, मैं ${settings.assistantName} हूँ। आपका AI assistant तैयार है।`
+      : `Hello, I am ${settings.assistantName}. Your AI trading assistant is ready.`;
+    const utterance = new SpeechSynthesisUtterance(phrase);
+    utterance.lang = language;
+    if (voice) utterance.voice = voice;
+    if (languagePrefix === 'hi' && !languageVoice) {
+      message.info('Hindi voice is not installed on this device. Please add a Hindi voice in your system settings, or use Hinglish.');
+      return;
     }
     speechSynthesisAPI.speak(utterance);
-    message.info('Speaking test phrase…');
+    if (languagePrefix !== 'hi' || languageVoice) message.info('Speaking test phrase…');
   };
 
   const startMicTest = () => {
@@ -83,7 +92,7 @@ export default function VoiceAssistantSettings({ onNavigate }) {
     <div className="qs-settings-section">
       <div className="qs-settings-section-header">
         <div className="qs-settings-section-title">🤖 Voice & AI Assistant</div>
-        <div className="qs-settings-section-desc">Configure Quanty, your AI trading assistant.</div>
+        <div className="qs-settings-section-desc">Configure Quanty, your educational AI assistant.</div>
       </div>
 
       {!hasSpeechRec && (
@@ -110,7 +119,7 @@ export default function VoiceAssistantSettings({ onNavigate }) {
         <div className="qs-settings-row">
           <div>
             <div className="qs-settings-row-label">Enable AI Assistant</div>
-            <div className="qs-settings-row-desc">Show the floating assistant panel and avatar.</div>
+            <div className="qs-settings-row-desc">Enable chat and voice features on the dedicated Quanty page.</div>
           </div>
           <Switch checked={settings.assistantEnabled} onChange={v => updateSetting('assistantEnabled', v)} />
         </div>
@@ -190,7 +199,7 @@ export default function VoiceAssistantSettings({ onNavigate }) {
                   style={{ width: '100%' }}
                   size="small"
                 >
-                  {['en-US', 'en-GB', 'es-ES', 'fr-FR', 'de-DE', 'ja-JP', 'zh-CN'].map(l => (
+                  {['en-US', 'en-GB', 'hi-IN', 'es-ES', 'fr-FR', 'de-DE', 'ja-JP', 'zh-CN'].map(l => (
                     <Option key={l} value={l}>{l}</Option>
                   ))}
                 </Select>
@@ -218,32 +227,6 @@ export default function VoiceAssistantSettings({ onNavigate }) {
         )}
       </div>
 
-      <Divider style={{ borderColor: 'var(--border-subtle)' }} />
-
-      <div className="qs-settings-group">
-        <div className="qs-settings-group-title">Floating Assistant Avatar</div>
-        <div className="qs-settings-row">
-          <div>
-            <div className="qs-settings-row-label">Show Floating Assistant</div>
-            <div className="qs-settings-row-desc">Display the Quanty avatar in the corner of the screen.</div>
-          </div>
-          <Switch checked={settings.floatingAssistantEnabled} onChange={v => updateSetting('floatingAssistantEnabled', v)} />
-        </div>
-        <div className="qs-settings-row" style={{ marginTop: 12 }}>
-          <div className="qs-settings-row-label">Screen Corner</div>
-          <Select
-            value={settings.floatingAssistantCorner}
-            onChange={v => updateSetting('floatingAssistantCorner', v)}
-            size="small"
-            style={{ width: 160 }}
-          >
-            <Option value="bottom-right">Bottom Right</Option>
-            <Option value="bottom-left">Bottom Left</Option>
-            <Option value="top-right">Top Right</Option>
-            <Option value="top-left">Top Left</Option>
-          </Select>
-        </div>
-      </div>
     </div>
   );
 }

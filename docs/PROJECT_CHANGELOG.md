@@ -4,6 +4,18 @@ All entries below reflect verified changes made to the repository during the mas
 
 ---
 
+## [2026-12-13 — Phase 15.2 Frontend Completion]
+
+- Verified 26 active frontend routes, 390px layouts and key interactions in the integrated browser.
+- Corrected Frontend and Testing status evidence; Browser UI remains partially/manual where full mutations/provider calls are not available.
+- Removed deprecated `destroyOnClose` usage.
+- Added component tests for Global Markets, Caution, Profile and Guide.
+- Removed the unwanted Investing/Trading route and component.
+- Fixed Backtest V2 React API origin to use Node port 3001.
+- Reconciled integration tracking to 10/10 applicable flows.
+
+---
+
 ## [2026-12-05 — Objective 3: HITL Stage-2 Continual Consensus Learning]
 
 ### Added & Updated (Backed up in `_archive/backups/obj3/`)

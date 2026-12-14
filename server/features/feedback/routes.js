@@ -24,13 +24,15 @@ import {
     rollbackWeights,
     runLearningCycle,
 } from './learner.js';
+import mlServiceConfig from '../../config/mlService.cjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_DB_FILE = path.resolve(__dirname, '../../data/feedback.db');
+const { getMlServiceUrl } = mlServiceConfig;
 
 export function createFeedbackRouter({
     dbPath = process.env.QS_FEEDBACK_DB_PATH || DEFAULT_DB_FILE,
-    mlUrl = process.env.ML_SERVICE_URL || 'http://localhost:8000',
+    mlUrl = getMlServiceUrl(),
     syncRag = true,
     onSyncRag = null,
 } = {}) {

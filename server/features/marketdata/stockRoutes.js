@@ -1,12 +1,12 @@
 // server/features/marketdata/stockRoutes.js
-// GET /api/data/stock/:symbol?range=1M|3M|6M|1Y  - any NSE stock, daily closes and summary numbers.
+// GET /api/data/stock/:symbol?range=1D|1W|1M|3M|6M|1Y|ALL - NSE daily OHLCV and summary numbers.
 
 import { shiftDays } from './dates.js';
 import { ensureHistory, getCandles, resolveInstrument } from './priceStore.js';
 import { computeStockStats } from './stockStats.js';
 
-const RANGE_DAYS = { '1M': 31, '3M': 93, '6M': 186, '1Y': 366 };
 const HISTORY_DAYS = 400;
+const RANGE_DAYS = { '1D': 1, '1W': 7, '1M': 31, '3M': 93, '6M': 186, '1Y': 366, ALL: HISTORY_DAYS };
 const SOURCE = 'Upstox daily candles (end of day, not live)';
 
 export function addStockRoutes(router, { db, fetchCandles, loadEquities, getToday }) {
@@ -50,14 +50,23 @@ export function addStockRoutes(router, { db, fetchCandles, loadEquities, getToda
             }
 
             const from = shiftDays(today, -RANGE_DAYS[range]);
-            const selected = candles.filter((candle) => candle.date >= from);
+            const selected = range === '1D'
+                ? candles.slice(-1)
+                : candles.filter((candle) => candle.date >= from);
 
             return res.json({
                 symbol,
                 name: instrument.name,
                 range,
                 stats: computeStockStats(candles),
-                candles: selected.map((candle) => ({ date: candle.date, close: candle.close })),
+                candles: selected.map(({ date, open, high, low, close, volume }) => ({
+                    date,
+                    open,
+                    high,
+                    low,
+                    close,
+                    volume,
+                })),
                 note,
                 source: SOURCE,
             });

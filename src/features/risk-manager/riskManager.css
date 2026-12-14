@@ -1,0 +1,128 @@
+.qs-risk-summary {
+    margin-bottom: 16px;
+}
+
+.qs-risk-summary .ant-card,
+.qs-risk-panel {
+    height: 100%;
+    border: 1px solid var(--border-card);
+    border-radius: var(--radius-md);
+    background: var(--gradient-card);
+    box-shadow: var(--shadow-card);
+}
+
+.qs-risk-summary .ant-card-body {
+    min-height: 112px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+}
+
+.qs-risk-summary .ant-card-body > .ant-typography:first-child {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.qs-risk-summary .ant-card-body > div {
+    overflow-wrap: anywhere;
+}
+
+.qs-risk-panel .ant-card-head {
+    min-height: 52px;
+}
+
+.qs-risk-panel .ant-card-body {
+    display: flex;
+    min-height: 170px;
+    flex-direction: column;
+}
+
+.qs-risk-exposure-list,
+.qs-risk-contribution-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.qs-risk-exposure-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.qs-risk-exposure-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.qs-risk-exposure-heading > div:first-child,
+.qs-risk-exposure-value {
+    display: flex;
+    flex-direction: column;
+}
+
+.qs-risk-exposure-value {
+    align-items: flex-end;
+    text-align: right;
+}
+
+.qs-risk-exposure-sector,
+.qs-risk-exposure-value > .ant-typography:last-child {
+    font-size: 11px;
+}
+
+.qs-risk-exposure-row .ant-progress {
+    margin: 0;
+}
+
+.qs-risk-exposure-row > .ant-tag {
+    align-self: flex-start;
+    margin: 0;
+}
+
+.qs-risk-panel-intro,
+.qs-risk-panel-footnote {
+    display: block;
+    font-size: 11px;
+}
+
+.qs-risk-panel-intro {
+    margin-bottom: 12px;
+}
+
+.qs-risk-panel-footnote {
+    margin-top: auto;
+    padding-top: 12px;
+}
+
+.qs-risk-contribution-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.qs-risk-contribution-row:last-child {
+    border-bottom: 0;
+}
+
+.qs-risk-contribution-row .ant-tag {
+    margin: 0;
+}
+
+@media (max-width: 575px) {
+    .qs-risk-summary .ant-card-body {
+        min-height: 96px;
+    }
+
+    .qs-risk-panel .ant-card-head-wrapper {
+        align-items: flex-start;
+    }
+}

@@ -97,9 +97,9 @@ initAssistantTables(db);
 {
     const empty = buildPartnerPrompt({ profile: null, portfolioText: null });
     assert.ok(empty.includes('Quanty'));
-    assert.ok(empty.includes('No investor profile'));
     assert.ok(empty.includes('Never promise or guarantee returns'));
-    assert.ok(empty.includes('Never tell the user to buy or sell a specific stock right now'));
+    assert.ok(empty.includes('Do not give personalised investment or trading advice'));
+    assert.ok(empty.includes('do not assess whether a security or strategy suits the user'));
 
     const profile = {
         displayName: 'Rishika',
@@ -111,12 +111,12 @@ initAssistantTables(db);
         goals: 'Buy a house',
     };
     const full = buildPartnerPrompt({ profile, portfolioText: 'TOTALS - invested ₹1,000.00' });
-    assert.ok(full.includes('Rishika'));
-    assert.ok(full.includes('Buy a house'));
-    assert.ok(full.includes('Low (gets very uncomfortable'));
+    assert.ok(!full.includes('Rishika'));
+    assert.ok(!full.includes('Buy a house'));
+    assert.ok(!full.includes('Low (gets very uncomfortable'));
     assert.ok(full.includes('TOTALS - invested ₹1,000.00'));
     assert.ok(!full.includes('secret@example.com')); // the email is never sent to the AI
-    console.log('PASS: 4 - prompt uses the profile and portfolio, never the email, and keeps the safety rules');
+    console.log('PASS: 4 - prompt excludes personal profile guidance and keeps portfolio explanations factual');
 }
 
 let server;

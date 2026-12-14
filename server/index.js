@@ -14,9 +14,12 @@ import { createAssistantRouter } from './features/assistant/routes.js';
 import { addMessage, getProfile, getRecentMessages, redactSensitive } from './features/assistant/store.js';
 import { buildPartnerPrompt } from './features/assistant/prompt.js';
 import { createPaperRouter } from './features/paper/routes.js';
+import mlServiceConfig from './config/mlService.cjs';
+import { createMlServiceRouter } from './features/sentiment/routes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const { getMlServiceUrl } = mlServiceConfig;
 
 const envPath = path.join(__dirname, '.env');
 const envResult = dotenv.config({ path: envPath, override: true });
@@ -29,6 +32,17 @@ console.log('Using model:', MODEL);
 // Questions matching this get a summary of the user's portfolio attached (a simple keyword check).
 const PORTFOLIO_QUESTION =
     /portfolio|holding|my stocks?|my shares?|my investments?|invested|invest|p&l|pnl|profit|loss|diversif|allocation|sector|exposure|realized|unrealized|nifty|buy|sell|sip|rebalanc|risk|my money/i;
+
+const QUANTY_RESPONSE_STYLE_RULES = `RESPONSE STYLE RULES
+- Keep answers short and focused. For a specific question, answer in 1 to 2 short paragraphs.
+- Use bullet points or a small table only when it makes the answer easier to scan.
+- When explaining a finance term (for example quantity, average cost, unrealized P&L), give one short worked example with simple numbers, and clearly label it as an example, not the user's data.
+- Use only the data provided in the context (portfolio, prices, market data). If data is missing, say "I don't have that information" instead of guessing. Never invent prices, returns, or news.
+- Use consistent terms: "current price" (not "latest price"), "average cost", "unrealized P&L".
+- End longer answers with one line starting with "Key point:".
+- Do not give buy/sell advice. Remind the user that this is not investment advice when discussing decisions.`;
+
+const QUANTY_LANGUAGE_RULE = `LANGUAGE RULE: Detect the language of the user's LATEST message and reply in that same language. Default is English. English message -> reply in English only. Hindi in Devanagari -> reply in simple Hindi. Hinglish in Roman letters -> reply in Hinglish. Ignore the language of earlier messages and of the conversation history; only the latest message decides. Use Hindi only if the latest message is in Hindi or the user clearly asks for Hindi. Keep financial terms (P&L, average cost, Sharpe ratio) in English. Never invent data.`;
 
 function buildSystemPrompt(message) {
     let profile = null;
@@ -52,7 +66,7 @@ function buildSystemPrompt(message) {
     }
 
     return {
-        prompt: buildPartnerPrompt({ profile, portfolioText }),
+        prompt: `${buildPartnerPrompt({ profile, portfolioText })}\n\n${QUANTY_RESPONSE_STYLE_RULES}\n\n${QUANTY_LANGUAGE_RULE}`,
         usedPortfolioData,
         usedProfile: Boolean(profile)
     };
@@ -65,10 +79,47 @@ app.use(cors());
 app.use(express.json());
 
 app.use('/api/data', createMarketDataRouter({ db }));
+app.use('/api/ml', createMlServiceRouter());
 app.use('/api/portfolio/performance', performanceRoutes);
 app.use('/api/portfolio', goalsAlertsRoutes);
 app.use('/api/assistant', createAssistantRouter({ db }));
 app.use('/api/portfolio', portfolioRoutes);
+
+// REM-04: health route with a real Upstox end-of-day check (cached for 5 minutes)
+let upstoxHealthCache = { at: 0, text: 'Not checked yet' };
+app.get('/api/health', async (req, res) => {
+  const now = Date.now();
+  if (now - upstoxHealthCache.at > 5 * 60 * 1000) {
+    try {
+      const { fetchDailyCandles } = await import('./features/marketdata/upstoxHistory.js');
+      const { todayIst, shiftDays } = await import('./features/marketdata/dates.js');
+      const to = todayIst();
+      const from = shiftDays(to, -10);
+      const candles = await fetchDailyCandles('NSE_INDEX|Nifty 50', from, to);
+      const list = Array.isArray(candles) ? candles : [];
+      const dates = list
+        .map((c) => {
+          const raw = Array.isArray(c) ? c[0] : (c && (c.date || c.timestamp || c.time || c.ts));
+          return raw ? String(raw).slice(0, 10) : null;
+        })
+        .filter(Boolean)
+        .sort();
+      if (dates.length > 0) {
+        upstoxHealthCache = { at: now, text: 'OK - latest daily candle ' + dates[dates.length - 1] };
+      } else {
+        upstoxHealthCache = { at: now, text: 'Error - Upstox returned no candles' };
+      }
+    } catch (err) {
+      upstoxHealthCache = { at: now, text: 'Error - ' + String(err && err.message ? err.message : err).slice(0, 120) };
+    }
+  }
+  res.json({
+    status: 'online',
+    assistant: 'Quanty',
+    message: 'Quanty backend is running!',
+    upstoxEod: upstoxHealthCache.text
+  });
+});
 
 
 // Practice trading (simulated money, real end-of-day prices). Quanty's review uses the same AI service as the chat.
@@ -98,6 +149,15 @@ try {
     console.log('Execution gate loaded at /api/execution (practice broker only)');
 } catch (error) {
     console.error('Execution gate NOT loaded:', error?.message || error);
+}
+
+// Read-only broker account data is opt-in and isolated from the practice execution gate.
+try {
+    const { createRealBrokerRouter } = await import('./features/real-broker/routes.js');
+    app.use('/api/real-broker', createRealBrokerRouter());
+    console.log('Read-only broker data routes loaded at /api/real-broker');
+} catch (error) {
+    console.error('Read-only broker data routes NOT loaded:', error?.message || error);
 }
 
 // AI Signals: loaded safely so a problem here cannot stop the rest of the backend.
@@ -177,14 +237,6 @@ try {
 // Legacy /api/market router retired: it imported server/services/marketOverview.js, which never existed in this repo (no git history),
 // and it needed UPSTOX_ANALYTICS_TOKEN. Market data is served by /api/data (public Upstox candles, no token).
 
-app.get('/api/health', (req, res) => {
-    res.json({
-        status: 'online',
-        assistant: 'Quanty',
-        message: 'Quanty backend is running!'
-    });
-});
-
 app.post('/api/chat', async (req, res) => {
     try {
         const { message } = req.body ?? {};
@@ -209,7 +261,7 @@ app.post('/api/chat', async (req, res) => {
         let ragText = '';
         let ragSources = [];
         let ragAvailable = false;
-        const mlBaseUrl = process.env.ML_SERVICE_URL || 'http://localhost:8000';
+        const mlBaseUrl = getMlServiceUrl();
         try {
             const r = await fetch(`${mlBaseUrl}/rag/search?q=${encodeURIComponent(cleanMessage)}&k=3`, { signal: AbortSignal.timeout(3000) });
             if (r.ok) {

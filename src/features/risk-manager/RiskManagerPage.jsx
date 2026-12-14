@@ -11,8 +11,10 @@ import {
     Empty,
     Form,
     InputNumber,
+    Progress,
     Row,
     Skeleton,
+    Space,
     Table,
     Tabs,
     Tag,
@@ -32,6 +34,8 @@ import {
     positionSize,
     stressScenarios,
 } from './riskMath.js';
+import EducationHelpButton from '../education/EducationHelpButton';
+import './riskManager.css';
 
 const { Title, Text } = Typography;
 
@@ -138,7 +142,7 @@ function PositionSizer({ portfolioValue }) {
                 <Card size="small" title="Position size calculator (buy trades)">
                     <Form form={form} layout="vertical" initialValues={{ riskPercent: 1 }}>
                         <Form.Item name="capital" label="Trading capital (₹)">
-                            <InputNumber style={{ width: '100%' }} min={0} addonBefore="₹" />
+                            <InputNumber style={{ width: '100%' }} min={0} prefix="₹" />
                         </Form.Item>
                         {portfolioValue ? (
                             <Button
@@ -150,16 +154,16 @@ function PositionSizer({ portfolioValue }) {
                             </Button>
                         ) : null}
                         <Form.Item name="riskPercent" label="Risk per trade (% of capital)" extra="Many traders risk 1 to 2%. Choose your own.">
-                            <InputNumber style={{ width: '100%' }} min={0} max={100} addonAfter="%" />
+                            <InputNumber style={{ width: '100%' }} min={0} max={100} suffix="%" />
                         </Form.Item>
                         <Form.Item name="entry" label="Entry price (₹)">
-                            <InputNumber style={{ width: '100%' }} min={0} addonBefore="₹" />
+                            <InputNumber style={{ width: '100%' }} min={0} prefix="₹" />
                         </Form.Item>
                         <Form.Item name="stop" label="Stop-loss price (₹)">
-                            <InputNumber style={{ width: '100%' }} min={0} addonBefore="₹" />
+                            <InputNumber style={{ width: '100%' }} min={0} prefix="₹" />
                         </Form.Item>
                         <Form.Item name="target" label="Target price (₹, optional)">
-                            <InputNumber style={{ width: '100%' }} min={0} addonBefore="₹" />
+                            <InputNumber style={{ width: '100%' }} min={0} prefix="₹" />
                         </Form.Item>
                     </Form>
                 </Card>
@@ -234,15 +238,15 @@ function PositionSizer({ portfolioValue }) {
     );
 }
 
-export default function RiskManagerPage() {
+export default function RiskManagerPage({ onNavigate }) {
     const { token } = theme.useToken();
     const [holdingsState, setHoldingsState] = useState({ loading: true, error: null, holdings: [] });
     const [analytics, setAnalytics] = useState({ loading: true, error: null, data: null });
     const [limits, setLimits] = useState(loadLimits);
 
     const load = useCallback(() => {
-        setHoldingsState((previous) => ({ ...previous, loading: true, error: null }));
-        setAnalytics((previous) => ({ ...previous, loading: true, error: null }));
+        setHoldingsState({ loading: true, error: null, holdings: [] });
+        setAnalytics({ loading: true, error: null, data: null });
         fetchHoldings()
             .then((data) => setHoldingsState({ loading: false, error: null, holdings: data.holdings }))
             .catch((err) => setHoldingsState({ loading: false, error: err.message, holdings: [] }));
@@ -277,8 +281,9 @@ export default function RiskManagerPage() {
         [analytics.data]
     );
 
-    const fallbackReason =
-        analytics.error ?? analytics.data?.reason ?? risk?.reason ?? 'Needs price history for your holdings.';
+    const fallbackReason = analytics.loading
+        ? 'Loading portfolio risk analytics…'
+        : analytics.error ?? analytics.data?.reason ?? risk?.reason ?? 'Needs price history for your holdings.';
     const priceBased = (metric) => (risk && risk.available ? risk[metric] : undefined);
     const portfolioValue = basis === 'current value' ? total : null;
     const axisTick = { fill: token.colorTextSecondary, fontSize: 12 };
@@ -317,6 +322,36 @@ export default function RiskManagerPage() {
     ];
 
     const noHoldings = !holdingsState.loading && !holdingsState.error && holdingsState.holdings.length === 0;
+    const exposureRows = total > 0
+        ? values
+            .map((item) => ({ ...item, percent: (item.value / total) * 100 }))
+            .sort((a, b) => b.value - a.value)
+        : [];
+    const largestHolding = exposureRows[0] ?? null;
+    const exceededLimits = limitRows.filter((row) => row.status === 'exceeded');
+    const unavailableLimits = limitRows.filter((row) => row.status === 'unavailable');
+    const riskAssessment = analytics.loading
+        ? { label: 'Loading risk data', color: token.colorPrimary, caption: 'Refreshing portfolio analytics.' }
+        : noHoldings
+            ? { label: 'Not assessed', color: token.colorTextSecondary, caption: 'No portfolio holdings are available.' }
+            : exceededLimits.length > 0
+                ? {
+                    label: `${exceededLimits.length} limit${exceededLimits.length === 1 ? '' : 's'} exceeded`,
+                    color: RED,
+                    caption: unavailableLimits.length > 0
+                        ? `Compared with your configured thresholds; ${unavailableLimits.length} other check${unavailableLimits.length === 1 ? '' : 's'} unavailable.`
+                        : 'Compared with your configured thresholds.',
+                }
+                : unavailableLimits.length > 0
+                    ? { label: 'Partial assessment', color: token.colorWarning, caption: `${unavailableLimits.length} check${unavailableLimits.length === 1 ? '' : 's'} could not be evaluated.` }
+                    : { label: 'Within configured limits', color: GREEN, caption: 'All configured checks could be evaluated.' };
+    const contributionData = risk?.contributions;
+    const contributionItems = contributionData?.available && Array.isArray(contributionData.items)
+        ? contributionData.items
+            .map((item) => ({ ...item, percent: Number(item.percent) }))
+            .filter((item) => Number.isFinite(item.percent))
+            .sort((a, b) => Math.abs(b.percent) - Math.abs(a.percent))
+        : [];
 
     const overviewTab = (
         <div>
@@ -331,6 +366,78 @@ export default function RiskManagerPage() {
                         : 'Some holdings have no price yet. Press Refresh prices on the Portfolio page to see weights by current value.'
                 }
             />
+
+            <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
+                <Col xs={24} lg={12}>
+                    <Card size="small" className="qs-risk-panel" title="Portfolio exposure by holding" extra={<Tag>{basis}</Tag>}>
+                        {exposureRows.length === 0 ? (
+                            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No valued holdings are available for an exposure breakdown." />
+                        ) : (
+                            <div className="qs-risk-exposure-list">
+                                {exposureRows.map((item) => {
+                                    const overLimit = item.percent > limits.maxStockPercent;
+                                    return (
+                                        <div className="qs-risk-exposure-row" key={`${item.exchange}:${item.symbol}`}>
+                                            <div className="qs-risk-exposure-heading">
+                                                <div>
+                                                    <Text strong>{item.symbol}</Text>
+                                                    <Text type="secondary" className="qs-risk-exposure-sector">{item.sector}</Text>
+                                                </div>
+                                                <div className="qs-risk-exposure-value">
+                                                    <Text strong>{item.percent.toFixed(2)}%</Text>
+                                                    <Text type="secondary">{formatInr(item.value)}</Text>
+                                                </div>
+                                            </div>
+                                            <Progress
+                                                percent={Math.max(0, Math.min(100, item.percent))}
+                                                showInfo={false}
+                                                strokeColor={overLimit ? RED : token.colorPrimary}
+                                                trailColor={token.colorFillTertiary}
+                                                size="small"
+                                            />
+                                            {overLimit ? <Tag color="red">Above {limits.maxStockPercent}% single-stock limit</Tag> : null}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
+                        <Text type="secondary" className="qs-risk-panel-footnote">
+                            Percentages use the selected {basis} basis; they are exposure weights, not a forecast of loss.
+                        </Text>
+                    </Card>
+                </Col>
+                <Col xs={24} lg={12}>
+                    <Card size="small" className="qs-risk-panel" title="Risk contribution by holding">
+                        {contributionItems.length > 0 ? (
+                            <>
+                                <Text type="secondary" className="qs-risk-panel-intro">
+                                    Share of total portfolio variance from the available aligned daily-return history ({contributionData.observations} observations).
+                                </Text>
+                                <div className="qs-risk-contribution-list">
+                                    {contributionItems.map((item) => (
+                                        <div className="qs-risk-contribution-row" key={item.id}>
+                                            <Text strong>{item.symbol || 'Holding'}</Text>
+                                            <Tag color={item.percent < 0 ? 'blue' : 'purple'}>
+                                                {item.percent > 0 ? '+' : ''}{item.percent.toFixed(2)}%
+                                            </Tag>
+                                        </div>
+                                    ))}
+                                </div>
+                            </>
+                        ) : (
+                            <Alert
+                                type="info"
+                                showIcon
+                                message="Stock-level risk contribution is unavailable"
+                                description={contributionData?.reason ?? (!risk?.available ? risk?.reason : null) ?? fallbackReason}
+                            />
+                        )}
+                        <Text type="secondary" className="qs-risk-panel-footnote">
+                            Risk contribution is distinct from portfolio exposure and is shown only when the API can calculate it.
+                        </Text>
+                    </Card>
+                </Col>
+            </Row>
 
             <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
                 <Col xs={24} md={12}>
@@ -394,7 +501,7 @@ export default function RiskManagerPage() {
                                 min={1}
                                 max={100}
                                 value={limits[key]}
-                                addonAfter="%"
+                                suffix="%"
                                 onChange={(value) => updateLimit(key, value)}
                             />
                         </Col>
@@ -524,11 +631,14 @@ export default function RiskManagerPage() {
         <div className="qs-content fade-in">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 12 }}>
                 <Title level={3} style={{ margin: 0 }}>
-                    Risk Manager
+                    Risk Analysis
                 </Title>
-                <Button icon={<ReloadOutlined />} onClick={load} loading={holdingsState.loading || analytics.loading}>
-                    Refresh
-                </Button>
+                <Space wrap>
+                    <EducationHelpButton onNavigate={onNavigate} lesson="risk" label="Understanding risk metrics" />
+                    <Button icon={<ReloadOutlined />} onClick={load} loading={holdingsState.loading || analytics.loading}>
+                        Refresh
+                    </Button>
+                </Space>
             </div>
             <Alert
                 type="info"
@@ -537,6 +647,43 @@ export default function RiskManagerPage() {
                 message="Risk is calculated from your real holdings and end-of-day closes. Nothing is simulated."
                 description="Past behaviour is not a forecast. Educational information only, not investment advice."
             />
+            {analytics.error ? (
+                <Alert
+                    type="error"
+                    showIcon
+                    style={{ marginBottom: 16 }}
+                    message="Portfolio risk analytics could not be loaded"
+                    description={analytics.error}
+                    action={<Button size="small" onClick={load}>Retry</Button>}
+                />
+            ) : null}
+            {!holdingsState.loading && !holdingsState.error ? (
+                <Row gutter={[12, 12]} className="qs-risk-summary">
+                    <Col xs={24} md={8}>
+                        <Stat
+                            title="Portfolio exposure basis"
+                            value={total > 0 ? formatInr(total) : '—'}
+                            caption={values.length ? `${basis} · ${values.length} holding${values.length === 1 ? '' : 's'}` : 'No valued holdings'}
+                        />
+                    </Col>
+                    <Col xs={24} md={8}>
+                        <Stat
+                            title="Largest holding"
+                            value={largestHolding?.symbol ?? '—'}
+                            color={largestHolding && largestHolding.percent > limits.maxStockPercent ? RED : undefined}
+                            caption={largestHolding ? `${largestHolding.percent.toFixed(2)}% of ${basis}` : 'Exposure weights unavailable'}
+                        />
+                    </Col>
+                    <Col xs={24} md={8}>
+                        <Stat
+                            title="Configured-limit assessment"
+                            value={riskAssessment.label}
+                            color={riskAssessment.color}
+                            caption={riskAssessment.caption}
+                        />
+                    </Col>
+                </Row>
+            ) : null}
             {content}
         </div>
     );

@@ -8,8 +8,12 @@ import {
     Button,
     Card,
     Col,
+    Descriptions,
     Empty,
+    Input,
+    Modal,
     Row,
+    Select,
     Skeleton,
     Space,
     Table,
@@ -19,7 +23,7 @@ import {
     Typography,
     message,
 } from 'antd';
-import { FundOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
+import { FundOutlined, PlusOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { fetchHoldings } from '../services/portfolioApi';
 import AddInvestmentModal from '../components/portfolio/AddInvestmentModal';
@@ -35,6 +39,7 @@ import AlertsPanel from '../components/portfolio/AlertsPanel';
 import PortfolioValuePanel from '../features/marketdata/PortfolioValuePanel'; // NEW
 import useAnalytics from '../features/marketdata/useAnalytics'; // NEW
 import { refreshPrices } from '../features/marketdata/dataApi'; // NEW
+import './portfolio.css';
 
 const { Title, Text } = Typography;
 
@@ -83,7 +88,7 @@ function byNumber(key) {
 
 function KpiCard({ title, value, color, caption }) {
     return (
-        <Card size="small" style={{ height: '100%' }}>
+        <Card size="small" className="qs-portfolio-kpi" style={{ height: '100%' }}>
             <Text type="secondary" style={{ fontSize: 12 }}>
                 {title}
             </Text>
@@ -97,7 +102,7 @@ function KpiCard({ title, value, color, caption }) {
     );
 }
 
-export default function Portfolio() {
+export default function Portfolio({ onNavigate }) {
     const [holdings, setHoldings] = useState([]);
     const [summary, setSummary] = useState({ holdingsCount: 0, totalRealizedPnl: 0 });
     const [loading, setLoading] = useState(true);
@@ -106,6 +111,10 @@ export default function Portfolio() {
     const [priceTarget, setPriceTarget] = useState(null);
     const [editTarget, setEditTarget] = useState(null);
     const [removeTarget, setRemoveTarget] = useState(null);
+    const [detailsTarget, setDetailsTarget] = useState(null);
+    const [holdingSearch, setHoldingSearch] = useState('');
+    const [sectorFilter, setSectorFilter] = useState('all');
+    const [priceFilter, setPriceFilter] = useState('all');
     const [dataVersion, setDataVersion] = useState(0);
     const [refreshingPrices, setRefreshingPrices] = useState(false); // NEW
     const analytics = useAnalytics(dataVersion); // NEW
@@ -129,7 +138,9 @@ export default function Portfolio() {
     }, [load]);
 
     const totals = useMemo(() => {
-        const priced = holdings.filter((h) => h.currentValue !== null);
+        const priced = holdings.filter(
+            (holding) => holding.currentValue !== null && holding.currentValue !== undefined,
+        );
         const invested = holdings.reduce((sum, h) => sum + h.investedValue, 0);
         const investedOfPriced = priced.reduce((sum, h) => sum + h.investedValue, 0);
         const currentValue = priced.reduce((sum, h) => sum + h.currentValue, 0);
@@ -145,6 +156,29 @@ export default function Portfolio() {
                 hasPrices && investedOfPriced > 0 ? (unrealized / investedOfPriced) * 100 : null,
         };
     }, [holdings]);
+
+    const sectors = useMemo(
+        () => [...new Set(holdings.map((holding) => holding.sector || 'Unclassified'))].sort(),
+        [holdings],
+    );
+
+    const filteredHoldings = useMemo(() => {
+        const query = holdingSearch.trim().toLowerCase();
+        return holdings.filter((holding) => {
+            const matchesSearch =
+                !query ||
+                [holding.symbol, holding.companyName, holding.sector, holding.exchange]
+                    .some((value) => String(value ?? '').toLowerCase().includes(query));
+            const matchesSector =
+                sectorFilter === 'all' || (holding.sector || 'Unclassified') === sectorFilter;
+            const isPriced = holding.currentPrice !== null && holding.currentPrice !== undefined;
+            const matchesPrice =
+                priceFilter === 'all' ||
+                (priceFilter === 'priced' && isPriced) ||
+                (priceFilter === 'unpriced' && !isPriced);
+            return matchesSearch && matchesSector && matchesPrice;
+        });
+    }, [holdings, holdingSearch, sectorFilter, priceFilter]);
 
     const realized = summary.totalRealizedPnl;
     let overallPnl = null;
@@ -219,6 +253,7 @@ export default function Portfolio() {
         {
             title: 'Company',
             key: 'company',
+            sorter: (a, b) => String(a.companyName ?? '').localeCompare(String(b.companyName ?? '')),
             render: (_, row) => (
                 <div>
                     <div style={{ fontWeight: 600 }}>{row.companyName}</div>
@@ -235,18 +270,21 @@ export default function Portfolio() {
             title: 'Quantity',
             dataIndex: 'quantity',
             align: 'right',
+            sorter: byNumber('quantity'),
             render: (value) => formatQuantity(value),
         },
         {
             title: 'Avg Price',
             dataIndex: 'avgPrice',
             align: 'right',
+            sorter: byNumber('avgPrice'),
             render: (value) => formatInr(value),
         },
         {
             title: 'Current Price',
             key: 'currentPrice',
             align: 'right',
+            sorter: byNumber('currentPrice'),
             render: (_, row) => {
                 if (row.currentPrice === null) {
                     return (
@@ -267,6 +305,12 @@ export default function Portfolio() {
                     </div>
                 );
             },
+        },
+        {
+            title: 'Sector',
+            key: 'sector',
+            sorter: (a, b) => String(a.sector ?? '').localeCompare(String(b.sector ?? '')),
+            render: (_, row) => row.sector || 'Unclassified',
         },
         {
             title: 'Invested',
@@ -302,6 +346,13 @@ export default function Portfolio() {
             align: 'right',
             render: (_, row) => (
                 <Space size={4}>
+                    <Button
+                        size="small"
+                        aria-label={`View details for ${row.symbol}`}
+                        onClick={() => setDetailsTarget(row)}
+                    >
+                        Details
+                    </Button>
                     <Button size="small" onClick={() => setPriceTarget(row)}>
                         Update price
                     </Button>
@@ -367,9 +418,15 @@ export default function Portfolio() {
                 </Col>
                 <Col xs={24} sm={12} xl={6}>
                     <KpiCard
-                        title="Current Value"
+                        title={totals.unpricedCount > 0 ? 'Priced Holdings Value' : 'Current Value'}
                         value={formatInr(totals.currentValue)}
-                        caption={totals.currentValue === null ? 'No prices yet' : undefined}
+                        caption={
+                            totals.currentValue === null
+                                ? 'No prices yet'
+                                : totals.unpricedCount > 0
+                                  ? `Excludes ${totals.unpricedCount} unpriced holding${totals.unpricedCount === 1 ? '' : 's'}`
+                                  : 'All holdings priced'
+                        }
                     />
                 </Col>
                 <Col xs={24} sm={12} xl={6}>
@@ -409,7 +466,7 @@ export default function Portfolio() {
                 </Col>
                 <Col xs={24} sm={12} xl={6}>
                     <KpiCard
-                        title="Last session P&L"
+                        title="Daily performance"
                         value={sessionValue}
                         color={session ? pnlColor(session.pnl) : 'var(--text-muted)'}
                         caption={sessionCaption}
@@ -425,17 +482,76 @@ export default function Portfolio() {
                 </Col>
             </Row>
 
-            <Card title="Holdings" style={{ marginTop: 16 }}>
+            <Card
+                title={
+                    <div className="qs-portfolio-holdings-title">
+                        <span>Holdings</span>
+                        <Text type="secondary">
+                            {filteredHoldings.length} of {holdings.length}
+                        </Text>
+                    </div>
+                }
+                className="qs-portfolio-holdings-card"
+                style={{ marginTop: 16 }}
+            >
                 {holdings.length === 0 ? (
                     <Empty description="You have sold all your shares. Your history is kept in your transactions." />
                 ) : (
-                    <Table
-                        rowKey="stockId"
-                        columns={columns}
-                        dataSource={holdings}
-                        pagination={false}
-                        scroll={{ x: 1200 }}
-                    />
+                    <>
+                        <div className="qs-portfolio-toolbar">
+                            <Input
+                                aria-label="Search holdings"
+                                allowClear
+                                prefix={<SearchOutlined />}
+                                placeholder="Search company, symbol or sector"
+                                value={holdingSearch}
+                                onChange={(event) => setHoldingSearch(event.target.value)}
+                            />
+                            <Select
+                                aria-label="Filter by sector"
+                                value={sectorFilter}
+                                onChange={setSectorFilter}
+                                options={[
+                                    { value: 'all', label: 'All sectors' },
+                                    ...sectors.map((sector) => ({ value: sector, label: sector })),
+                                ]}
+                            />
+                            <Select
+                                aria-label="Filter by price availability"
+                                value={priceFilter}
+                                onChange={setPriceFilter}
+                                options={[
+                                    { value: 'all', label: 'All price states' },
+                                    { value: 'priced', label: 'Priced' },
+                                    { value: 'unpriced', label: 'Unpriced' },
+                                ]}
+                            />
+                        </div>
+                        {filteredHoldings.length > 0 ? (
+                            <Table
+                                rowKey="stockId"
+                                columns={columns}
+                                dataSource={filteredHoldings}
+                                pagination={false}
+                                scroll={{ x: 1350 }}
+                            />
+                        ) : (
+                            <Empty
+                                description="No holdings match these filters."
+                                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                            >
+                                <Button
+                                    onClick={() => {
+                                        setHoldingSearch('');
+                                        setSectorFilter('all');
+                                        setPriceFilter('all');
+                                    }}
+                                >
+                                    Reset filters
+                                </Button>
+                            </Empty>
+                        )}
+                    </>
                 )}
             </Card>
         </>
@@ -464,17 +580,8 @@ export default function Portfolio() {
         );
 
     return (
-        <div style={{ padding: 24 }}>
-            <div
-                style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    gap: 12,
-                    marginBottom: 12,
-                }}
-            >
+        <div className="qs-content qs-portfolio-page">
+            <div className="qs-portfolio-header">
                 <div>
                     <Title level={3} style={{ margin: 0 }}>
                         Portfolio
@@ -572,6 +679,61 @@ export default function Portfolio() {
                     onRemoved={handleRemoved}
                 />
             ) : null}
+                {detailsTarget ? (
+                    <Modal
+                        open
+                        title={`${detailsTarget.companyName} (${detailsTarget.symbol})`}
+                        onCancel={() => setDetailsTarget(null)}
+                        footer={
+                            <Space>
+                                <Button onClick={() => setDetailsTarget(null)}>Close</Button>
+                                <Button
+                                    type="primary"
+                                    disabled={detailsTarget.exchange !== 'NSE'}
+                                    onClick={() => {
+                                        const symbol = detailsTarget.symbol;
+                                        setDetailsTarget(null);
+                                        onNavigate?.('stock-terminal', symbol);
+                                    }}
+                                >
+                                    Open stock terminal
+                                </Button>
+                            </Space>
+                        }
+                    >
+                        <Descriptions bordered column={{ xs: 1, sm: 2 }} size="small">
+                            <Descriptions.Item label="Exchange">{detailsTarget.exchange}</Descriptions.Item>
+                            <Descriptions.Item label="Sector">{detailsTarget.sector || 'Unclassified'}</Descriptions.Item>
+                            <Descriptions.Item label="Quantity">{formatQuantity(detailsTarget.quantity)}</Descriptions.Item>
+                            <Descriptions.Item label="Average purchase price">{formatInr(detailsTarget.avgPrice)}</Descriptions.Item>
+                            <Descriptions.Item label="Current price">
+                                {detailsTarget.currentPrice === null ? 'Unavailable' : formatInr(detailsTarget.currentPrice)}
+                            </Descriptions.Item>
+                            <Descriptions.Item label="Current value">
+                                {detailsTarget.currentValue === null ? 'Unavailable' : formatInr(detailsTarget.currentValue)}
+                            </Descriptions.Item>
+                            <Descriptions.Item label="Invested">{formatInr(detailsTarget.investedValue)}</Descriptions.Item>
+                            <Descriptions.Item label="Unrealized P&L">
+                                <span style={{ color: pnlColor(detailsTarget.unrealizedPnl) }}>
+                                    {formatSignedInr(detailsTarget.unrealizedPnl)}
+                                </span>
+                            </Descriptions.Item>
+                            <Descriptions.Item label="Return">
+                                <span style={{ color: pnlColor(detailsTarget.returnPercent) }}>
+                                    {formatPercent(detailsTarget.returnPercent)}
+                                </span>
+                            </Descriptions.Item>
+                            <Descriptions.Item label="Price source">
+                                {detailsTarget.priceSource || 'Unavailable'}
+                            </Descriptions.Item>
+                            <Descriptions.Item label="Price updated">
+                                {detailsTarget.priceUpdatedAt
+                                    ? dayjs(detailsTarget.priceUpdatedAt).format('DD MMM YYYY, HH:mm')
+                                    : 'Unavailable'}
+                            </Descriptions.Item>
+                        </Descriptions>
+                    </Modal>
+                ) : null}
         </div>
     );
 }

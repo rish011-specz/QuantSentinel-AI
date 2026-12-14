@@ -105,7 +105,7 @@ function ProfileForm({ profile, onSave }) {
                 </Col>
                 <Col xs={24} md={12}>
                     <Form.Item name="monthlyInvestable" label="Amount you can invest each month (₹)">
-                        <InputNumber style={{ width: '100%' }} min={0} addonBefore="₹" />
+                        <InputNumber style={{ width: '100%' }} min={0} prefix="₹" />
                     </Form.Item>
                 </Col>
                 <Col xs={24}>

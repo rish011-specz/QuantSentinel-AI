@@ -97,7 +97,7 @@ export default function DataStorageSettings() {
         onOk={onImport}
         onCancel={() => { setImportModalOpen(false); setImportText(''); }}
         okText="Import"
-        destroyOnClose
+        destroyOnHidden
       >
         <p style={{ color: 'var(--text-secondary)', marginBottom: 12 }}>
           Paste your exported settings JSON below. Only recognized preference keys will be applied.

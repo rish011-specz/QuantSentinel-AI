@@ -38,8 +38,6 @@ const DEFAULT_SETTINGS = {
   selectedVoiceURI: '',
   selectedVoiceLang: 'en-US',
   pushToTalkEnabled: true,
-  floatingAssistantEnabled: true,
-  floatingAssistantCorner: 'bottom-right',
 };
 
 const STORAGE_KEY = 'qs_settings_v1';
@@ -49,6 +47,10 @@ function loadSettings() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return { ...DEFAULT_SETTINGS };
     const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      delete parsed.floatingAssistantEnabled;
+      delete parsed.floatingAssistantCorner;
+    }
     return { ...DEFAULT_SETTINGS, ...parsed };
   } catch {
     return { ...DEFAULT_SETTINGS };

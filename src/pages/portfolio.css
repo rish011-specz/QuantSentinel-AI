@@ -1,0 +1,55 @@
+.qs-portfolio-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.qs-portfolio-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.qs-portfolio-kpi.ant-card {
+    border-color: var(--border-card);
+    background: linear-gradient(145deg, var(--bg-card), var(--bg-card-hover));
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.qs-portfolio-kpi.ant-card:hover {
+    border-color: var(--border-active);
+    box-shadow: var(--shadow-card-hover);
+}
+
+.qs-portfolio-holdings-card .ant-card-head {
+    min-height: 54px;
+}
+
+.qs-portfolio-holdings-title {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.qs-portfolio-toolbar {
+    display: grid;
+    grid-template-columns: minmax(240px, 1fr) minmax(150px, 220px) minmax(170px, 220px);
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.qs-portfolio-page .ant-tabs-nav {
+    margin-bottom: 16px;
+}
+
+@media (max-width: 760px) {
+    .qs-portfolio-toolbar {
+        grid-template-columns: 1fr;
+    }
+
+    .qs-portfolio-header .ant-space {
+        width: 100%;
+    }
+}

@@ -6,7 +6,10 @@
 \usepackage{booktabs}
 \usepackage{cite}
 \usepackage{url}
+\usepackage{balance}
 \usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
 \usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
 \linespread{1.04}
 \hyphenation{Quant-Sentinel}
@@ -18,24 +21,38 @@
 \author{
 \IEEEauthorblockN{Rishika Tiwari}
 \IEEEauthorblockA{\textit{Dept.\ of CSE (AIML)}\\
-\textit{United College of Engineering \& Research}\\
+\textit{United College of Engineering}\\
+\textit{\& Research}\\
 Prayagraj, India\\
 Roll No.\ 2300101530115}
 \and
 \IEEEauthorblockN{Mohammad Zarque Shamshad}
 \IEEEauthorblockA{\textit{Dept.\ of CSE (AIML)}\\
-\textit{United College of Engineering \& Research}\\
+\textit{United College of Engineering}\\
+\textit{\& Research}\\
 Prayagraj, India\\
 Roll No.\ 2300101530081}
 \and
 \IEEEauthorblockN{Arshil Abbas}
 \IEEEauthorblockA{\textit{Dept.\ of CSE (AIML)}\\
-\textit{United College of Engineering \& Research}\\
+\textit{United College of Engineering}\\
+\textit{\& Research}\\
 Prayagraj, India\\
 Roll No.\ 2300101530034}
-\thanks{Supervised by Dr.\ Dharmendra Kumar (Associate Professor) and Ms.\ Suchitra Dutta (Co-Mentor), Dr.\ A.P.J.\ Abdul Kalam Technical University, Lucknow.}
+\and
+\IEEEauthorblockA{%
+\makebox[0.8\textwidth][c]{%
+\begin{tabular}[t]{@{}c@{\hspace{4em}}c@{}}
+Dr.\ Dharmendra Kumar & Ms.\ Suchitra Dutta\\
+\textit{Supervisor, Professor} & \textit{Co-Mentor}\\
+\textit{United College of Engineering} & \textit{United College of Engineering}\\
+\textit{\& Research} & \textit{\& Research}\\
+Prayagraj, India & Prayagraj, India
+\end{tabular}}}
+\thanks{Affiliated to Dr.\ A.P.J.\ Abdul Kalam Technical University, Lucknow.}
 }
 
+\IEEEoverridecommandlockouts
 \maketitle
 
 \begin{abstract}
@@ -50,12 +67,13 @@ algorithmic trading, multi-agent systems, LSTM, FinBERT, LangGraph, retrieval-au
 \section{Introduction}
 India's National Stock Exchange (NSE) and Bombay Stock Exchange (BSE) have experienced substantial retail participation, creating demand for analytical tools that go beyond raw price charts. Retail traders face three recurring limitations in conventional trading scripts and black-box bots. First, predictions are often presented without explainability or uncertainty context, making it hard to inspect why a bias was generated. Second, quantitative models frequently ignore qualitative news flow. Third, published evaluations often omit chronological out-of-sample splits, realistic transaction costs, and comparisons against trivial baselines, leading to overstated claims of profitability \cite{bailey}.
 
-QuantSentinel-AI was originally specified as a multi-agent trading ecosystem combining deep price forecasting, FinBERT news sentiment, deterministic risk guardrails, LangGraph orchestration, ChromaDB RAG memory, and human-in-the-loop (HITL) review. In the implemented system evaluated here, we realised the end-to-end research and educational platform on end-of-day NSE market data while enforcing strict honesty rules: missing values are marked unavailable rather than interpolated, baseline comparisons are always displayed alongside ML outputs, and negative empirical findings are reported directly. The principal contributions of the implemented work are:
+QuantSentinel-AI was originally specified as a multi-agent trading ecosystem combining deep price forecasting, FinBERT news sentiment, deterministic risk guardrails, LangGraph orchestration, ChromaDB RAG memory, and human-in-the-loop (HITL) review. In the implemented system evaluated here, we realised the end-to-end research and educational platform on end-of-day NSE market data while enforcing strict honesty rules: missing values are marked unavailable rather than interpolated, baseline comparisons are always displayed alongside ML outputs, and negative empirical findings are reported directly. The principal contributions of this work are:
 \begin{enumerate}
-\item a decoupled dual-backend architecture connecting a React~18 frontend, Node.js/Express/SQLite portfolio and analytics server, and FastAPI/PyTorch/HuggingFace/LangGraph/ChromaDB ML service;
-\item a transparent LangGraph multi-source consensus graph that gates LSTM voting on verified walk-forward outperformance over simple baselines and pairs rule/sentiment votes with RAG-retrieved limitations;
-\item a human-in-the-loop Signal Review workflow with provenance-tracked reviewer verdicts in SQLite, and a controlled consensus-weight adaptation mechanism (bounded weights, chronological holdout check, rollback) that adjusts only the rule, LSTM and sentiment weights and never the Risk Guardrail; and
-\item a reproducible, zero-lookahead Backtest V2 framework with chronological train/validation/test separation, transaction costs, ATR stops, sign tests, and forensic diagnostics over 30 NSE large-cap stocks.
+\item \textbf{A decoupled, inspectable architecture.} A three-tier platform joins a React~18 frontend, a Node.js/Express/SQLite portfolio and analytics server, and a FastAPI/PyTorch/HuggingFace/LangGraph/ChromaDB ML service, so every signal can be traced to the component that produced it.
+\item \textbf{Evidence-gated multi-agent consensus.} A five-node LangGraph graph combines rule, LSTM and FinBERT votes through a bounded weighted score. The LSTM vote counts only when its walk-forward accuracy beats the best simple baseline by more than 2 percentage points, and a deterministic Risk Guardrail ($R\in\{0,1\}$) vetoes the verdict afterwards, so no weight setting can bypass it.
+\item \textbf{Safeguarded human-in-the-loop weight adaptation.} Reviewer verdicts are stored with the agent votes that were shown. Adaptation is bounded, uses a chronological calibration/holdout split ordered by signal date, promotes new weights only when holdout agreement and consistency do not regress and at least one strictly improves, and keeps versioning, rollback and an audit log. We report its first run on real reviews honestly, including that it rejected the proposal.
+\item \textbf{A compliant execution gate on a practice broker.} Orders pass 13 pre-trade controls, a named human confirmation with a re-check, a kill switch, and a hash-chained audit log before a simulated fill. It is designed for education, is not a certified SEBI compliance engine, and no live broker is connected.
+\item \textbf{A reproducible, zero-lookahead evaluation with negative results reported.} Backtest V2 uses chronological train/validation/test separation, transaction costs, ATR stops, sign tests and forensic diagnostics over 30 NSE large caps. The LSTM shows no demonstrable edge and all five rule-based strategies trail Buy \& Hold, and we report both findings directly.
 \end{enumerate}
 
 %==============================================================
@@ -87,7 +105,7 @@ While the original Software Requirements Specification (SRS) set design targets 
 \section{Implemented System Architecture}
 QuantSentinel-AI is implemented as a three-tier local web platform:
 \begin{enumerate}
-\item \textbf{Frontend (React~18 + Vite + Ant Design~5 + Recharts):} Provides pages for Dashboard, Markets, Portfolio, Practice Trading, AI Signals, LangGraph Consensus, Signal Review (HITL), Analytics, Backtest V2, AI Prediction, Risk Manager, Stock Screener, Alerts, Guide, Caution, Profile, and Settings, plus an interactive Quanty chat drawer.
+\item \textbf{Frontend (React~18 + Vite + Ant Design~5 + Recharts):} Provides pages for Dashboard, Markets, Professional Stock Terminal, Global Markets, Portfolio, Practice Trading, AI Signals, LangGraph Consensus, Signal Review (HITL), Analytics, Backtest V2, AI Prediction, Risk Manager, Stock Screener, Alerts, News Sentiment, Guide, Caution, Profile, Settings, an English/Hindi Trading Academy, and a dedicated Quanty assistant route.
 \item \textbf{Application Backend (Node.js~24 + Express~5 + SQLite):} Uses Node's built-in \texttt{node:sqlite} database (\texttt{quantsentinel.db} and \texttt{feedback.db}) for portfolio transactions, weighted-average cost P\&L, risk/performance analytics, cached Upstox daily candles, practice trading accounts, signal scanning, and HITL review storage. Groq SDK (\texttt{openai/gpt-oss-20b}) powers the Quanty assistant and signal explanations with PII redaction.
 \item \textbf{ML Microservice (Python FastAPI):} Serves FinBERT news sentiment (\texttt{/sentiment}), PyTorch LSTM training/inference and benchmark results (\texttt{/lstm/predict}, \texttt{/lstm/results}), ChromaDB vector indexing/search (\texttt{/rag/index}, \texttt{/rag/search}), and the LangGraph consensus workflow (\texttt{/consensus/run}).
 \end{enumerate}
@@ -119,7 +137,7 @@ Table~\ref{tab:stack_diff} compares the original SRS/synopsis blueprint against 
 \draw[arr] (lstm) -- (sent);
 \draw[arr] (sent.south) -- ++(0,-2mm) -| (risk.north);
 \draw[arr] (risk) -- (rag);
-\draw[arr] (sql.east) -- node[below, font=\scriptsize]{HITL sync} (rag.south west);
+\draw[arr] (sql.south) -- ++(0,-3.5mm) -| node[below, pos=0.25, font=\scriptsize]{HITL sync} (rag.south);
 
 \begin{scope}[on background layer]
 \node[tier, fit=(ui), label={[font=\scriptsize\bfseries]above:Presentation Tier}] {};
@@ -140,10 +158,10 @@ Table~\ref{tab:stack_diff} compares the original SRS/synopsis blueprint against 
 \toprule
 \textbf{Subsystem} & \textbf{Original SRS Blueprint} & \textbf{Implemented System}\\
 \midrule
-Market data & Dhan WebSocket tick feed & Public Upstox daily OHLCV candles (EOD, cached)\\
+Market data & Dhan~\cite{dhan} WebSocket tick feed & Public Upstox daily OHLCV candles (EOD, cached)\\
 Predictor & 60-step, 47-feature 15-min BiLSTM & 30-day, 5-feature daily PyTorch LSTM\\
 Sentiment & Moneycontrol/ET RSS + Redis cache & Google News RSS (\texttt{when:7d}) + \texttt{ProsusAI/finbert}\\
-Risk layer & In-graph Risk Agent ($R\in\{0,1\}$ veto, Kelly) & Deterministic Risk Guardrail ($R\in\{0,1\}$) + Risk Analytics\\
+Risk layer & In-graph Risk Agent ($R\in\{0,1\}$ veto, Kelly~\cite{kelly}) & Deterministic Risk Guardrail ($R\in\{0,1\}$) + Risk Analytics\\
 Consensus & Weighted voting $0.5C_p + 0.3S'$ & 5-node LangGraph weighted vote (bounded, reviewer-adapted weights) gated by LSTM edge \& Risk veto\\
 RAG \& HITL & Annotate trades $\rightarrow$ ChromaDB weight shift & SQLite HITL verdicts synced to ChromaDB RAG context; bounded consensus-weight adaptation (no neural retraining)\\
 Execution & Live Dhan broker API & Simulated Practice Trading (0.1\% fee/side)\\
@@ -225,32 +243,82 @@ TCS & 49.85\% & 54.24\% & 50.76\%\\
 
 Each stock has about 660 test days (11 folds of 60 days), so the standard error of a single accuracy figure is about 1.9 percentage points. The LSTM exceeded the majority baseline on 4 of 10 stocks. These differences are within sampling noise; we therefore cannot claim that the LSTM outperforms or underperforms the baselines, only that it shows no demonstrable edge.
 
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar, width=\columnwidth, height=5.2cm,
+    bar width=7pt, ymin=-5.5, ymax=3.5,
+    symbolic x coords={BHARTI,HDFC,HUL,ICICI,INFY,ITC,LT,RELI,SBIN,TCS},
+    xtick=data, x tick label style={rotate=45, anchor=east, font=\scriptsize},
+    ylabel={LSTM $-$ best baseline (pp)}, ylabel style={font=\footnotesize},
+    y tick label style={font=\scriptsize},
+    ymajorgrids, grid style={dotted, gray!50},
+    enlarge x limits=0.07,
+    extra y ticks={2}, extra y tick labels={},
+    extra y tick style={grid=major, grid style={dashed, black!70}},
+]
+\addplot[fill=black!55, draw=black] coordinates {
+(BHARTI,-0.46) (HDFC,-1.06) (HUL,-3.18) (ICICI,-0.76) (INFY,1.51)
+(ITC,0.00) (LT,-1.97) (RELI,2.27) (SBIN,1.21) (TCS,-4.39)};
+\end{axis}
+\end{tikzpicture}
+\caption{LSTM walk-forward accuracy minus the better of the majority and persistence baselines for each stock, computed from Table~\ref{tab:lstm_res}. The dashed line marks the +2\,pp edge the consensus node requires before it counts the LSTM vote; only RELIANCE exceeds it.}
+\label{fig:lstm_edge}
+\end{figure}
+
 \subsection{Backtest V2 Out-of-Sample Results}
 Table~\ref{tab:bt_v2} summarises the untouched test-period (\texttt{2024-12-01} to \texttt{2026-12-02}) results over 30 NSE large-cap stocks from \texttt{backtest-v2.json}, and \texttt{diagnostics/diagnose.js} verified, across all 450 strategy--period--stock combinations, that each strategy and its Buy \& Hold comparator cover identical dates and lengths (zero mismatches). All five rule-based strategies produced negative average test returns ($-2.9\%$ to $-10.9\%$) and profit factors below 1.0, underperforming equal-weight Buy \& Hold ($+5.8\%$ mean return, 0.17 mean stock Sharpe, $-28.3\%$ mean stock max drawdown; static equal-weight portfolio Sharpe $0.29$, portfolio max drawdown $-11.9\%$). Sign-test $p$-values and diagnostic Monte Carlo random-entry controls confirmed that none of the tested rule sets exhibited statistically significant outperformance during this test phase. Diagnostic decomposition identified three contributors: (1)~0.30\% round-trip fee/slippage drag (1.0--4.0 percentage points over 2 years), (2)~0\% interest on idle cash while exposure ranged from 5\% (Mean reversion) to 48\% (Baseline), and (3)~a sideways regime in IT/consumer constituents where trend and breakout signals suffered stop-outs.
 
 \begin{table}[!t]
-\caption{Backtest V2 Out-of-Sample Test Results (30 NSE Stocks, 2024--2026)}
+\caption{Backtest V2 Out-of-Sample Test Results (30 NSE Stocks, 2024--2026; Beat B\&H = stocks with test total return exceeding Buy \& Hold)}
 \label{tab:bt_v2}
 \centering
 \footnotesize
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{lrrrrr}
 \toprule
 \textbf{Strategy} & \textbf{Avg Ret.} & \textbf{Sharpe} & \textbf{Max DD} & \textbf{PF} & \textbf{Beat B\&H}\\
 \midrule
-Baseline (\texttt{rules.js}) & $-6.0\%$ & $-0.21$ & $-22.9\%$ & 0.78 & 13 / 30\\
-Trend following & $-10.9\%$ & $-0.39$ & $-21.9\%$ & 0.53 & 7 / 30\\
-Momentum breakout & $-9.6\%$ & $-0.42$ & $-18.7\%$ & 0.43 & 8 / 30\\
-Mean reversion & $-2.9\%$ & $-0.26$ & $-7.7\%$ & 0.58 & 13 / 30\\
-Regime hybrid & $-4.7\%$ & $-0.31$ & $-13.9\%$ & 0.59 & 11 / 30\\
+Baseline (\texttt{rules.js}) & $-6.0\%$ & $-0.21$ & $-22.9\%$ & 0.78 & 8 / 30\\
+Trend following & $-10.9\%$ & $-0.39$ & $-21.9\%$ & 0.53 & 9 / 30\\
+Momentum breakout & $-9.6\%$ & $-0.42$ & $-18.7\%$ & 0.43 & 9 / 30\\
+Mean reversion & $-2.9\%$ & $-0.26$ & $-7.7\%$ & 0.58 & 12 / 30\\
+Regime hybrid & $-4.7\%$ & $-0.31$ & $-13.9\%$ & 0.59 & 12 / 30\\
 \midrule
 Buy \& Hold (mean) & $+5.8\%$ & $+0.17$ & $-28.3\%$ & --- & ---\\
 \bottomrule
-\end{tabular}
-% CHECK: Baseline "Beat B&H" is 13/30 here but 8/30 on the dashboard. Confirm which measure each uses and define it in the caption.
+\end{tabular}%
+}
 \end{table}
 
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    xbar, width=0.72\columnwidth, height=5.4cm,
+    bar width=8pt, xmin=-17, xmax=9,
+    symbolic y coords={BH,MR,RH,BL,MB,TF}, y dir=reverse,
+    yticklabels={Buy \& Hold,Mean reversion,Regime hybrid,Baseline (rules),Momentum breakout,Trend following},
+    ytick=data, y tick label style={font=\scriptsize}, x tick label style={font=\scriptsize},
+    xlabel={Mean test-period return (\%)}, xlabel style={font=\footnotesize},
+    xmajorgrids, grid style={dotted, gray!50},
+    nodes near coords, nodes near coords align={horizontal},
+    every node near coord/.append style={font=\scriptsize, /pgf/number format/.cd, fixed, fixed zerofill, precision=1},
+    xtick={-10,-5,0,5},
+    point meta=x, enlarge y limits=0.1,
+]
+\addplot[fill=black!55, draw=black] coordinates {
+(5.8,BH) (-2.9,MR) (-4.7,RH)
+(-6.0,BL) (-9.6,MB) (-10.9,TF)};
+\end{axis}
+\end{tikzpicture}
+\caption{Mean untouched test-period return (2024--2026) over 30 NSE stocks for each rule-based strategy and for equal-weight Buy \& Hold, from Table~\ref{tab:bt_v2}.}
+\label{fig:bt_returns}
+\end{figure}
+
 \subsection{Software Verification}
-In the final recorded run on 11 December 2026, 27 Node.js/frontend test suites (188 unit and API tests using isolated temporary SQLite databases) and 7 Python FastAPI/ML tests (28 suites and 195 tests in total) passed with zero failures, and the Vite production bundle compiled cleanly (3,674 modules). The live feedback database was confirmed unchanged by the feedback test suites. Live HTTP integration checks between React API payloads, Node.js, FastAPI, Upstox public candles, Google News RSS + FinBERT, ChromaDB RAG, LangGraph consensus, Groq chat, and SQLite persistence succeeded on isolated test databases.
+In the final recorded run on 13 December 2026, the focused frontend suite reported 21 Vitest files and 61 passing component/unit tests, the relevant Node.js feature/API suites passed using isolated temporary SQLite databases where applicable, and 7 Python FastAPI/ML tests passed. The Vite production bundle compiled cleanly (3,706 transformed modules). The live feedback database was confirmed unchanged by the feedback test suites. Live HTTP integration checks covered React API payloads, Node.js, FastAPI, Upstox public candles, Google News RSS + FinBERT, ChromaDB RAG, LangGraph consensus, and SQLite persistence. Direct browser inspection rendered 19 major route keys and verified key market, Academy, Guide, Paper Trading, and symbol-terminal flows; a full production-broker or live-tick claim is not made.
 
 %==============================================================
 \section{Limitations and Threats to Validity}
@@ -272,6 +340,7 @@ We presented QuantSentinel-AI, an implemented multi-agent trading intelligence a
 The authors thank their mentors, Dr.\ Dharmendra Kumar and Ms.\ Suchitra Dutta, for their guidance, and the Department of Computer Science and Engineering, United College of Engineering \& Research, Prayagraj.
 
 %==============================================================
+\balance
 \begin{thebibliography}{13}
 \bibitem{lstm} S. Hochreiter and J. Schmidhuber, ``Long short-term memory,'' \emph{Neural Comput.}, vol. 9, no. 8, pp. 1735--1780, 1997.
 \bibitem{birnn} M. Schuster and K. K. Paliwal, ``Bidirectional recurrent neural networks,'' \emph{IEEE Trans. Signal Process.}, vol. 45, no. 11, pp. 2673--2681, Nov. 1997.

@@ -13,23 +13,27 @@ Educational web app for Indian (NSE) stock analysis: portfolio tracking, risk an
 - A free Groq API key for the Quanty assistant (the rest of the app works without it)
 
 ## Setup
-1. npm install
-2. Copy server/.env.example to server/.env and put your own GROQ_API_KEY in it
-3. Terminal 1: npm run server
-4. Terminal 2: npm run dev
-5. Open the address printed by npm run dev (usually http://localhost:5173)
+1. `npm install`
+2. Copy `server/.env.example` to `server/.env` and add your own `GROQ_API_KEY`.
+3. Run `npm run dev`. It starts or reuses the FastAPI ML service, Node API, and Vite frontend.
+4. Open `http://localhost:5173`.
+
+The development launcher uses `C:\venvs\qs-ml\Scripts\python.exe` for the existing `ml-service/main.py` on port 8000. It reuses a healthy service, reports port conflicts without terminating other processes, and starts the backend and frontend on ports 3001 and 5173. If ML is down while the backend/frontend remain up, run `npm run ml:start` to start or reuse only FastAPI. Run `npm run server` separately only when you want the backend without the full stack. `npm run dev:vite` runs Vite alone.
+
+The Node backend reads `ML_SERVICE_URL` from `server/.env` (default `http://127.0.0.1:8000`) for its ML integrations. `VITE_API_URL` and `VITE_ML_URL` can still override frontend service hosts; News Sentiment uses the Node ML proxy.
 
 ## Tests
-- node server/services/testCalculator.js
-- node server/services/testPerformance.js
-- node server/services/testGoalsAlerts.js
-- node server/features/marketdata/test.js
-- node server/features/screener/test.js
-- node server/features/assistant/test.js
-- node server/features/paper/test.js
-- node src/features/risk-manager/riskMath.test.js
-- node src/features/screener/filters.test.js
-- node src/features/analytics/analyticsMath.test.js
+- Run the frontend: `npm run test:ui`
+- Run the frontend build: `npm run build`
+- Run backend suites directly with `node <test-file>`, for example:
+  - `node --test server/features/sentiment/routes.test.js`
+  - `node server/features/progress/test.js`
+  - `node server/features/marketdata/test.js`
+  - `node server/features/paper/test.js`
+  - `node server/features/feedback/test.js`
+  - `node server/features/feedback/learningTest.js`
+- Run ML tests from the ML virtual environment:
+  - `python -m pytest -q test_service.py` inside `ml-service/`
 
 ## Tech
 React 18, Vite, Ant Design, Recharts, Node.js, Express, SQLite (node:sqlite), Groq SDK
@@ -59,7 +63,6 @@ TimescaleDB, Redis, Dhan API, tick-level real-time data, retraining the models f
 10 large NSE stocks only, survivorship bias, one market phase, rules not tuned, sentiment covers only the last 7 days, buy-and-hold shown without fees. Not investment advice.
 
 ## Run it
-1. `npm install`, then `npm run server` and `npm run dev`
-2. ML service: activate the Python venv, `cd ml-service`, `uvicorn main:app --port 8000`
-3. Build the knowledge base once: `Invoke-RestMethod -Method Post http://localhost:8000/rag/index`
-4. Optional data for the LSTM: `node server/features/backtest/exportCandles.js`, then `python lstm_eval.py` inside `ml-service`
+1. `npm install`, then `npm run dev` to start or reuse the full local stack.
+2. Build the knowledge base once: `Invoke-RestMethod -Method Post http://127.0.0.1:8000/rag/index`
+3. Optional data for the LSTM: `node server/features/backtest/exportCandles.js`, then `python lstm_eval.py` inside `ml-service`.

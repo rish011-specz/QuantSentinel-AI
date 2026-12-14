@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Avatar, Badge, Button, Dropdown, Layout, Switch, Tag, Tooltip, Typography, theme } from 'antd';
 import {
   MenuFoldOutlined, MenuUnfoldOutlined, UserOutlined, SettingOutlined,
-  BookOutlined, WarningOutlined, BellOutlined,
+  BookOutlined, WarningOutlined, BellOutlined, InfoCircleOutlined,
 } from '@ant-design/icons';
 import { useSettings } from '../context/SettingsContext';
 import { fetchIndices } from '../features/marketdata/dataApi';
@@ -13,22 +13,27 @@ const { Text } = Typography;
 
 const TITLES = {
   dashboard: 'Dashboard',
+  assistant: 'Quanty AI',
   markets: 'Markets',
   portfolio: 'Portfolio',
   'ai-signals': 'AI Signals',
-  consensus: 'Consensus (LangGraph)',
-  review: 'Signal Review',
+  consensus: 'AI Consensus',
+  review: 'Feedback & Continual Learning',
   analytics: 'Analytics',
-  risk: 'Risk Manager',
+  risk: 'Risk Analysis',
   screener: 'Stock Screener',
   global: 'Global Markets',
   alerts: 'Alerts',
   guide: 'Guide',
-  paper: 'Practice Trading',
+  'trading-academy': 'Trading Academy',
+  paper: 'Paper Trading',
+  'real-broker': 'Real Broker (Read-Only)',
   execution: 'Compliant Execution',
   backtest: 'Backtest (Basic)',
   'backtest-v2': 'Backtest V2',
   prediction: 'AI Prediction',
+  'news-sentiment': 'News Sentiment',
+  watchlist: 'Watchlist',
   profile: 'My profile',
   caution: 'Caution',
   progress: 'Project Progress',
@@ -39,7 +44,7 @@ const TEN_MINUTES = 10 * 60 * 1000;
 
 const hasRealName = (name) => Boolean(name && name.trim() && name.trim() !== 'Demo User');
 
-const TopNavbar = ({ collapsed, onToggle, selectedKey, onNavigate }) => {
+const TopNavbar = ({ collapsed, onToggle, selectedKey, onNavigate, isMobile = false }) => {
   const { token } = theme.useToken();
   const { settings, updateSetting } = useSettings();
   const [indices, setIndices] = useState([]);
@@ -112,7 +117,7 @@ const TopNavbar = ({ collapsed, onToggle, selectedKey, onNavigate }) => {
   return (
     <Header
       style={{
-        height: 64,
+        height: 'var(--header-height)',
         lineHeight: 'normal',
         display: 'flex',
         alignItems: 'center',
@@ -122,9 +127,13 @@ const TopNavbar = ({ collapsed, onToggle, selectedKey, onNavigate }) => {
         borderBottom: `1px solid ${token.colorBorderSecondary}`,
       }}
     >
-      <span onClick={onToggle} style={{ cursor: 'pointer', fontSize: 18, color: token.colorText }}>
-        {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-      </span>
+      <Button
+        type="text"
+        className="qs-nav-toggle"
+        aria-label={isMobile ? 'Open navigation menu' : collapsed ? 'Expand navigation' : 'Collapse navigation'}
+        onClick={onToggle}
+        icon={isMobile || collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+      />
 
       <div style={{ minWidth: 0 }}>
         <Text strong style={{ fontSize: 16 }}>
@@ -137,29 +146,44 @@ const TopNavbar = ({ collapsed, onToggle, selectedKey, onNavigate }) => {
         </div>
       </div>
 
-      <Tooltip title="Last close of each index (end of day, not live)">
-        <div
-          style={{
-            flex: 1,
-            display: 'flex',
-            gap: 20,
-            overflow: 'hidden',
-            whiteSpace: 'nowrap',
-            justifyContent: 'flex-end',
-          }}
-        >
-          {indices.map((index) => (
-            <span key={index.id} style={{ fontSize: 12 }}>
-              <Text type="secondary">{index.label} </Text>
-              <Text strong>{Number(index.close).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</Text>{' '}
-              <Text style={{ color: index.changePercent < 0 ? '#ff3d5a' : '#00c853' }}>
-                {index.changePercent > 0 ? '+' : ''}
-                {index.changePercent}%
-              </Text>
+      <div
+        className="qs-ticker-strip"
+        style={{
+          flex: 1,
+          display: 'flex',
+          overflow: 'hidden',
+          whiteSpace: 'nowrap',
+          justifyContent: 'flex-end',
+        }}
+      >
+        {indices.map((index) => (
+          <span key={index.id} style={{ fontSize: 12 }}>
+            <Text type="secondary">{index.label} </Text>
+            <Text strong>{Number(index.close).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</Text>{' '}
+            <Text style={{ color: index.changePercent < 0 ? token.colorError : token.colorSuccess }}>
+              {index.changePercent > 0 ? '+' : ''}
+              {index.changePercent}%
+            </Text>
+          </span>
+        ))}
+        {indices.length > 0 && (
+          <Tooltip
+            title="Last close of each index (end of day, not live)"
+            placement="left"
+            trigger={['hover', 'focus']}
+            styles={{ root: { maxWidth: 280, zIndex: 1080 } }}
+          >
+            <span
+              className="qs-ticker-info"
+              role="note"
+              aria-label="Index values are end-of-day closes, not live"
+              tabIndex={0}
+            >
+              <InfoCircleOutlined aria-hidden="true" />
             </span>
-          ))}
-        </div>
-      </Tooltip>
+          </Tooltip>
+        )}
+      </div>
 
       <Switch
         checked={settings.theme === 'dark'}
@@ -218,7 +242,7 @@ const TopNavbar = ({ collapsed, onToggle, selectedKey, onNavigate }) => {
         }}
       >
         <Avatar
-          style={{ background: '#1677ff', flexShrink: 0, cursor: 'pointer' }}
+          style={{ background: token.colorPrimary, flexShrink: 0, cursor: 'pointer' }}
           icon={realName ? undefined : <UserOutlined />}
         >
           {realName ? settings.profileName.trim()[0].toUpperCase() : null}

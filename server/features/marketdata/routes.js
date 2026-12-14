@@ -1,7 +1,7 @@
 // server/features/marketdata/routes.js
 // Market data API (mounted at /api/data):
 //   GET  /indices              index closes (end of day)
-//   GET  /history/:indexId     index chart data (?range=1M|3M|6M|1Y)
+//   GET  /history/:indexId     index chart data (?range=1D|1W|1M|3M|6M|1Y|ALL)
 //   POST /refresh-prices       set holding prices to the latest close
 //   GET  /portfolio-analytics  portfolio value, daily P&L and risk metrics
 
@@ -14,8 +14,8 @@ import { ensureHistory, getCandles, initMarketDataTables, resolveInstrument } fr
 import { downloadNseEquities, fetchDailyCandles } from './upstoxHistory.js';
 import { addStockRoutes } from './stockRoutes.js';
 
-const RANGE_DAYS = { '1M': 31, '3M': 93, '6M': 186, '1Y': 366 };
 const HISTORY_DAYS = 400;
+const RANGE_DAYS = { '1D': 1, '1W': 7, '1M': 31, '3M': 93, '6M': 186, '1Y': 366, ALL: HISTORY_DAYS };
 const SOURCE = 'Upstox daily candles (end of day, not live)';
 
 const round2 = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
@@ -105,8 +105,10 @@ export function createMarketDataRouter({
             if (candles.length === 0) return res.status(502).json({ error: error ?? 'No price history is available.' });
 
             const from = shiftDays(getToday(), -RANGE_DAYS[range]);
-            const selected = candles.filter((candle) => candle.date >= from);
-            if (selected.length < 2) return res.status(502).json({ error: 'Not enough price history for this range.' });
+            const selected = range === '1D'
+                ? candles.slice(-1)
+                : candles.filter((candle) => candle.date >= from);
+            if (selected.length < 1) return res.status(502).json({ error: 'No price history is available for this range.' });
 
             const startClose = selected[0].close;
             const endClose = selected[selected.length - 1].close;
@@ -114,7 +116,14 @@ export function createMarketDataRouter({
                 id: index.id,
                 label: index.label,
                 range,
-                candles: selected.map((candle) => ({ date: candle.date, close: candle.close })),
+                candles: selected.map(({ date, open, high, low, close, volume }) => ({
+                    date,
+                    open,
+                    high,
+                    low,
+                    close,
+                    volume,
+                })),
                 startClose,
                 endClose,
                 changePercent: round2((endClose / startClose - 1) * 100),

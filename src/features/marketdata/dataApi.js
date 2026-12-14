@@ -9,7 +9,8 @@ async function request(path, options) {
     let response;
     try {
         response = await fetch(`${API_BASE}${path}`, options);
-    } catch {
+    } catch (error) {
+        if (options?.signal?.aborted) throw error;
         throw new Error('Cannot reach the backend. Make sure it is running (npm run server).');
     }
 
@@ -43,6 +44,6 @@ export function fetchPortfolioAnalytics() {
 }
 
 
-export function fetchStock(symbol, range) {
-    return request(`/stock/${encodeURIComponent(symbol)}?range=${encodeURIComponent(range)}`);
+export function fetchStock(symbol, range, options = {}) {
+    return request(`/stock/${encodeURIComponent(symbol)}?range=${encodeURIComponent(range)}`, options);
 }

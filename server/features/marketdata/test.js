@@ -284,9 +284,33 @@ try {
         const history = await call('GET', '/history/nifty50?range=1M');
         assert.equal(history.status, 200);
         assert.ok(history.data.candles.length > 5);
+        assert.deepEqual(
+            Object.keys(history.data.candles[0]).sort(),
+            ['close', 'date', 'high', 'low', 'open', 'volume']
+        );
+        assert.equal((await call('GET', '/history/nifty50?range=ALL')).status, 200);
+        const oneDay = await call('GET', '/history/nifty50?range=1D');
+        assert.equal(oneDay.status, 200);
+        assert.equal(oneDay.data.candles.length, 1);
         assert.equal((await call('GET', '/history/nope?range=1M')).status, 404);
         assert.equal((await call('GET', '/history/nifty50?range=5Y')).status, 400);
         console.log('PASS: 9 - index routes');
+    }
+
+    {
+        const stock = await call('GET', '/stock/TCS?range=3M');
+        assert.equal(stock.status, 200);
+        assert.equal(stock.data.source, 'Upstox daily candles (end of day, not live)');
+        assert.ok(stock.data.candles.length > 5);
+        assert.deepEqual(
+            Object.keys(stock.data.candles[0]).sort(),
+            ['close', 'date', 'high', 'low', 'open', 'volume']
+        );
+        assert.equal((await call('GET', '/stock/TCS?range=1W')).status, 200);
+        assert.equal((await call('GET', '/stock/TCS?range=1D')).data.candles.length, 1);
+        assert.equal((await call('GET', '/stock/TCS?range=ALL')).status, 200);
+        assert.equal((await call('GET', '/stock/TCS?range=5Y')).status, 400);
+        console.log('PASS: stock route returns daily OHLCV and supported ranges');
     }
 
     {
@@ -306,7 +330,7 @@ try {
         console.log('PASS: 10 - refresh prices keeps a newer manual price');
     }
 
-    console.log('All 10 tests passed.');
+    console.log('All market-data checks passed.');
 } finally {
     if (server) server.close();
     db.close();

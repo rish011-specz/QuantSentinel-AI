@@ -59,6 +59,21 @@ try {
     assert.equal(roll.failedSuites[0].name, 'a');
     assert.equal(roll.skippedSuites.length, 1);
 
+    const synopsisRollup = computeProgressSummary({
+        synopsisObjectives: [
+            { status: 'Verified Complete', completionPct: 100 },
+            { status: 'In Progress', completionPct: 70 },
+            { status: 'Not Started', completionPct: 0 },
+        ],
+    }).synopsis;
+    assert.equal(synopsisRollup.total, 3);
+    assert.equal(synopsisRollup.completed, 1);
+    assert.equal(synopsisRollup.verified, 1);
+    assert.equal(synopsisRollup.inProgress, 1);
+    assert.equal(synopsisRollup.notStarted, 1);
+    assert.equal(synopsisRollup.remaining, 2);
+    assert.equal(synopsisRollup.strictPct, 33.3, 'a 70% in-progress objective must not count as complete');
+
     const degraded = computeProgressSummary({
         testing: {
             productionBuild: { status: 'Verified Complete' },
@@ -144,12 +159,50 @@ try {
     }
     for (const m of body.modules) {
         assert.ok(ALLOWED_STATUSES.includes(m.status), `Invalid status ${m.status} on ${m.name}`);
-        if (body.testing?.browserVerification?.status !== 'Verified Complete') {
-            assert.notEqual(m.status, 'Verified Complete', `UI module ${m.name} cannot be Verified Complete without browser verification`);
+        if (m.status === 'Verified Complete') {
+            assert.equal(
+                Boolean(m.frontendGates?.browserVerified ?? m.gates?.browserVerified),
+                true,
+                `UI module ${m.name} cannot be Verified Complete without module browser verification`
+            );
         }
     }
     const gm = body.modules.find((m) => m.name === 'Global Markets');
     assert.equal(gm.status, 'Not Started', 'Global Markets is an honest placeholder and must stay Not Started');
+
+    const rem02 = body.remainingWork.find((item) => item.id === 'REM-02');
+    const rem03 = body.remainingWork.find((item) => item.id === 'REM-03');
+    assert.ok(rem02 && rem03, 'REM-02 and REM-03 gate records must exist');
+    assert.equal(rem02?.status, 'Complete', 'REM-02 is complete only after the final PDF meets the page limit and is inspected');
+    assert.equal(rem03?.status, 'Complete', 'REM-03 is complete for the editable source presentation');
+    const objective4 = body.synopsisObjectives.find((objective) => objective.id === 4);
+    assert.equal(objective4?.status, 'In Progress', 'Objective 4 must remain in progress without live broker execution or SEBI certification');
+    assert.equal(objective4?.completionPct, 70);
+    assert.deepEqual(
+        body.synopsisObjectives.filter((objective) => objective.status === 'Verified Complete').map((objective) => objective.id),
+        [1, 2, 3, 5],
+        'only the four evidenced objectives count as completed'
+    );
+    assert.equal(body.computed.synopsis.total, 5);
+    assert.equal(body.computed.synopsis.completed, 4);
+    assert.equal(body.computed.synopsis.verified, 4);
+    assert.equal(body.computed.synopsis.inProgress, 1);
+    assert.equal(body.computed.synopsis.notStarted, 0);
+    assert.equal(body.computed.synopsis.remaining, 1);
+    assert.equal(body.computed.synopsis.strictPct, 80);
+    const ieeePdf = body.documentationItems.find((item) => item.docPath === 'reports/IEEE_PDF/QuantSentinel-AI_IEEE_Paper.pdf');
+    assert.ok(ieeePdf, 'The compiled IEEE PDF must be tracked in PROJECT_PROGRESS.json');
+    const pdfGateValues = Object.values(ieeePdf?.verificationGates ?? {});
+    assert.equal(ieeePdf?.status, 'Verified Complete');
+    assert.equal(ieeePdf?.viewable, false, 'Binary PDF files are external artifacts, not text-viewer documents');
+    assert.equal(pdfGateValues.length, 4);
+    assert.ok(pdfGateValues.every(Boolean), 'All four PDF evidence gates must pass before REM-02 is complete');
+    assert.equal(ieeePdf?.completionPct, Math.round((pdfGateValues.filter(Boolean).length / pdfGateValues.length) * 100));
+    assert.equal(body.computed.categories.documentationPct, 100);
+    assert.equal(body.computed.overallPct, 95.8);
+    const vivaDeck = body.documentationItems.find((item) => item.docPath === 'reports/QuantSentinel-AI_Corrected_Viva_Deck.pptx');
+    assert.ok(vivaDeck, 'The corrected viva deck must be tracked in PROJECT_PROGRESS.json');
+    assert.equal(vivaDeck?.viewable, false, 'Binary presentation files are external artifacts, not text-viewer documents');
 
     const recomputed = computeProgressSummary(body);
     assert.deepEqual(body.computed, recomputed);

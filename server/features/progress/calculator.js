@@ -109,8 +109,9 @@ export function computeProgressSummary(data) {
         (frontendPct + backendPct + aiMlPct + integrationPct + testingPct + documentationPct) / 6
     );
 
-    // Synopsis attainment: strict verified count vs total objectives
+    // Synopsis attainment counts only verified objectives; partial percentages do not contribute.
     const synopsisVerified = synopsisObjectives.filter((o) => o.status === 'Verified Complete').length;
+    const synopsisRemaining = synopsisObjectives.length - synopsisVerified;
     const synopsisStrictPct = synopsisObjectives.length
         ? round1((synopsisVerified / synopsisObjectives.length) * 100)
         : 0;
@@ -127,9 +128,11 @@ export function computeProgressSummary(data) {
         },
         synopsis: {
             total: synopsisObjectives.length,
+            completed: synopsisVerified,
             verified: synopsisVerified,
             inProgress: synopsisObjectives.filter((o) => o.status === 'In Progress').length,
             notStarted: synopsisObjectives.filter((o) => o.status === 'Not Started').length,
+            remaining: synopsisRemaining,
             strictPct: synopsisStrictPct,
         },
         moduleStatusCounts,

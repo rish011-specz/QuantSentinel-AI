@@ -2,7 +2,9 @@ import express from 'express';
 import { shiftDays, todayIst } from '../marketdata/dates.js';
 import { downloadNseEquities, fetchDailyCandles } from '../marketdata/upstoxHistory.js';
 import { computeSignal } from '../signals/rules.js';
+import mlServiceConfig from '../../config/mlService.cjs';
 
+const { getMlServiceUrl } = mlServiceConfig;
 let equitiesPromise = null;
 const round2 = (v) => Math.round((v + Number.EPSILON) * 100) / 100;
 
@@ -44,7 +46,7 @@ export function createConsensusRouter({
     fetchEquities = () => (equitiesPromise ??= downloadNseEquities()),
     fetchCandles = fetchDailyCandles,
     getToday = () => todayIst(),
-    mlUrl = process.env.ML_SERVICE_URL || 'http://localhost:8000',
+    mlUrl = getMlServiceUrl(),
     runMlConsensus = null,
     getWeights = null,
 } = {}) {

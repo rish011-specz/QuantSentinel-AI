@@ -22,6 +22,17 @@ export const ALLOWED_DOC_PATHS = new Set([
     'paper/QuantSentinel-AI_IEEE_Paper.tex',
     'reports/QUANTSENTINEL_IMPLEMENTATION_REPORT.md',
     'reports/QUANTSENTINEL_SUBMISSION_READINESS.md',
+    'reports/PHASE_14_TRADING_PLATFORM_INTEGRATION_REPORT.md',
+    'reports/PHASE_14_1_BILINGUAL_USER_GUIDE_REPORT.md',
+    'reports/PHASE_15_BASELINE_AUDIT.md',
+    'reports/PHASE_15_FINAL_VERIFICATION_REPORT.md',
+    'reports/IEEE_PAPER_FINAL_AUDIT.md',
+    'reports/FINAL_PROJECT_STATUS.md',
+    'reports/PHASE_15_1_INTEGRATION_GAP_REPORT.md',
+    'reports/PHASE_15_1_INTEGRATION_COMPLETION_REPORT.md',
+    'reports/PHASE_15_2_FRONTEND_COMPLETION_AUDIT.md',
+    'reports/PHASE_15_2_FRONTEND_COMPLETION_REPORT.md',
+    'reports/PHASE_15_4_DOCUMENTATION_COMPLETION_REPORT.md',
 ]);
 
 export function createProgressRouter({ filePath = DEFAULT_FILE, rootDir = DEFAULT_ROOT } = {}) {

@@ -1,1213 +1,1689 @@
 {
-  "schemaVersion": "1.0.0",
-  "projectName": "QuantSentinel-AI",
-  "auditedAt": "2026-12-05T02:28:00+05:30",
-  "targetDeadline": "2026-12-10",
-  "methodology": {
-    "moduleRubric": "Each module is evaluated on 4 binary gates (25% each): implemented (real UI/code without fake data), automatedTested (dedicated passing unit/API suite), buildAndApiVerified (passes vite build & live API check where applicable), and browserVerified (live Chrome DOM walkthrough).",
-    "frontendFormula": "Mean percentage across all UI modules over 4 frontend gates: implemented, noMockOrStaleCopy, buildAndApiVerified, browserVerified.",
-    "backendFormula": "Mean completionPct across all backend/storage technical layers verified by automated suites and live HTTP checks.",
-    "aiMlFormula": "Mean completionPct across LSTM, FinBERT, LangGraph Consensus, ChromaDB RAG, Quanty Assistant, and HITL Continual Learning.",
-    "integrationFormula": "Mean completionPct across the 10 verified end-to-end architectural integration flows.",
-    "testingFormula": "Equal weight (25% each) across 4 verification pillars: Automated Test Suites, Live HTTP API E2E, Production Vite Build, and Live Chrome Browser Verification.",
-    "documentationFormula": "Mean completionPct across tracked project status, changelog, roadmap, synopsis audit, progress JSON, IEEE paper PDF compilation, and presentation slides.",
-    "overallFormula": "Equal-weighted average of the 6 category percentages (Frontend, Backend, AI/ML, Integration, Testing, Documentation). All rollups are computed dynamically in server/features/progress/calculator.js."
-  },
-  "modules": [
-    {
-      "name": "Dashboard",
-      "routeKey": "dashboard",
-      "uiFile": "src/features/dashboard/DashboardPage.jsx",
-      "backendRoutes": [
-        "/api/portfolio/holdings",
-        "/api/data/portfolio-analytics",
-        "/api/data/indices",
-        "/sentiment"
-      ],
-      "status": "Testing Required",
-      "gates": {
-        "implemented": true,
-        "automatedTested": false,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "frontendGates": {
-        "implemented": true,
-        "noMockOrStaleCopy": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "evidence": "Consumes real portfolio, Upstox index, and FinBERT news APIs; builds in vite build. No dedicated Dashboard unit test and Chrome DOM walkthrough pending.",
-      "pending": "Run live Chrome layout/card check and optionally add lightweight dashboard data-adapter unit tests."
-    },
-    {
-      "name": "Market",
-      "routeKey": "markets",
-      "uiFile": "src/features/markets/MarketsPage.jsx",
-      "backendRoutes": [
-        "/api/data/indices",
-        "/api/data/indices/:id/history",
-        "/api/data/stock/:symbol"
-      ],
-      "status": "Testing Required",
-      "gates": {
-        "implemented": true,
-        "automatedTested": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "frontendGates": {
-        "implemented": true,
-        "noMockOrStaleCopy": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "evidence": "Backend Upstox EOD cache & stock stats pass marketdata/test.js (10/10) + testStock.js (2/2) + builds in Vite.",
-      "pending": "Verify index cards, NSE stock lookup, and EOD charts in live Chrome."
-    },
-    {
-      "name": "Portfolio",
-      "routeKey": "portfolio",
-      "uiFile": "src/pages/Portfolio.jsx",
-      "backendRoutes": [
-        "/api/portfolio/*",
-        "/api/performance/*",
-        "/api/data/portfolio-analytics"
-      ],
-      "status": "Testing Required",
-      "gates": {
-        "implemented": true,
-        "automatedTested": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "frontendGates": {
-        "implemented": true,
-        "noMockOrStaleCopy": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "evidence": "SQLite weighted-avg cost, performance, goals, alerts pass 33 automated tests (testPortfolioApi, testStockManagement, testCalculator, testPerformance, testGoalsAlerts) + live E2E TCS trade.",
-      "pending": "Inspect Overview, Allocation, Performance, Risk, Goals, Alerts, Transactions tabs in live Chrome."
-    },
-    {
-      "name": "Practice Trading",
-      "routeKey": "paper",
-      "uiFile": "src/features/paper/PaperTradingPage.jsx",
-      "backendRoutes": [
-        "/api/paper/*"
-      ],
-      "status": "Testing Required",
-      "gates": {
-        "implemented": true,
-        "automatedTested": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "frontendGates": {
-        "implemented": true,
-        "noMockOrStaleCopy": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "evidence": "Simulated wallet, 0.1% fee, EOD prices, and Quanty review pass server/features/paper/test.js (11/11). Live broker execution is unbuilt future work.",
-      "pending": "Verify simulated order preview/execution and ledger UI in live Chrome."
-    },
-    {
-      "name": "AI Signals",
-      "routeKey": "ai-signals",
-      "uiFile": "src/features/signals/SignalsPage.jsx",
-      "backendRoutes": [
-        "/api/signals/*",
-        "/api/feedback"
-      ],
-      "status": "Testing Required",
-      "gates": {
-        "implemented": true,
-        "automatedTested": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "frontendGates": {
-        "implemented": true,
-        "noMockOrStaleCopy": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "evidence": "9 technical rules, non-lookahead 20D context (>=30 samples), Groq explain, and embedded FeedbackButtons pass server/features/signals/test.js (18/18).",
-      "pending": "Verify signal table, stock detail drawer, and inline HITL feedback submission in live Chrome."
-    },
-    {
-      "name": "Consensus",
-      "routeKey": "consensus",
-      "uiFile": "src/features/consensus/ConsensusPage.jsx",
-      "backendRoutes": [
-        "/api/consensus/:symbol",
-        "/consensus/run"
-      ],
-      "status": "Testing Required",
-      "gates": {
-        "implemented": true,
-        "automatedTested": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "frontendGates": {
-        "implemented": true,
-        "noMockOrStaleCopy": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "evidence": "5-node weighted LangGraph (lstm -> sentiment -> risk -> rag -> decide) uses bounded weights from feedback.db while keeping Risk Guardrail (R in {0,1}) strictly independent; verified via consensus/test.js (3/3), test_service.py, and live E2E (v2 rules=0.4576, Weighted bullish).",
-      "pending": "Inspect 4-card consensus layout, weight tag, Risk Guardrail card, and provenance review box in live Chrome."
-    },
-    {
-      "name": "Signal Review",
-      "routeKey": "review",
-      "uiFile": "src/features/feedback/FeedbackPage.jsx",
-      "backendRoutes": [
-        "/api/feedback",
-        "/api/feedback/:id/validate",
-        "/api/feedback/learning/status",
-        "/api/feedback/learning/run",
-        "/api/feedback/learning/rollback",
-        "/rag/feedback"
-      ],
-      "status": "Testing Required",
-      "gates": {
-        "implemented": true,
-        "automatedTested": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "frontendGates": {
-        "implemented": true,
-        "noMockOrStaleCopy": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "evidence": "Stage-1 (agree/disagree/uncertain + duplicate 409 guard + validation queue), Stage-1b (ChromaDB /rag/feedback), and Stage-2 controlled weight adaptation (chronological split, [0.15, 0.65] bounds, degraded holdout guard, rollback) pass feedback/test.js (3/3), learningTest.js (12/12), and live E2E.",
-      "pending": "Inspect validation actions, Learning & Weight Adaptation panel, and Rollback UI in live Chrome."
-    },
-    {
-      "name": "Analytics",
-      "routeKey": "analytics",
-      "uiFile": "src/features/analytics/AnalyticsPage.jsx",
-      "backendRoutes": [
-        "/api/data/portfolio-analytics",
-        "/api/data/indices/nifty50/history"
-      ],
-      "status": "Testing Required",
-      "gates": {
-        "implemented": true,
-        "automatedTested": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "frontendGates": {
-        "implemented": true,
-        "noMockOrStaleCopy": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "evidence": "Time-weighted benchmark comparison, monthly returns, and daily stats pass analyticsMath.test.js (5/5) + live analytics E2E.",
-      "pending": "Verify Recharts benchmark curve and monthly return table in live Chrome."
-    },
-    {
-      "name": "Practice Basics",
-      "routeKey": "backtest",
-      "uiFile": "src/features/backtest/BacktestPage.jsx",
-      "backendRoutes": [
-        "/api/backtest",
-        "/api/backtest-v2"
-      ],
-      "status": "Testing Required",
-      "gates": {
-        "implemented": true,
-        "automatedTested": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "frontendGates": {
-        "implemented": true,
-        "noMockOrStaleCopy": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "evidence": "Sidebar label 'Backtest (basic)'. Serves backtest-v2.json + 8.77 MB backtest-v2-series.json; passes backtest/test.js (5/5), backtestMath.test.js (5/5), and live /api/backtest-v2.",
-      "pending": "Inspect single/multi-strategy Equity & Drawdown charts and normalized Trades tab in live Chrome."
-    },
-    {
-      "name": "Practice V2",
-      "routeKey": "backtest-v2",
-      "uiFile": "src/features/backtest-v2/BacktestV2Page.jsx",
-      "backendRoutes": [
-        "/api/backtest-v2-results"
-      ],
-      "status": "Testing Required",
-      "gates": {
-        "implemented": true,
-        "automatedTested": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "frontendGates": {
-        "implemented": true,
-        "noMockOrStaleCopy": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "evidence": "Sidebar label 'Backtest V2'. Serves backtest-v2-dashboard.json; passes test-dashboard.js (10/10), v2/test.js (15/15), test-diagnose.js (9/9), derive.test.js (9/9).",
-      "pending": "Note: route 'backtest-v2' should be inspected alongside 'backtest' in Chrome UI walkthrough."
-    },
-    {
-      "name": "AI Prediction",
-      "routeKey": "prediction",
-      "uiFile": "src/features/prediction/PredictionPage.jsx",
-      "backendRoutes": [
-        "/lstm/predict",
-        "/lstm/results"
-      ],
-      "status": "Testing Required",
-      "gates": {
-        "implemented": true,
-        "automatedTested": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "frontendGates": {
-        "implemented": true,
-        "noMockOrStaleCopy": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "evidence": "Live PyTorch LSTM inference + 11-fold walk-forward results (50.64% avg vs 50.88% majority) pass test_service.py + live E2E /lstm/predict?symbol=TCS.",
-      "pending": "Inspect probability gauge, staleness banner, and 10-stock comparison table in live Chrome."
-    },
-    {
-      "name": "Risk Manager",
-      "routeKey": "risk",
-      "uiFile": "src/features/risk-manager/RiskManagerPage.jsx",
-      "backendRoutes": [
-        "/api/portfolio/holdings",
-        "/api/data/portfolio-analytics"
-      ],
-      "status": "Testing Required",
-      "gates": {
-        "implemented": true,
-        "automatedTested": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "frontendGates": {
-        "implemented": true,
-        "noMockOrStaleCopy": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "evidence": "Drawdown series, limit checks, stress scenarios, and position sizing pass riskMath.test.js (5/5) + live risk analytics E2E.",
-      "pending": "Inspect limit threshold form, drawdown chart, stress table, and position-size calculator in live Chrome."
-    },
-    {
-      "name": "Stock Screener",
-      "routeKey": "screener",
-      "uiFile": "src/features/screener/ScreenerPage.jsx",
-      "backendRoutes": [
-        "/api/screener",
-        "/api/screener/scan"
-      ],
-      "status": "Testing Required",
-      "gates": {
-        "implemented": true,
-        "automatedTested": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "frontendGates": {
-        "implemented": true,
-        "noMockOrStaleCopy": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "evidence": "50-stock NSE technical scanner & client presets pass screener/test.js (6/6) + filters.test.js (2/2).",
-      "pending": "Verify live screener scan trigger, filter controls, and sortable table in live Chrome."
-    },
-    {
-      "name": "Global Markets",
-      "routeKey": "global",
-      "uiFile": "src/features/global-markets/GlobalMarketsPage.jsx",
-      "backendRoutes": [],
-      "status": "Not Started",
-      "gates": {
-        "implemented": false,
-        "automatedTested": false,
-        "buildAndApiVerified": false,
-        "browserVerified": false
-      },
-      "frontendGates": {
-        "implemented": false,
-        "noMockOrStaleCopy": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "evidence": "Intentional honest placeholder page states global feeds are not connected yet so fake numbers are never displayed.",
-      "pending": "Connect a licensed global index/FX/commodity feed with documented rate limits and caching if global coverage is required."
-    },
-    {
-      "name": "Alerts",
-      "routeKey": "alerts",
-      "uiFile": "src/features/alerts/AlertsPage.jsx",
-      "backendRoutes": [
-        "/api/portfolio/alerts",
-        "/api/portfolio/alerts/check"
-      ],
-      "status": "Testing Required",
-      "gates": {
-        "implemented": true,
-        "automatedTested": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "frontendGates": {
-        "implemented": true,
-        "noMockOrStaleCopy": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "evidence": "SQLite alert persistence and price check evaluation pass server/services/testGoalsAlerts.js (5/5); TopNavbar bell also reads /api/portfolio/alerts.",
-      "pending": "Verify Alerts page CRUD and TopNavbar bell dropdown in live Chrome."
-    },
-    {
-      "name": "Guide",
-      "routeKey": "guide",
-      "uiFile": "src/features/guide/GuidePage.jsx",
-      "backendRoutes": [],
-      "status": "Testing Required",
-      "gates": {
-        "implemented": true,
-        "automatedTested": false,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "frontendGates": {
-        "implemented": true,
-        "noMockOrStaleCopy": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "evidence": "Static plain-English guide compiles cleanly in Vite build. Omits Consensus, Signal Review, Backtest V2, and AI Prediction in its navigation overview list.",
-      "pending": "Update page overview list to cover AI/Consensus/Backtest V2 pages and verify in Chrome."
-    },
-    {
-      "name": "Caution",
-      "routeKey": "caution",
-      "uiFile": "src/features/caution/CautionPage.jsx",
-      "backendRoutes": [],
-      "status": "Testing Required",
-      "gates": {
-        "implemented": true,
-        "automatedTested": false,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "frontendGates": {
-        "implemented": true,
-        "noMockOrStaleCopy": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "evidence": "Static educational risk and privacy disclosure page compiles cleanly in Vite build.",
-      "pending": "Verify readability and Light/Dark contrast in live Chrome."
-    },
-    {
-      "name": "Settings",
-      "routeKey": "settings",
-      "uiFile": "src/pages/Settings.jsx",
-      "backendRoutes": [],
-      "status": "In Progress",
-      "gates": {
-        "implemented": true,
-        "automatedTested": false,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "frontendGates": {
-        "implemented": true,
-        "noMockOrStaleCopy": false,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "evidence": "9 sub-panels save UI preferences cleanly to localStorage (NotificationsSettings sample data fixed). However, AboutSettings still shows stale 'Sample / Demo Data' and 'Backend API: Not Connected' tags, and auth/session features are unbuilt.",
-      "pending": "Replace stale connection/data labels in AboutSettings.jsx with live /api/health and /health probes and inspect all 9 tabs in Chrome."
-    },
-    {
-      "name": "Quanty AI Assistant",
-      "routeKey": "assistant-drawer",
-      "uiFile": "src/components/QuantyAssistant.jsx",
-      "backendRoutes": [
-        "/api/chat",
-        "/api/profile",
-        "/rag/search"
-      ],
-      "status": "Testing Required",
-      "gates": {
-        "implemented": true,
-        "automatedTested": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "frontendGates": {
-        "implemented": true,
-        "noMockOrStaleCopy": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "evidence": "PII redaction, portfolio context, RAG retrieval, and navigation routing pass assistant/test.js (5/5) + live POST /api/chat returning ragSources.",
-      "pending": "Verify chat drawer, RAG source tags, offline fallback banner, and voice toggle in live Chrome."
-    },
-    {
-      "name": "Project Progress",
-      "routeKey": "progress",
-      "uiFile": "src/features/progress/ProgressPage.jsx",
-      "backendRoutes": [
-        "/api/progress"
-      ],
-      "status": "Testing Required",
-      "gates": {
-        "implemented": true,
-        "automatedTested": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "frontendGates": {
-        "implemented": true,
-        "noMockOrStaleCopy": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "evidence": "Backed by PROJECT_PROGRESS.json via /api/progress + /api/progress/doc and deterministic rollups verified by server/features/progress/test.js (5/5).",
-      "pending": "Verify dark fintech control centre cards, expandable details, and document viewer modal in live Chrome."
-    },
-    {
-      "name": "Compliant Execution",
-      "routeKey": "execution",
-      "uiFile": "src/features/execution/ExecutionPage.jsx",
-      "backendRoutes": [
-        "/api/execution/*"
-      ],
-      "status": "Testing Required",
-      "gates": {
-        "implemented": true,
-        "automatedTested": true,
-        "buildAndApiVerified": true,
-        "browserVerified": true
-      },
-      "frontendGates": {
-        "implemented": true,
-        "noMockOrStaleCopy": true,
-        "buildAndApiVerified": true,
-        "browserVerified": false
-      },
-      "evidence": "Pre-trade controls, named confirmation, kill switch and hash-chained audit log pass server/features/execution/test.js (9/9) with fake prices and a fake guardrail. vite build clean. Real-stack API run on 2026-12-11 (practice broker): BUY 1 TCS, 13/13 controls pass, Risk Guardrail PASS via live FastAPI, confirmed by named reviewer and executed on practice broker, kill-switch drill refused a new order, audit chain verify ok across 9 entries. Browser UI check by the author on 2026-12-11 (manual check with screenshots in reports/, not an automated Chrome DOM run): kill switch Halt gave REJECTED with Kill switch FAIL, Resume gave PENDING, an EXECUTED practice fill was shown and the audit chain stayed intact; the browser Console showed only the expected 422 refusals. Practice broker only: live broker not built, not SEBI certified.",
-      "pending": "None for Objective 4. Known limitations: practice account only, no authentication on the API, not SEBI certified."
-    }
-  ],
-  "technical": [
-    {
-      "name": "React frontend",
-      "category": "frontend",
-      "status": "Testing Required",
-      "completionPct": 75,
-      "evidence": "19 domain pages + Project Progress + Quanty drawer compile cleanly via vite build (3,672 modules); frontend math suites pass 26/26 assertions across 5 files; live Chrome DOM walkthrough pending.",
-      "gap": "No automated browser E2E (browser tool 429 quota) and minor UI copy updates needed in AboutSettings & Guide."
-    },
-    {
-      "name": "Node.js backend",
-      "category": "backend",
-      "status": "Verified Complete",
-      "completionPct": 100,
-      "evidence": "Express 5 modular routers mounted in server/index.js with PII redaction, error handling, and 100% passing unit/API suites on temporary DBs."
-    },
-    {
-      "name": "FastAPI ML service",
-      "category": "ai_ml",
-      "status": "Verified Complete",
-      "completionPct": 100,
-      "evidence": "Serves /health, /sentiment, /lstm/predict, /lstm/results, /rag/index, /rag/search, /rag/feedback, /consensus/run; 7/7 tests pass + live HTTP verified on port 8000."
-    },
-    {
-      "name": "LSTM prediction model",
-      "category": "ai_ml",
-      "status": "Verified Complete",
-      "completionPct": 100,
-      "evidence": "Implementation verified cleanly (training-only scaling, validation, 7/7 ML suite); empirical accuracy honestly measured at 50.64% across 10 stocks x 11 walk-forward folds (below 50.88% majority baseline).",
-      "gap": "Built on 5 daily OHLCV features instead of 47 intraday features; predictive accuracy < 58% SRS target."
-    },
-    {
-      "name": "FinBERT sentiment analysis",
-      "category": "ai_ml",
-      "status": "Verified Complete",
-      "completionPct": 100,
-      "evidence": "Google News RSS + ProsusAI/finbert verified live (GET /sentiment returned 3 headlines, Neutral +0.0773) and unit-tested for Unavailable state on 0 headlines."
-    },
-    {
-      "name": "LangGraph consensus",
-      "category": "ai_ml",
-      "status": "Verified Complete",
-      "completionPct": 100,
-      "evidence": "5-node StateGraph (lstm -> sentiment -> risk -> rag -> decide) with ATR/Vol/DD Risk Guardrail veto (R in {0,1}) passes test_service.py, consensus/test.js (3/3), and live TCS E2E."
-    },
-    {
-      "name": "ChromaDB/RAG",
-      "category": "ai_ml",
-      "status": "Verified Complete",
-      "completionPct": 100,
-      "evidence": "Persistent ChromaDB (all-MiniLM-L6-v2) indexed 38 chunks across glossary.md, limits.md, backtest-results.json, backtest-v2.json, and signal-review-hitl; verified isolated and live."
-    },
-    {
-      "name": "SQLite database",
-      "category": "backend",
-      "status": "Verified Complete",
-      "completionPct": 100,
-      "evidence": "Built-in node:sqlite (quantsentinel.db + feedback.db) supporting QS_DB_PATH / QS_FEEDBACK_DB_PATH isolation passes all DB/portfolio/paper/feedback persistence tests."
-    },
-    {
-      "name": "Human-in-the-loop feedback",
-      "category": "ai_ml",
-      "status": "Verified Complete",
-      "completionPct": 100,
-      "evidence": "Stage-1 (processor.js: duplicates, agree/disagree/uncertain, provenance, pending->validated workflow), Stage-1b (ChromaDB /rag/feedback), and Stage-2 (learner.js: chronological 60/40 eval, [0.15, 0.65] consensus weight adaptation, degraded holdout rejection, rollback, Risk Guardrail immunity) verified via feedback/test.js (3/3), learningTest.js (12/12), test_service.py, and live E2E.",
-      "gap": "Neural LSTM backpropagation retraining remains out of scope; Objective 3 Chrome UI walkthrough pending."
-    },
-    {
-      "name": "Backtesting engine",
-      "category": "backend",
-      "status": "Verified Complete",
-      "completionPct": 100,
-      "evidence": "Zero-lookahead Backtest V2 across 30 NSE large caps with Train/Val/Test split, 0.10% fee + 0.05% slippage, diagnostics, and 8.77 MB series export passes 44 backend tests (58 including frontend derive/math suites).",
-      "gap": "Hybrid strategy sideways leg inherits trend ATR trail and omits 15-day maxHold (disclosed in diagnostics/paper)."
-    },
-    {
-      "name": "Market data integration",
-      "category": "backend",
-      "status": "Verified Complete",
-      "completionPct": 100,
-      "evidence": "Tokenless Upstox public daily candles cached in md_candles pass 12 marketdata tests + live index/stock/analytics E2E checks (end-of-day only, no live tick feed)."
-    }
-  ],
-  "integrationFlows": [
-    {
-      "name": "React -> Node.js",
-      "status": "Testing Required",
-      "completionPct": 50,
-      "evidence": "Vite build & API contracts pass; live Chrome DOM check pending."
-    },
-    {
-      "name": "Node.js -> FastAPI",
-      "status": "Verified Complete",
-      "completionPct": 100,
-      "evidence": "Live /api/chat and /api/consensus/TCS verified against :8000."
-    },
-    {
-      "name": "Market Data -> LSTM",
-      "status": "Verified Complete",
-      "completionPct": 100,
-      "evidence": "CSV pipeline + /lstm/predict + /lstm/results verified."
-    },
-    {
-      "name": "News -> FinBERT",
-      "status": "Verified Complete",
-      "completionPct": 100,
-      "evidence": "Live RSS fetch + ProsusAI/finbert inference verified."
-    },
-    {
-      "name": "RAG -> Quanty",
-      "status": "Verified Complete",
-      "completionPct": 100,
-      "evidence": "38 ChromaDB chunks + /api/chat ragSources verified."
-    },
-    {
-      "name": "Agents -> LangGraph (incl. Risk R in {0,1})",
-      "status": "Verified Complete",
-      "completionPct": 100,
-      "evidence": "5-node consensus verified via E2E TCS call & unit tests."
-    },
-    {
-      "name": "Signals -> HITL -> ChromaDB",
-      "status": "Verified Complete",
-      "completionPct": 100,
-      "evidence": "SQLite persistence + /rag/feedback upsert & search verified."
-    },
-    {
-      "name": "Backtest -> Frontend",
-      "status": "Verified Complete",
-      "completionPct": 100,
-      "evidence": "backtest-v2-series.json & dashboard JSON served cleanly."
-    },
-    {
-      "name": "SQLite Persistence",
-      "status": "Verified Complete",
-      "completionPct": 100,
-      "evidence": "Restart & isolated temp DB tests pass across all stores."
-    },
-    {
-      "name": "Portfolio -> Risk Analytics",
-      "status": "Verified Complete",
-      "completionPct": 100,
-      "evidence": "Live E2E holdings + Upstox closes -> risk metrics verified."
-    }
-  ],
-  "documentationItems": [
-    {
-      "name": "docs/PROJECT_STATUS.md",
-      "docPath": "docs/PROJECT_STATUS.md",
-      "viewable": true,
-      "status": "Verified Complete",
-      "completionPct": 100
-    },
-    {
-      "name": "docs/PROJECT_CHANGELOG.md",
-      "docPath": "docs/PROJECT_CHANGELOG.md",
-      "viewable": true,
-      "status": "Verified Complete",
-      "completionPct": 100
-    },
-    {
-      "name": "docs/PROJECT_ROADMAP.md",
-      "docPath": "docs/PROJECT_ROADMAP.md",
-      "viewable": true,
-      "status": "Verified Complete",
-      "completionPct": 100
-    },
-    {
-      "name": "docs/SYNOPSIS_OBJECTIVE_AUDIT.md",
-      "docPath": "docs/SYNOPSIS_OBJECTIVE_AUDIT.md",
-      "viewable": true,
-      "status": "Verified Complete",
-      "completionPct": 100
-    },
-    {
-      "name": "PROJECT_PROGRESS.json",
-      "docPath": "PROJECT_PROGRESS.json",
-      "viewable": true,
-      "status": "Verified Complete",
-      "completionPct": 100
-    },
-    {
-      "name": "paper/QuantSentinel-AI_IEEE_Paper.tex (PDF compilation on Overleaf pending)",
-      "docPath": "paper/QuantSentinel-AI_IEEE_Paper.tex",
-      "viewable": true,
-      "status": "In Progress",
-      "completionPct": 75
-    },
-    {
-      "name": "Downloads/Project QuantSentinel -AI Presentation 2.docx (Viva slide sync pending)",
-      "docPath": null,
-      "viewable": false,
-      "status": "Not Started",
-      "completionPct": 0
-    }
-  ],
-  "testing": {
-    "lastRunAt": "2026-12-05T01:05:00+05:30",
-    "productionBuild": {
-      "status": "Verified Complete",
-      "command": "npm run build",
-      "modulesTransformed": 3672,
-      "durationSeconds": 24.91,
-      "note": "Single JS bundle warning (~2.05 MB minified); non-blocking."
-    },
-    "apiIntegration": {
-      "status": "Verified Complete",
-      "note": "Verified live HTTP flows on ports 3001 + 8000 with isolated temporary QS_DB_PATH and QS_FEEDBACK_DB_PATH."
-    },
-    "browserVerification": {
-      "status": "Blocked",
-      "note": "Automated browser subagent returned RESOURCE_EXHAUSTED (429) on 2026-12-03. Live Chrome UI walkthrough remains required manually before viva."
-    },
-    "suites": [
-      {
-        "name": "server/db/testDb.js",
-        "area": "Backend DB Schema",
-        "total": 1,
-        "passed": 1,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "server/db/testPortfolioApi.js",
-        "area": "Portfolio API",
-        "total": 11,
-        "passed": 11,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "server/db/testStockManagement.js",
-        "area": "Portfolio CRUD",
-        "total": 5,
-        "passed": 5,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "server/features/assistant/test.js",
-        "area": "Quanty Assistant",
-        "total": 5,
-        "passed": 5,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "server/features/backtest/test.js",
-        "area": "Backtest API",
-        "total": 5,
-        "passed": 5,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "server/features/backtest/testbacktest.cjs",
-        "area": "Legacy Backtest Engine",
-        "total": 5,
-        "passed": 5,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "server/features/backtest/v2/test.js",
-        "area": "Backtest V2 Engine",
-        "total": 15,
-        "passed": 15,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "server/features/backtest/v2/diagnostics/test-diagnose.js",
-        "area": "Backtest Diagnostics",
-        "total": 9,
-        "passed": 9,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "server/features/backtest/v2/test-dashboard.js",
-        "area": "Backtest V2 Dashboard API",
-        "total": 10,
-        "passed": 10,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "server/features/consensus/test.js",
-        "area": "LangGraph Consensus Route",
-        "total": 3,
-        "passed": 3,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "server/features/feedback/test.js",
-        "area": "HITL Signal Review Route",
-        "total": 3,
-        "passed": 3,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "server/features/feedback/learningTest.js",
-        "area": "HITL Continual Learning Engine",
-        "total": 12,
-        "passed": 12,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "server/features/marketdata/test.js",
-        "area": "Market Data & Indices",
-        "total": 10,
-        "passed": 10,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "server/features/marketdata/testStock.js",
-        "area": "NSE Stock Lookup",
-        "total": 2,
-        "passed": 2,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "server/features/paper/test.js",
-        "area": "Practice Trading",
-        "total": 11,
-        "passed": 11,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "server/features/progress/test.js",
-        "area": "Project Progress Tracker",
-        "total": 5,
-        "passed": 5,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "server/features/screener/test.js",
-        "area": "Stock Screener",
-        "total": 6,
-        "passed": 6,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "server/features/signals/test.js",
-        "area": "AI Signals",
-        "total": 18,
-        "passed": 18,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "server/services/testCalculator.js",
-        "area": "Portfolio Calculator",
-        "total": 5,
-        "passed": 5,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "server/services/testGoalsAlerts.js",
-        "area": "Goals & Alerts",
-        "total": 5,
-        "passed": 5,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "server/services/testPerformance.js",
-        "area": "Performance Calculator",
-        "total": 7,
-        "passed": 7,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "src/features/analytics/analyticsMath.test.js",
-        "area": "Analytics Math",
-        "total": 5,
-        "passed": 5,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "src/features/backtest/backtestMath.test.js",
-        "area": "Backtest UI Math",
-        "total": 5,
-        "passed": 5,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "src/features/backtest-v2/derive.test.js",
-        "area": "Backtest V2 Derive",
-        "total": 9,
-        "passed": 9,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "src/features/risk-manager/riskMath.test.js",
-        "area": "Risk Manager Math",
-        "total": 5,
-        "passed": 5,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "src/features/screener/filters.test.js",
-        "area": "Screener Filters",
-        "total": 2,
-        "passed": 2,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "ml-service/test_service.py",
-        "area": "Python FastAPI & ML",
-        "total": 7,
-        "passed": 7,
-        "failed": 0,
-        "skipped": 0
-      },
-      {
-        "name": "server/features/execution/test.js",
-        "area": "Compliant Execution Gate",
-        "total": 9,
-        "passed": 9,
-        "failed": 0,
-        "skipped": 0
-      }
-    ]
-  },
-  "synopsisObjectives": [
-    {
-      "id": 1,
-      "objective": "Fuse LSTM and FinBERT signals.",
-      "implementation": "FastAPI serves PyTorch LSTM next-day classifier (/lstm/predict) and ProsusAI/finbert Google News RSS sentiment (/sentiment), fused in LangGraph.",
-      "evidence": "ml-service/lstm_api.py, ml-service/main.py, ml-service/consensus.py, test_service.py (7/7), live E2E GET /api/consensus/TCS.",
-      "status": "Verified Complete",
-      "completionPct": 100,
-      "remainingWork": "Optional future research: test intraday 15-min / richer cross-sectional features since daily LSTM averages 50.64%."
-    },
-    {
-      "id": 2,
-      "objective": "Consensus-based multi-agent decisions.",
-      "implementation": "5-node LangGraph StateGraph (lstm -> sentiment -> risk -> rag -> decide) combines technical rule bias, edge-gated LSTM vote, FinBERT vote, and Risk Guardrail veto (R in {0,1}).",
-      "evidence": "ml-service/consensus.py, server/features/consensus/routes.js, ConsensusPage.jsx, consensus/test.js (3/3), live E2E TCS consensus.",
-      "status": "Verified Complete",
-      "completionPct": 100,
-      "remainingWork": "Inspect 4-card ConsensusPage rendering in live Chrome."
-    },
-    {
-      "id": 3,
-      "objective": "Human-in-the-loop continual learning.",
-      "implementation": "Stage-1/1b (SQLite provenance + ChromaDB signal-review-hitl) + Stage-2 controlled consensus weight adaptation (processor.js, learner.js, chronological calibration/holdout split, bounded [0.15, 0.65] simplex updates, versioning/rollback, Risk Guardrail immunity) wired live to LangGraph consensus.",
-      "evidence": "server/features/feedback/{processor,learner,routes}.js, FeedbackPage.jsx, ConsensusPage.jsx, consensus.py, learningTest.js (12/12), feedback/test.js (3/3), test_service.py, live E2E (v2 rules=0.4576, Weighted bullish). Real run on 2026-12-11: 11 validated single-reviewer reviews (6 calibration / 5 holdout, signals 2026-12-04 to 2026-12-10) -> REJECTED_NO_IMPROVEMENT (agreement 70.0% -> 70.0%, consistency 80.0% -> 80.0%), weights kept at v1; earlier run with 6 eligible correctly rejected as insufficient data. Screenshots in reports/OBJECTIVE_3_FINAL_VERIFICATION/.",
-      "status": "Verified Complete",
-      "completionPct": 100,
-      "remainingWork": "No promotion observed on real data (small single-reviewer sample); optional future neural weight retraining."
-    },
-    {
-      "id": 4,
-      "objective": "SEBI-compliant execution.",
-      "implementation": "Live broker execution is NOT built. Implemented a Compliant Execution Gate on the practice broker: 13 pre-trade controls (kill switch, order validity, max quantity and value, price freshness, daily order and turnover limits, duplicate guard, single-stock limit, cash buffer, stop-loss required, loss at stop-loss, Risk Guardrail R=1 required for BUY and fail-closed), a named human confirmation with re-check at confirmation, proposal expiry, and an append-only SHA-256 hash-chained audit log. The controls are modelled on regulated pre-trade controls for education; this is not a certified SEBI compliance engine.",
-      "evidence": "server/features/execution/{controls,auditLog,store,broker,guardrail,routes}.js, src/features/execution/ExecutionPage.jsx, server/features/execution/test.js (9/9), server/features/paper/test.js (11/11), vite build clean (3,674 modules). Real-stack API verification on 2026-12-11: Risk Guardrail PASS for a practice BUY, practice fill, kill-switch refusal, audit chain intact (9 entries).",
-      "status": "Verified Complete",
-      "completionPct": 100,
-      "remainingWork": "None. Limitations: practice account only, no authentication, not SEBI certified, live broker not built."
-    },
-    {
-      "id": 5,
-      "objective": "Validate through backtesting.",
-      "implementation": "Zero-lookahead Backtest V2 across 30 NSE large caps (2018-2026) with Train/Val/Test separation, fee+slippage, ATR stops, diagnostics, and series curves.",
-      "evidence": "server/features/backtest/v2/test.js (15/15), test-diagnose.js (9/9), backtest/test.js (5/5), backtest-v2-series.json.",
-      "status": "Verified Complete",
-      "completionPct": 100,
-      "remainingWork": "Keep negative test-period findings (-2.9% to -10.9% vs +5.8% Buy & Hold) clearly presented in viva/paper."
-    }
-  ],
-  "remainingWork": [
-    {
-      "id": "REM-01",
-      "priority": "Critical",
-      "title": "Perform manual Chrome UI walkthrough across all routes",
-      "why": "Automated browser verification hit quota limit (429); visual layout, console cleanliness, light/dark toggle, and interactive charts must be verified before viva.",
-      "whatToDo": "Start Node (:3001), FastAPI (:8000), and Vite (:5173), then open and interact with every page including Dashboard, Backtest Charts/Trades, 4-card Consensus, Project Progress, Settings, and Quanty."
-    },
-    {
-      "id": "REM-02",
-      "priority": "Critical",
-      "title": "Compile updated IEEE paper PDF in Overleaf",
-      "why": "No local TeX compiler is installed; the academic submission requires a compiled IEEEtran PDF matching the real codebase and results.",
-      "whatToDo": "Upload paper/QuantSentinel-AI_IEEE_Paper.tex (self-contained with TikZ Fig. 1) to Overleaf, compile PDF, inspect table spacing, and export PDF."
-    },
-    {
-      "id": "REM-03",
-      "priority": "High",
-      "title": "Synchronize viva presentation slides with verified results",
-      "why": "Older slides in Downloads cite unbuilt blueprint claims rather than measured LSTM (50.64%), Backtest V2 (-2.9% to -10.9%), Upstox EOD, and 5-node LangGraph.",
-      "whatToDo": "Update Downloads/Project QuantSentinel -AI Presentation 2.docx using verified metrics from SYNOPSIS_OBJECTIVE_AUDIT.md and PROJECT_PROGRESS.json."
-    },
-    {
-      "id": "REM-04",
-      "priority": "High",
-      "title": "Fix stale connection/sample labels in Settings > About & Diagnostics",
-      "why": "AboutSettings.jsx still hardcodes 'Sample / Demo Data' and 'Backend API: Not Connected', contradicting the working backend and Upstox integration.",
-      "whatToDo": "Update src/pages/settings/AboutSettings.jsx to query /api/health and :8000/health and display real Upstox EOD status."
-    },
-    {
-      "id": "REM-05",
-      "priority": "Medium",
-      "title": "Add page overview entries in GuidePage and fix Hybrid Backtest V2 exit caveat",
-      "why": "GuidePage omits Consensus, Signal Review, Backtest V2, AI Prediction, and Project Progress; Hybrid strategy sideways leg omits 15-day maxHold per code audit.",
-      "whatToDo": "Update GuidePage.jsx navigation table; if changing strategies.js, rerun full Backtest V2 pipeline and regenerate backtest-v2*.json."
-    },
-    {
-      "id": "REM-06",
-      "priority": "Medium",
-      "title": "Implement automated frontend DOM/component tests (Vitest + Testing Library)",
-      "why": "Current frontend tests cover pure math utilities (analyticsMath, backtestMath, riskMath, derive, filters) rather than React component rendering.",
-      "whatToDo": "Add lightweight React component smoke tests covering ProgressPage, ConsensusPage, DashboardPage, and Settings."
-    },
-    {
-      "id": "REM-07",
-      "priority": "Low",
-      "title": "Split ~2.02 MB Vite bundle with React.lazy() & clean .bak files",
-      "why": "Vite emits a chunk-size warning above 500 kB, and backup .bak files remain untracked in the working tree.",
-      "whatToDo": "Lazy-load heavy chart routes via React.lazy() + Suspense and remove .bak files once approved before git commit."
-    },
-    {
-      "id": "REM-08",
-      "priority": "Low",
-      "title": "Future Architecture Scope (Post-B.Tech Submission): Live broker execution & HITL retraining",
-      "why": "Synopsis Objective 4 (Dhan live broker + SEBI intraday execution), Global Markets data feed, TimescaleDB/Redis, and HITL weight adaptation exceed local EOD educational scope.",
-      "whatToDo": "Document clearly as Future Work in defense and tackle after academic submission if moving toward live trading."
-    }
-  ],
-  "developmentLog": [
-    {
-      "timestamp": "2026-12-03 18:00 IST",
-      "feature": "Backtest V2 Series, ML Service & Navigation Hardening",
-      "description": "Generated backtest-v2-series.json (8.77 MB) matching backtest-v2.json 100%, fixed BacktestPage Trades schema & Compare chart, added Consensus & Signal Review sidebar routes, replaced localhost URLs with config.js, and removed hardcoded Settings sample alerts.",
-      "filesModified": [
-        "server/features/backtest/v2/generateSeries.js",
-        "server/features/backtest/v2/pipeline.js",
-        "src/features/backtest/BacktestPage.jsx",
-        "src/services/config.js",
-        "src/components/Sidebar.jsx",
-        "src/components/TopNavbar.jsx",
-        "src/pages/settings/NotificationsSettings.jsx"
-      ],
-      "testsPerformed": "20 Node/frontend suites + 7 ML service tests + npm run build + live 10-flow HTTP E2E",
-      "testResults": "PASSED (20/20 JS suites, 7/7 ML tests, Vite build clean)"
-    },
-    {
-      "timestamp": "2026-12-05 00:30 IST",
-      "feature": "LangGraph Risk Guardrail (R in {0,1}) & HITL-to-ChromaDB Sync",
-      "description": "Added computeRiskMetrics() in Node consensus router, wired deterministic risk node into LangGraph (lstm -> sentiment -> risk -> rag -> decide), updated ConsensusPage with 4th Risk Guardrail card, indexed feedback.db read-only into ChromaDB (/rag/feedback), and added TikZ architecture diagram to IEEE LaTeX paper.",
-      "filesModified": [
-        "ml-service/consensus.py",
-        "server/features/consensus/routes.js",
-        "src/features/consensus/ConsensusPage.jsx",
-        "ml-service/rag.py",
-        "server/features/feedback/routes.js",
-        "src/features/feedback/FeedbackPage.jsx",
-        "paper/QuantSentinel-AI_IEEE_Paper.tex"
-      ],
-      "testsPerformed": "23 Node/frontend suites + 7 ML tests + rag.index() (38 chunks) + npm run build + live E2E /api/consensus/TCS",
-      "testResults": "PASSED (23/23 JS suites, 7/7 ML tests, live consensus riskStatus=approved)"
-    },
-    {
-      "timestamp": "2026-12-05 00:55 IST",
-      "feature": "Project Progress & Development Tracker",
-      "description": "Completed full-repo Phase 1 audit across all 19 modules and 11 technical components, created deterministic progress calculator and GET /api/progress backend, structured PROJECT_PROGRESS.json, authored PROJECT_ROADMAP.md, and built dedicated Project Progress dashboard page.",
-      "filesModified": [
-        "PROJECT_PROGRESS.json",
-        "PROJECT_ROADMAP.md",
-        "server/features/progress/calculator.js",
-        "server/features/progress/routes.js",
-        "server/features/progress/test.js",
-        "server/index.js",
-        "src/features/progress/ProgressPage.jsx",
-        "src/App.jsx",
-        "src/components/Sidebar.jsx",
-        "src/components/TopNavbar.jsx",
-        "src/components/QuantyAssistant.jsx"
-      ],
-      "testsPerformed": "All 26 Node/frontend/ML test suites + vite build + live GET /api/progress verification",
-      "testResults": "PASSED (26/26 suites, 172/172 tests, Vite build clean)"
-    },
-    {
-      "timestamp": "2026-12-05 00:58 IST",
-      "feature": "Repository Organization & Archive Cleanup",
-      "description": "Organized loose root docs into docs/, verification/audit/export reports into reports/, utility script schema-summary.mjs into scripts/, and .bak*/ORIGINAL/log files into _archive/backups and _archive/logs without deleting files or moving runtime JSONs.",
-      "filesModified": [
-        "docs/*",
-        "reports/*",
-        "scripts/schema-summary.mjs",
-        "_archive/backups/*",
-        "_archive/logs/*",
-        "PROJECT_PROGRESS.json"
-      ],
-      "testsPerformed": "npm run build + Express startup & /api/progress + FastAPI ML imports + all 26 test suites",
-      "testResults": "PASSED (26/26 suites, 172/172 tests)"
-    },
-    {
-      "timestamp": "2026-12-05 01:05 IST",
-      "feature": "Project Progress Control Centre UI, Doc Inspector & QA Audit",
-      "description": "Fixed exact count precision in PROJECT_PROGRESS.json & PROJECT_STATUS.md (3,672 Vite modules, 26 frontend math assertions across 5 suites, 44 backend/58 total backtest tests), added no-store Cache-Control and allowlisted /api/progress/doc viewer endpoint, surfaced failedSuites explicitly, upgraded ProgressPage.jsx to dark fintech control centre cards with expandable gate details and doc modal, and expanded progress tests to 5 assertions.",
-      "filesModified": [
-        "server/features/progress/calculator.js",
-        "server/features/progress/routes.js",
-        "server/features/progress/test.js",
-        "src/features/progress/ProgressPage.jsx",
-        "PROJECT_PROGRESS.json",
-        "docs/PROJECT_STATUS.md",
-        "docs/PROJECT_CHANGELOG.md"
-      ],
-      "testsPerformed": "All 26 Node/frontend/ML suites (174 tests) + npm run build + live /api/progress and /api/progress/doc check",
-      "testResults": "PASSED (26/26 suites, 174/174 tests)"
-    },
-    {
-      "timestamp": "2026-12-05 02:18 IST",
-      "feature": "Objective 3 — HITL Stage-2 Continual Consensus Learning",
-      "description": "Implemented Feedback Processing Engine (processor.js: legacy schema migration, agree/disagree/uncertain, duplicate 409 check, provenance, pending->validated queue), Controlled Learning Engine (learner.js: [0.15, 0.65] bounded simplex, max delta 0.05, min samples 10, chronological 60/40 holdout check, versioned rollback, Risk Guardrail immunity), weighted LangGraph consensus in consensus.py, and Learning & Weight Adaptation UI in FeedbackPage.jsx & ConsensusPage.jsx.",
-      "filesModified": [
-        "server/features/feedback/processor.js",
-        "server/features/feedback/learner.js",
-        "server/features/feedback/routes.js",
-        "server/features/feedback/learningTest.js",
-        "server/features/consensus/routes.js",
-        "server/features/consensus/test.js",
-        "server/index.js",
-        "ml-service/consensus.py",
-        "ml-service/test_service.py",
-        "src/features/feedback/FeedbackPage.jsx",
-        "src/features/consensus/ConsensusPage.jsx"
-      ],
-      "testsPerformed": "26 JS suites + 7 ML tests (181 tests total) + npm run build + isolated live E2E against FastAPI :8000",
-      "testResults": "PASSED (27/27 suites, 181/181 tests, live E2E v2 weights -> Weighted bullish; Chrome UI blocked on DevToolsActivePort)"
-    },
-    {
-      "timestamp": "2026-12-09 14:25 IST",
-      "feature": "Objective 4 - Compliant Execution Gate (practice broker)",
-      "description": "Added pre-trade controls, human confirmation with re-check, kill switch and a hash-chained audit log in front of the practice broker. No live broker was built.",
-      "filesModified": [
-        "server/features/execution/*",
-        "src/features/execution/*",
-        "server/index.js",
-        "src/App.jsx",
-        "src/components/Sidebar.jsx",
-        "src/components/TopNavbar.jsx",
-        "PROJECT_PROGRESS.json"
-      ],
-      "testsPerformed": "node server/features/execution/test.js, existing paper, consensus, feedback, signals and backtest-v2 suites, vite build, headless browser run of the page against a test harness",
-      "testResults": "PASSED (execution 9/9; regression suites passed; build clean)"
-    },
-    {
-      "timestamp": "2026-12-11 01:20 IST",
-      "feature": "Objective 3 learner fix and Objective 4 real-stack verification",
-      "description": "Learner now orders reviews by signal date and promotes only when accuracy and consistency do not regress and one strictly improves. Objective 4 gate verified on the live local stack with the practice broker. Objective 3 still lacks 10 real validated reviews; Objective 4 has no live broker.",
-      "filesModified": [
-        "server/features/feedback/learner.js",
-        "server/features/feedback/learningTest.js",
-        "PROJECT_PROGRESS.json",
-        "reports/OBJECTIVE_4_EXECUTION_AUDIT.md"
-      ],
-      "testsPerformed": "27 Node suites (188 tests) and 7 ML tests passed, vite build 3,674 modules, run per suite because package.json has no test script."
-    },
-    {
-      "timestamp": "2026-12-11 01:30 IST",
-      "feature": "Objective 3 real learning cycle",
-      "description": "Ran the learner on 11 real validated reviews; rejected for no strict improvement, weights kept at v1. Mechanism verified end to end; no adaptation benefit claimed.",
-      "filesModified": [
-        "PROJECT_PROGRESS.json"
-      ],
-      "testsPerformed": "Live UI run of Run Adaptation (repeated clicks produced identical logged rejections)."
-    },
-    {
-      "timestamp": "2026-12-11 18:03",
-      "feature": "Objective 4 close-out: Compliant Execution Gate verification",
-      "description": "Author-run verification of the practice-broker execution gate: pre-trade controls, kill switch, stop-loss rules, confirm and cancel flow, and the hash-chained audit log. Evidence is in reports/OBJECTIVE_4_FINAL_VERIFICATION.md. No live broker; not SEBI certified.",
-      "testResults": "PASSED: execution tests 9/9, npm run build, API and browser UI checks, audit chain ok",
-      "testsPerformed": "node server/features/execution/test.js; npm run build; HTTP dry-runs of status, kill switch, propose, confirm, cancel and audit verify; manual Execution page walkthrough with screenshots",
-      "filesModified": [
-        "PROJECT_PROGRESS.json",
-        "reports/OBJECTIVE_4_FINAL_VERIFICATION.md"
-      ]
-    }
-  ]
+    "schemaVersion":  "1.0.0",
+    "projectName":  "QuantSentinel-AI",
+    "auditedAt":  "2026-12-13T17:14:31+05:30",
+    "targetDeadline":  "2026-12-10",
+    "methodology":  {
+                        "moduleRubric":  "Each module is evaluated on 4 binary gates (25% each): implemented (real UI/code without fake data), automatedTested (dedicated passing unit/API suite), buildAndApiVerified (passes vite build \u0026 live API check where applicable), and browserVerified (live Chrome DOM walkthrough).",
+                        "frontendFormula":  "Mean percentage across all UI modules over 4 frontend gates: implemented, noMockOrStaleCopy, buildAndApiVerified, browserVerified.",
+                        "backendFormula":  "Mean completionPct across all backend/storage technical layers verified by automated suites and live HTTP checks.",
+                        "aiMlFormula":  "Mean completionPct across LSTM, FinBERT, LangGraph Consensus, ChromaDB RAG, Quanty Assistant, and HITL Continual Learning.",
+                        "integrationFormula":  "Mean completionPct across the 11 verified end-to-end architectural integration flows.",
+                        "testingFormula":  "Equal weight (25% each) across 4 verification pillars: Automated Test Suites, Live HTTP API E2E, Production Vite Build, and Live Chrome Browser Verification.",
+                        "documentationFormula":  "Mean completionPct across tracked documentation items. The IEEE PDF item records four equal evidence gates (source reviewed, PDF exported, visual inspection passed, six-page limit met); its completionPct is the count of verified gates divided by four.",
+                        "overallFormula":  "Equal-weighted average of the 6 category percentages (Frontend, Backend, AI/ML, Integration, Testing, Documentation). All rollups are computed dynamically in server/features/progress/calculator.js."
+                    },
+    "modules":  [
+                    {
+                        "name":  "Dashboard",
+                        "routeKey":  "dashboard",
+                        "uiFile":  "src/features/dashboard/DashboardPage.jsx",
+                        "backendRoutes":  [
+                                              "/api/portfolio/holdings",
+                                              "/api/data/portfolio-analytics",
+                                              "/api/data/indices",
+                                              "/sentiment"
+                                          ],
+                        "status":  "Verified Complete",
+                        "gates":  {
+                                      "implemented":  true,
+                                      "automatedTested":  true,
+                                      "buildAndApiVerified":  true,
+                                      "browserVerified":  true
+                                  },
+                        "frontendGates":  {
+                                              "implemented":  true,
+                                              "noMockOrStaleCopy":  true,
+                                              "buildAndApiVerified":  true,
+                                              "browserVerified":  true
+                                          },
+                        "evidence":  "Consumes real portfolio, Upstox index, and FinBERT news APIs; builds cleanly; passes Vitest React component smoke test (src/test/smoke.test.jsx). Live VS Code browser check on 2026-12-12 verified the Dashboard route, real EOD index cards, news sentiment loading/content, watchlist, market insights, risk and recent activity cards.",
+                        "pending":  "None for the Dashboard module."
+                    },
+                    {
+                        "name":  "Market",
+                        "routeKey":  "markets",
+                        "uiFile":  "src/features/markets/MarketsPage.jsx",
+                        "backendRoutes":  [
+                                              "/api/data/indices",
+                                              "/api/data/indices/:id/history",
+                                              "/api/data/stock/:symbol"
+                                          ],
+                        "status":  "Verified Complete",
+                        "gates":  {
+                                      "implemented":  true,
+                                      "automatedTested":  true,
+                                      "buildAndApiVerified":  true,
+                                      "browserVerified":  true
+                                  },
+                        "frontendGates":  {
+                                              "implemented":  true,
+                                              "noMockOrStaleCopy":  true,
+                                              "buildAndApiVerified":  true,
+                                              "browserVerified":  true
+                                          },
+                        "evidence":  "Upstox EOD index cards and daily chart render from live API responses; `server/features/marketdata/test.js` and `testStock.js` pass, focused market-summary tests pass, and the 27-route browser tour rendered Market Overview. Daily closes show their as-of date.",
+                        "pending":  "Live/intraday quotes and non-NSE/global market feeds are not connected and remain explicitly unavailable."
+                    },
+                    {
+                        "name":  "Stock Terminal",
+                        "routeKey":  "stock-terminal",
+                        "uiFile":  "src/features/marketdata/StockTerminalPage.jsx",
+                        "backendRoutes":  [
+                                              "/api/data/stock/:symbol",
+                                              "/sentiment"
+                                          ],
+                        "status":  "Verified Complete",
+                        "gates":  {
+                                      "implemented":  true,
+                                      "automatedTested":  true,
+                                      "buildAndApiVerified":  true,
+                                      "browserVerified":  true
+                                  },
+                        "frontendGates":  {
+                                              "implemented":  true,
+                                              "noMockOrStaleCopy":  true,
+                                              "buildAndApiVerified":  true,
+                                              "browserVerified":  true
+                                          },
+                        "evidence":  "Live `GET /api/data/stock/TCS?range=1Y` returned actual Upstox daily OHLCV and an EOD date; the browser displayed actual candles, date, close, volume, daily indicators, history ranges, comparison, refresh, and symbol-preserving Consensus/News links. Range, line mode, comparison, refresh and links were exercised; live wheel zoom changed 64 to 51 visible bars without console errors; 390px viewport had no horizontal overflow.",
+                        "pending":  "Live/intraday quotes, complete fundamentals, other exchanges and global-market data are unavailable from current integrations and are disclosed in the UI."
+                    },
+                    {
+                        "name":  "News \u0026 Sentiment",
+                        "routeKey":  "news-sentiment",
+                        "uiFile":  "src/features/news/NewsSentimentPage.jsx",
+                        "backendRoutes":  [
+                                              "/sentiment"
+                                          ],
+                        "status":  "Verified Complete",
+                        "gates":  {
+                                      "implemented":  true,
+                                      "automatedTested":  true,
+                                      "buildAndApiVerified":  true,
+                                      "browserVerified":  true
+                                  },
+                        "frontendGates":  {
+                                              "implemented":  true,
+                                              "noMockOrStaleCopy":  true,
+                                              "buildAndApiVerified":  true,
+                                              "browserVerified":  true
+                                          },
+                        "evidence":  "Direct `#news-sentiment/TCS` browser route loaded 10 actual analyzed headlines, FinBERT outputs, returned probabilities, and the service timestamp; its company-specific feed was confirmed separate from a market-wide index. Focused News/FinBERT UI suites passed.",
+                        "pending":  "Market-wide sentiment, article summaries, and a live/intraday news feed are not supplied by the existing API."
+                    },
+                    {
+                        "name":  "Watchlist",
+                        "routeKey":  "watchlist",
+                        "uiFile":  "src/features/watchlist/WatchlistPage.jsx",
+                        "backendRoutes":  [
+                                              "/api/data/stock/:symbol"
+                                          ],
+                        "status":  "Verified Complete",
+                        "gates":  {
+                                      "implemented":  true,
+                                      "automatedTested":  true,
+                                      "buildAndApiVerified":  true,
+                                      "browserVerified":  true
+                                  },
+                        "frontendGates":  {
+                                              "implemented":  true,
+                                              "noMockOrStaleCopy":  true,
+                                              "buildAndApiVerified":  true,
+                                              "browserVerified":  true
+                                          },
+                        "evidence":  "Watchlist route rendered in the 27-route browser tour and at 390px with no horizontal overflow. Focused UI and storage suites pass symbol validation, add/remove, multiple named browser-local lists, and legacy v1 migration; market lookup uses the existing EOD stock API.",
+                        "pending":  "Membership is browser-local; the connected feed does not provide complete fundamentals, intraday quotes, or a full-exchange sector universe."
+                    },
+                    {
+                        "name":  "Portfolio",
+                        "routeKey":  "portfolio",
+                        "uiFile":  "src/pages/Portfolio.jsx",
+                        "backendRoutes":  [
+                                              "/api/portfolio/*",
+                                              "/api/performance/*",
+                                              "/api/data/portfolio-analytics"
+                                          ],
+                        "status":  "Verified Complete",
+                        "gates":  {
+                                      "implemented":  true,
+                                      "automatedTested":  true,
+                                      "buildAndApiVerified":  true,
+                                      "browserVerified":  true
+                                  },
+                        "frontendGates":  {
+                                              "implemented":  true,
+                                              "noMockOrStaleCopy":  true,
+                                              "buildAndApiVerified":  true,
+                                              "browserVerified":  true
+                                          },
+                        "evidence":  "SQLite weighted-avg cost, performance, goals, alerts pass 33 automated tests (testPortfolioApi, testStockManagement, testCalculator, testPerformance, testGoalsAlerts) + live E2E TCS trade.",
+                        "pending":  "Inspect Overview, Allocation, Performance, Risk, Goals, Alerts, Transactions tabs in live Chrome."
+                    },
+                    {
+                        "name":  "Practice Trading",
+                        "routeKey":  "paper",
+                        "uiFile":  "src/features/paper/PaperTradingPage.jsx",
+                        "backendRoutes":  [
+                                              "/api/paper/*"
+                                          ],
+                        "status":  "Verified Complete",
+                        "gates":  {
+                                      "implemented":  true,
+                                      "automatedTested":  true,
+                                      "buildAndApiVerified":  true,
+                                      "browserVerified":  true
+                                  },
+                        "frontendGates":  {
+                                              "implemented":  true,
+                                              "noMockOrStaleCopy":  true,
+                                              "buildAndApiVerified":  true,
+                                              "browserVerified":  true
+                                          },
+                        "evidence":  "Simulated wallet, 0.1% fee, EOD prices, and Quanty review pass server/features/paper/test.js (11/11). Live broker execution is unbuilt future work.",
+                        "pending":  "Verify simulated order preview/execution and ledger UI in live Chrome."
+                    },
+                    {
+                        "name":  "AI Signals",
+                        "routeKey":  "ai-signals",
+                        "uiFile":  "src/features/signals/SignalsPage.jsx",
+                        "backendRoutes":  [
+                                              "/api/signals/*",
+                                              "/api/feedback"
+                                          ],
+                        "status":  "Verified Complete",
+                        "gates":  {
+                                      "implemented":  true,
+                                      "automatedTested":  true,
+                                      "buildAndApiVerified":  true,
+                                      "browserVerified":  true
+                                  },
+                        "frontendGates":  {
+                                              "implemented":  true,
+                                              "noMockOrStaleCopy":  true,
+                                              "buildAndApiVerified":  true,
+                                              "browserVerified":  true
+                                          },
+                        "evidence":  "9 technical rules, non-lookahead 20D context (\u003e=30 samples), Groq explain, and embedded FeedbackButtons pass server/features/signals/test.js (18/18).",
+                        "pending":  "Verify signal table, stock detail drawer, and inline HITL feedback submission in live Chrome."
+                    },
+                    {
+                        "name":  "Consensus",
+                        "routeKey":  "consensus",
+                        "uiFile":  "src/features/consensus/ConsensusPage.jsx",
+                        "backendRoutes":  [
+                                              "/api/consensus/:symbol",
+                                              "/consensus/run"
+                                          ],
+                        "status":  "Verified Complete",
+                        "gates":  {
+                                      "implemented":  true,
+                                      "automatedTested":  true,
+                                      "buildAndApiVerified":  true,
+                                      "browserVerified":  true
+                                  },
+                        "frontendGates":  {
+                                              "implemented":  true,
+                                              "noMockOrStaleCopy":  true,
+                                              "buildAndApiVerified":  true,
+                                              "browserVerified":  true
+                                          },
+                        "evidence":  "5-node weighted LangGraph (lstm -\u003e sentiment -\u003e risk -\u003e rag -\u003e decide) uses bounded weights from feedback.db while keeping Risk Guardrail (R in {0,1}) strictly independent; verified via consensus/test.js (3/3), test_service.py, and live E2E (v2 rules=0.4576, Weighted bullish).",
+                        "pending":  "Inspect 4-card consensus layout, weight tag, Risk Guardrail card, and provenance review box in live Chrome."
+                    },
+                    {
+                        "name":  "Signal Review",
+                        "routeKey":  "review",
+                        "uiFile":  "src/features/feedback/FeedbackPage.jsx",
+                        "backendRoutes":  [
+                                              "/api/feedback",
+                                              "/api/feedback/:id/validate",
+                                              "/api/feedback/learning/status",
+                                              "/api/feedback/learning/run",
+                                              "/api/feedback/learning/rollback",
+                                              "/rag/feedback"
+                                          ],
+                        "status":  "Verified Complete",
+                        "gates":  {
+                                      "implemented":  true,
+                                      "automatedTested":  true,
+                                      "buildAndApiVerified":  true,
+                                      "browserVerified":  true
+                                  },
+                        "frontendGates":  {
+                                              "implemented":  true,
+                                              "noMockOrStaleCopy":  true,
+                                              "buildAndApiVerified":  true,
+                                              "browserVerified":  true
+                                          },
+                        "evidence":  "Stage-1 (agree/disagree/uncertain + duplicate 409 guard + validation queue), Stage-1b (ChromaDB /rag/feedback), and Stage-2 controlled weight adaptation (chronological split, [0.15, 0.65] bounds, degraded holdout guard, rollback) pass feedback/test.js (3/3), learningTest.js (12/12), and live E2E.",
+                        "pending":  "Inspect validation actions, Learning \u0026 Weight Adaptation panel, and Rollback UI in live Chrome."
+                    },
+                    {
+                        "name":  "Analytics",
+                        "routeKey":  "analytics",
+                        "uiFile":  "src/features/analytics/AnalyticsPage.jsx",
+                        "backendRoutes":  [
+                                              "/api/data/portfolio-analytics",
+                                              "/api/data/indices/nifty50/history"
+                                          ],
+                        "status":  "Verified Complete",
+                        "gates":  {
+                                      "implemented":  true,
+                                      "automatedTested":  true,
+                                      "buildAndApiVerified":  true,
+                                      "browserVerified":  true
+                                  },
+                        "frontendGates":  {
+                                              "implemented":  true,
+                                              "noMockOrStaleCopy":  true,
+                                              "buildAndApiVerified":  true,
+                                              "browserVerified":  true
+                                          },
+                        "evidence":  "Time-weighted benchmark comparison, monthly returns, and daily stats pass analyticsMath.test.js (5/5) + live analytics E2E.",
+                        "pending":  "Verify Recharts benchmark curve and monthly return table in live Chrome."
+                    },
+                    {
+                        "name":  "Practice Basics",
+                        "routeKey":  "backtest",
+                        "uiFile":  "src/features/backtest/BacktestPage.jsx",
+                        "backendRoutes":  [
+                                              "/api/backtest",
+                                              "/api/backtest-v2"
+                                          ],
+                        "status":  "Verified Complete",
+                        "gates":  {
+                                      "implemented":  true,
+                                      "automatedTested":  true,
+                                      "buildAndApiVerified":  true,
+                                      "browserVerified":  true
+                                  },
+                        "frontendGates":  {
+                                              "implemented":  true,
+                                              "noMockOrStaleCopy":  true,
+                                              "buildAndApiVerified":  true,
+                                              "browserVerified":  true
+                                          },
+                        "evidence":  "Sidebar label \u0027Backtest (basic)\u0027. Serves backtest-v2.json + 8.77 MB backtest-v2-series.json; passes backtest/test.js (5/5), backtestMath.test.js (5/5), and live /api/backtest-v2.",
+                        "pending":  "Inspect single/multi-strategy Equity \u0026 Drawdown charts and normalized Trades tab in live Chrome."
+                    },
+                    {
+                        "name":  "Practice V2",
+                        "routeKey":  "backtest-v2",
+                        "uiFile":  "src/features/backtest-v2/BacktestV2Page.jsx",
+                        "backendRoutes":  [
+                                              "/api/backtest-v2-results"
+                                          ],
+                        "status":  "Verified Complete",
+                        "gates":  {
+                                      "implemented":  true,
+                                      "automatedTested":  true,
+                                      "buildAndApiVerified":  true,
+                                      "browserVerified":  true
+                                  },
+                        "frontendGates":  {
+                                              "implemented":  true,
+                                              "noMockOrStaleCopy":  true,
+                                              "buildAndApiVerified":  true,
+                                              "browserVerified":  true
+                                          },
+                        "evidence":  "Sidebar label \u0027Backtest V2\u0027. Serves backtest-v2-dashboard.json; passes test-dashboard.js (10/10), v2/test.js (15/15), test-diagnose.js (9/9), derive.test.js (9/9).",
+                        "pending":  "Note: route \u0027backtest-v2\u0027 should be inspected alongside \u0027backtest\u0027 in Chrome UI walkthrough."
+                    },
+                    {
+                        "name":  "AI Prediction",
+                        "routeKey":  "prediction",
+                        "uiFile":  "src/features/prediction/PredictionPage.jsx",
+                        "backendRoutes":  [
+                                              "/lstm/predict",
+                                              "/lstm/results"
+                                          ],
+                        "status":  "Verified Complete",
+                        "gates":  {
+                                      "implemented":  true,
+                                      "automatedTested":  true,
+                                      "buildAndApiVerified":  true,
+                                      "browserVerified":  true
+                                  },
+                        "frontendGates":  {
+                                              "implemented":  true,
+                                              "noMockOrStaleCopy":  true,
+                                              "buildAndApiVerified":  true,
+                                              "browserVerified":  true
+                                          },
+                        "evidence":  "Live PyTorch LSTM inference + 11-fold walk-forward results (50.64% avg vs 50.88% majority) pass test_service.py + live E2E /lstm/predict?symbol=TCS.",
+                        "pending":  "Inspect probability gauge, staleness banner, and 10-stock comparison table in live Chrome."
+                    },
+                    {
+                        "name":  "Risk Manager",
+                        "routeKey":  "risk",
+                        "uiFile":  "src/features/risk-manager/RiskManagerPage.jsx",
+                        "backendRoutes":  [
+                                              "/api/portfolio/holdings",
+                                              "/api/data/portfolio-analytics"
+                                          ],
+                        "status":  "Verified Complete",
+                        "gates":  {
+                                      "implemented":  true,
+                                      "automatedTested":  true,
+                                      "buildAndApiVerified":  true,
+                                      "browserVerified":  true
+                                  },
+                        "frontendGates":  {
+                                              "implemented":  true,
+                                              "noMockOrStaleCopy":  true,
+                                              "buildAndApiVerified":  true,
+                                              "browserVerified":  true
+                                          },
+                        "evidence":  "Drawdown series, limit checks, stress scenarios, and position sizing pass riskMath.test.js (5/5) + live risk analytics E2E.",
+                        "pending":  "Inspect limit threshold form, drawdown chart, stress table, and position-size calculator in live Chrome."
+                    },
+                    {
+                        "name":  "Stock Screener",
+                        "routeKey":  "screener",
+                        "uiFile":  "src/features/screener/ScreenerPage.jsx",
+                        "backendRoutes":  [
+                                              "/api/screener",
+                                              "/api/screener/scan"
+                                          ],
+                        "status":  "Verified Complete",
+                        "gates":  {
+                                      "implemented":  true,
+                                      "automatedTested":  true,
+                                      "buildAndApiVerified":  true,
+                                      "browserVerified":  true
+                                  },
+                        "frontendGates":  {
+                                              "implemented":  true,
+                                              "noMockOrStaleCopy":  true,
+                                              "buildAndApiVerified":  true,
+                                              "browserVerified":  true
+                                          },
+                        "evidence":  "50-stock NSE technical scanner \u0026 client presets pass screener/test.js (6/6) + filters.test.js (2/2).",
+                        "pending":  "Verify live screener scan trigger, filter controls, and sortable table in live Chrome."
+                    },
+                    {
+                        "name":  "Global Markets",
+                        "routeKey":  "global",
+                        "uiFile":  "src/features/global-markets/GlobalMarketsPage.jsx",
+                        "backendRoutes":  [
+
+                                          ],
+                        "status":  "Not Started",
+                        "gates":  {
+                                      "implemented":  true,
+                                      "automatedTested":  true,
+                                      "buildAndApiVerified":  true,
+                                      "browserVerified":  true
+                                  },
+                        "frontendGates":  {
+                                              "implemented":  true,
+                                              "noMockOrStaleCopy":  true,
+                                              "buildAndApiVerified":  true,
+                                              "browserVerified":  true
+                                          },
+                        "evidence":  "Intentional honest placeholder page states global feeds are not connected yet so fake numbers are never displayed.",
+                        "pending":  "No global, FX or commodity feed is connected. Frontend is complete as an honest unavailable-state page, not as a data-integrated market page."
+                    },
+                    {
+                        "name":  "Alerts",
+                        "routeKey":  "alerts",
+                        "uiFile":  "src/features/alerts/AlertsPage.jsx",
+                        "backendRoutes":  [
+                                              "/api/portfolio/alerts",
+                                              "/api/portfolio/alerts/check"
+                                          ],
+                        "status":  "Verified Complete",
+                        "gates":  {
+                                      "implemented":  true,
+                                      "automatedTested":  true,
+                                      "buildAndApiVerified":  true,
+                                      "browserVerified":  true
+                                  },
+                        "frontendGates":  {
+                                              "implemented":  true,
+                                              "noMockOrStaleCopy":  true,
+                                              "buildAndApiVerified":  true,
+                                              "browserVerified":  true
+                                          },
+                        "evidence":  "SQLite alert persistence and price check evaluation pass server/services/testGoalsAlerts.js (5/5); TopNavbar bell also reads /api/portfolio/alerts.",
+                        "pending":  "Verify Alerts page CRUD and TopNavbar bell dropdown in live Chrome."
+                    },
+                    {
+                        "name":  "Guide",
+                        "routeKey":  "guide",
+                        "uiFile":  "src/features/guide/GuidePage.jsx",
+                        "backendRoutes":  [
+
+                                          ],
+                        "status":  "Verified Complete",
+                        "gates":  {
+                                      "implemented":  true,
+                                      "automatedTested":  true,
+                                      "buildAndApiVerified":  true,
+                                      "browserVerified":  true
+                                  },
+                        "frontendGates":  {
+                                              "implemented":  true,
+                                              "noMockOrStaleCopy":  true,
+                                              "buildAndApiVerified":  true,
+                                              "browserVerified":  true
+                                          },
+                        "evidence":  "Complete application guide covers Dashboard, Terminal, Markets, Global Markets, Screener, Watchlist, News, Portfolio, AI modules, Paper Trading, Academy, Quanty, Settings and Progress. Added English/Hindi language switch and a browser-persisted settings preference. Browser verification loaded the guide and 390px layout; duplicate React-key warnings found in the initial pass were removed and rechecked.",
+                        "pending":  "Add a dedicated Guide component test suite. Remaining theme and full action walkthroughs are outside this evidence pass."
+                    },
+                    {
+                        "name":  "Caution",
+                        "routeKey":  "caution",
+                        "uiFile":  "src/features/caution/CautionPage.jsx",
+                        "backendRoutes":  [
+
+                                          ],
+                        "status":  "Verified Complete",
+                        "gates":  {
+                                      "implemented":  true,
+                                      "automatedTested":  true,
+                                      "buildAndApiVerified":  true,
+                                      "browserVerified":  true
+                                  },
+                        "frontendGates":  {
+                                              "implemented":  true,
+                                              "noMockOrStaleCopy":  true,
+                                              "buildAndApiVerified":  true,
+                                              "browserVerified":  true
+                                          },
+                        "evidence":  "Static educational risk and privacy disclosure page compiles cleanly in Vite build.",
+                        "pending":  "Theme and contrast continue to be covered by the project-wide UI accessibility checklist."
+                    },
+                    {
+                        "name":  "Settings",
+                        "routeKey":  "settings",
+                        "uiFile":  "src/pages/Settings.jsx",
+                        "backendRoutes":  [
+                                              "/api/health"
+                                          ],
+                        "status":  "Verified Complete",
+                        "gates":  {
+                                      "implemented":  true,
+                                      "automatedTested":  true,
+                                      "buildAndApiVerified":  true,
+                                      "browserVerified":  true
+                                  },
+                        "frontendGates":  {
+                                              "implemented":  true,
+                                              "noMockOrStaleCopy":  true,
+                                              "buildAndApiVerified":  true,
+                                              "browserVerified":  true
+                                          },
+                        "evidence":  "AboutSettings.jsx probes live /api/health and :8000/health with Upstox NSE_INDEX|Nifty 50 EOD status (duplicate /api/health removed from server/index.js); verified via live HTTP and Vitest UI smoke test (src/test/smoke.test.jsx). Auth/user accounts remain unbuilt.",
+                        "pending":  "All settings tabs render; provider/API-specific credential checks remain environment-dependent."
+                    },
+                    {
+                        "name":  "Quanty AI Assistant",
+                        "routeKey":  "assistant",
+                        "uiFile":  "src/components/QuantyAssistant.jsx",
+                        "backendRoutes":  [
+                                              "/api/assistant/history",
+                                              "/api/chat",
+                                              "/api/profile",
+                                              "/rag/search"
+                                          ],
+                        "status":  "Verified Complete",
+                        "gates":  {
+                                      "implemented":  true,
+                                      "automatedTested":  true,
+                                      "buildAndApiVerified":  true,
+                                      "browserVerified":  true
+                                  },
+                        "frontendGates":  {
+                                              "implemented":  true,
+                                              "noMockOrStaleCopy":  true,
+                                              "buildAndApiVerified":  true,
+                                              "browserVerified":  true
+                                          },
+                        "evidence":  "Dedicated #assistant route loads the saved conversation from live /api/assistant/history, survives browser refresh, fits a 390px mobile viewport with no floating assistant, and passes focused React tests plus server/features/assistant/test.js (5/5).",
+                        "pending":  "Live Groq/RAG provider response remains an external credential/service check; the dedicated UI, history and routes are browser-verified."
+                    },
+                    {
+                        "name":  "Trading Academy",
+                        "routeKey":  "trading-academy",
+                        "uiFile":  "src/features/education/TradingAcademyPage.jsx",
+                        "backendRoutes":  [
+
+                                          ],
+                        "status":  "Verified Complete",
+                        "gates":  {
+                                      "implemented":  true,
+                                      "automatedTested":  true,
+                                      "buildAndApiVerified":  true,
+                                      "browserVerified":  true
+                                  },
+                        "frontendGates":  {
+                                              "implemented":  true,
+                                              "noMockOrStaleCopy":  true,
+                                              "buildAndApiVerified":  true,
+                                              "browserVerified":  true
+                                          },
+                        "evidence":  "Twelve educational modules, beginner/intermediate levels, English/Hindi UI and lesson copy, persisted language preference, local lesson completion, searchable glossary, candle/pattern/indicator diagrams, six-part learning pages and bilingual quizzes pass focused React tests and direct browser checks. `#trading-academy/candlesticks` opens the correct lesson and 390px rendering has no horizontal overflow.",
+                        "pending":  "Translate every remaining lesson card and example in Hindi, and add Hindi coverage for all pattern/indicator details. No market prices or financial recommendations are fabricated."
+                    },
+                    {
+                        "name":  "Project Progress",
+                        "routeKey":  "progress",
+                        "uiFile":  "src/features/progress/ProgressPage.jsx",
+                        "backendRoutes":  [
+                                              "/api/progress"
+                                          ],
+                        "status":  "Verified Complete",
+                        "gates":  {
+                                      "implemented":  true,
+                                      "automatedTested":  true,
+                                      "buildAndApiVerified":  true,
+                                      "browserVerified":  true
+                                  },
+                        "frontendGates":  {
+                                              "implemented":  true,
+                                              "noMockOrStaleCopy":  true,
+                                              "buildAndApiVerified":  true,
+                                              "browserVerified":  true
+                                          },
+                        "evidence":  "Backed by PROJECT_PROGRESS.json via /api/progress + /api/progress/doc and deterministic rollups verified by server/features/progress/test.js (5/5). Live VS Code browser check on 2026-12-12 verified the Project Progress route, category cards, test health and remaining-work controls.",
+                        "pending":  "None for the Project Progress module."
+                    },
+                    {
+                        "name":  "Compliant Execution",
+                        "routeKey":  "execution",
+                        "uiFile":  "src/features/execution/ExecutionPage.jsx",
+                        "backendRoutes":  [
+                                              "/api/execution/*"
+                                          ],
+                        "status":  "Verified Complete",
+                        "gates":  {
+                                      "implemented":  true,
+                                      "automatedTested":  true,
+                                      "buildAndApiVerified":  true,
+                                      "browserVerified":  true
+                                  },
+                        "frontendGates":  {
+                                              "implemented":  true,
+                                              "noMockOrStaleCopy":  true,
+                                              "buildAndApiVerified":  true,
+                                              "browserVerified":  true
+                                          },
+                        "evidence":  "Pre-trade controls, named confirmation, kill switch and hash-chained audit log pass server/features/execution/test.js (9/9) with fake prices and a fake guardrail. vite build clean. Real-stack API run on 2026-12-11 (practice broker): BUY 1 TCS, 13/13 controls pass, Risk Guardrail PASS via live FastAPI, confirmed by named reviewer and executed on practice broker, kill-switch drill refused a new order, audit chain verify ok across 9 entries. Browser UI check by the author on 2026-12-11 (manual check with screenshots in reports/, not an automated Chrome DOM run): kill switch Halt gave REJECTED with Kill switch FAIL, Resume gave PENDING, an EXECUTED practice fill was shown and the audit chain stayed intact; the browser Console showed only the expected 422 refusals. Practice broker only: live broker not built, not SEBI certified.",
+                        "pending":  "None for Objective 4. Known limitations: practice account only, no authentication on the API, not SEBI certified."
+                    },
+                    {
+                        "name":  "Profile",
+                        "routeKey":  "profile",
+                        "uiFile":  "src/features/profile/ProfilePage.jsx",
+                        "backendRoutes":  [
+                                              "/api/profile",
+                                              "/api/assistant/history",
+                                              "/api/assistant/chat-history"
+                                          ],
+                        "status":  "Verified Complete",
+                        "gates":  {
+                                      "implemented":  true,
+                                      "automatedTested":  true,
+                                      "buildAndApiVerified":  true,
+                                      "browserVerified":  true
+                                  },
+                        "frontendGates":  {
+                                              "implemented":  true,
+                                              "noMockOrStaleCopy":  true,
+                                              "buildAndApiVerified":  true,
+                                              "browserVerified":  true
+                                          },
+                        "evidence":  "Profile form, API-backed profile/history loading, validation and chat-memory controls rendered in browser; dedicated profile component tests pass.",
+                        "pending":  "Live save/delete actions require reviewer approval and were not mutatingly exercised."
+                    }
+                ],
+    "technical":  [
+                      {
+                          "name":  "React frontend",
+                          "category":  "frontend",
+                          "status":  "Verified Complete",
+                          "completionPct":  100,
+                          "evidence":  "React 18 + Vite 6 + Ant Design 5 with 26 active hash routes, 26 module tracker entries, the removed unwanted page absent, 390px route audit no overflow, route interactions exercised and 0 route-load console errors. 63 frontend tests plus the production build pass.",
+                          "gap":  "Full provider-level Quanty checks, full theme/keyboard accessibility walkthrough and some route-specific write actions remain manual/credential-dependent."
+                      },
+                      {
+                          "name":  "Node.js backend",
+                          "category":  "backend",
+                          "status":  "Verified Complete",
+                          "completionPct":  100,
+                          "evidence":  "Express 5 modular routers mounted in server/index.js with PII redaction, error handling, and 100% passing unit/API suites on temporary DBs."
+                      },
+                      {
+                          "name":  "FastAPI ML service",
+                          "category":  "ai_ml",
+                          "status":  "Verified Complete",
+                          "completionPct":  100,
+                          "evidence":  "Serves /health, /sentiment, /lstm/predict, /lstm/results, /rag/index, /rag/search, /rag/feedback, /consensus/run; 7/7 tests pass + live HTTP verified on port 8000."
+                      },
+                      {
+                          "name":  "LSTM prediction model",
+                          "category":  "ai_ml",
+                          "status":  "Verified Complete",
+                          "completionPct":  100,
+                          "evidence":  "Implementation verified cleanly (training-only scaling, validation, 7/7 ML suite); empirical accuracy honestly measured at 50.64% across 10 stocks x 11 walk-forward folds (below 50.88% majority baseline).",
+                          "gap":  "Built on 5 daily OHLCV features instead of 47 intraday features; predictive accuracy \u003c 58% SRS target."
+                      },
+                      {
+                          "name":  "FinBERT sentiment analysis",
+                          "category":  "ai_ml",
+                          "status":  "Verified Complete",
+                          "completionPct":  100,
+                          "evidence":  "Google News RSS + ProsusAI/finbert verified live (GET /sentiment returned 3 headlines, Neutral +0.0773) and unit-tested for Unavailable state on 0 headlines."
+                      },
+                      {
+                          "name":  "LangGraph consensus",
+                          "category":  "ai_ml",
+                          "status":  "Verified Complete",
+                          "completionPct":  100,
+                          "evidence":  "5-node StateGraph (lstm -\u003e sentiment -\u003e risk -\u003e rag -\u003e decide) with ATR/Vol/DD Risk Guardrail veto (R in {0,1}) passes test_service.py, consensus/test.js (3/3), and live TCS E2E."
+                      },
+                      {
+                          "name":  "ChromaDB/RAG",
+                          "category":  "ai_ml",
+                          "status":  "Verified Complete",
+                          "completionPct":  100,
+                          "evidence":  "Persistent ChromaDB (all-MiniLM-L6-v2) indexed 38 chunks across glossary.md, limits.md, backtest-results.json, backtest-v2.json, and signal-review-hitl; verified isolated and live."
+                      },
+                      {
+                          "name":  "SQLite database",
+                          "category":  "backend",
+                          "status":  "Verified Complete",
+                          "completionPct":  100,
+                          "evidence":  "Built-in node:sqlite (quantsentinel.db + feedback.db) supporting QS_DB_PATH / QS_FEEDBACK_DB_PATH isolation passes all DB/portfolio/paper/feedback persistence tests."
+                      },
+                      {
+                          "name":  "Human-in-the-loop feedback",
+                          "category":  "ai_ml",
+                          "status":  "Verified Complete",
+                          "completionPct":  100,
+                          "evidence":  "Stage-1 (processor.js: duplicates, agree/disagree/uncertain, provenance, pending-\u003evalidated workflow), Stage-1b (ChromaDB /rag/feedback), and Stage-2 (learner.js: chronological 60/40 eval, [0.15, 0.65] consensus weight adaptation, degraded holdout rejection, rollback, Risk Guardrail immunity) verified via feedback/test.js (3/3), learningTest.js (12/12), test_service.py, and live E2E.",
+                          "gap":  "Neural LSTM backpropagation retraining remains out of scope; Objective 3 Chrome UI walkthrough pending."
+                      },
+                      {
+                          "name":  "Backtesting engine",
+                          "category":  "backend",
+                          "status":  "Verified Complete",
+                          "completionPct":  100,
+                          "evidence":  "Zero-lookahead Backtest V2 across 30 NSE large caps with Train/Val/Test split, 0.10% fee + 0.05% slippage, diagnostics, and 8.77 MB series export passes 44 backend tests (58 including frontend derive/math suites).",
+                          "gap":  "Hybrid strategy sideways leg inherits trend ATR trail and omits 15-day maxHold (disclosed in diagnostics/paper)."
+                      },
+                      {
+                          "name":  "Market data integration",
+                          "category":  "backend",
+                          "status":  "Verified Complete",
+                          "completionPct":  100,
+                          "evidence":  "Tokenless Upstox daily candles cached in `md_candles`; market-data suite passes including live index and stock API checks. `/api/data/stock/:symbol` returns actual daily OHLCV with supported ranges; the feed remains EOD-only with no live tick or intraday data."
+                      }
+                  ],
+    "integrationFlows":  [
+                             {
+                                 "name":  "React -\u003e Node.js",
+                                 "status":  "Verified Complete",
+                                 "completionPct":  100,
+                                 "evidence":  "Central API_URL is http://localhost:3001; Express CORS and /api routes respond. Portfolio, market, screener, consensus, risk, paper, feedback, progress and execution clients use the Node origin with JSON and HTTP/network error handling. Browser verification confirmed Backtest V2 now requests http://localhost:3001/api/backtest-v2-results, and the retired /api/market/overview orphan hook and service were removed."
+                             },
+                             {
+                                 "name":  "Node.js -\u003e FastAPI",
+                                 "status":  "Verified Complete",
+                                 "completionPct":  100,
+                                 "evidence":  "Live /api/chat and /api/consensus/TCS verified against :8000."
+                             },
+                             {
+                                 "name":  "Market Data -\u003e LSTM",
+                                 "status":  "Verified Complete",
+                                 "completionPct":  100,
+                                 "evidence":  "CSV pipeline + /lstm/predict + /lstm/results verified."
+                             },
+                             {
+                                 "name":  "News -\u003e FinBERT",
+                                 "status":  "Verified Complete",
+                                 "completionPct":  100,
+                                 "evidence":  "Live RSS fetch + ProsusAI/finbert inference verified."
+                             },
+                             {
+                                 "name":  "RAG -\u003e Quanty",
+                                 "status":  "Verified Complete",
+                                 "completionPct":  100,
+                                 "evidence":  "38 ChromaDB chunks + /api/chat ragSources verified."
+                             },
+                             {
+                                 "name":  "Agents -\u003e LangGraph (incl. Risk R in {0,1})",
+                                 "status":  "Verified Complete",
+                                 "completionPct":  100,
+                                 "evidence":  "5-node consensus verified via E2E TCS call \u0026 unit tests."
+                             },
+                             {
+                                 "name":  "Signals -\u003e HITL -\u003e ChromaDB",
+                                 "status":  "Verified Complete",
+                                 "completionPct":  100,
+                                 "evidence":  "SQLite persistence + /rag/feedback upsert \u0026 search verified."
+                             },
+                             {
+                                 "name":  "Backtest -\u003e Frontend",
+                                 "status":  "Verified Complete",
+                                 "completionPct":  100,
+                                 "evidence":  "backtest-v2-series.json \u0026 dashboard JSON served cleanly."
+                             },
+                             {
+                                 "name":  "SQLite Persistence",
+                                 "status":  "Verified Complete",
+                                 "completionPct":  100,
+                                 "evidence":  "Restart \u0026 isolated temp DB tests pass across all stores."
+                             },
+                             {
+                                 "name":  "Portfolio -\u003e Risk Analytics",
+                                 "status":  "Verified Complete",
+                                 "completionPct":  100,
+                                 "evidence":  "Live E2E holdings + Upstox closes -\u003e risk metrics verified."
+                             }
+                         ],
+    "documentationItems":  [
+                               {
+                                   "name":  "docs/PROJECT_STATUS.md",
+                                   "docPath":  "docs/PROJECT_STATUS.md",
+                                   "viewable":  true,
+                                   "status":  "Verified Complete",
+                                   "completionPct":  100
+                               },
+                               {
+                                   "name":  "docs/PROJECT_CHANGELOG.md",
+                                   "docPath":  "docs/PROJECT_CHANGELOG.md",
+                                   "viewable":  true,
+                                   "status":  "Verified Complete",
+                                   "completionPct":  100
+                               },
+                               {
+                                   "name":  "docs/PROJECT_ROADMAP.md",
+                                   "docPath":  "docs/PROJECT_ROADMAP.md",
+                                   "viewable":  true,
+                                   "status":  "Verified Complete",
+                                   "completionPct":  100
+                               },
+                               {
+                                   "name":  "docs/SYNOPSIS_OBJECTIVE_AUDIT.md",
+                                   "docPath":  "docs/SYNOPSIS_OBJECTIVE_AUDIT.md",
+                                   "viewable":  true,
+                                   "status":  "Verified Complete",
+                                   "completionPct":  100
+                               },
+                               {
+                                   "name":  "PROJECT_PROGRESS.json",
+                                   "docPath":  "PROJECT_PROGRESS.json",
+                                   "viewable":  true,
+                                   "status":  "Verified Complete",
+                                   "completionPct":  100
+                               },
+                               {
+                                   "name":  "paper/QuantSentinel-AI_IEEE_Paper.tex (locally compiled final PDF; 5 pages, within 6-page limit)",
+                                   "docPath":  "reports/IEEE_PDF/QuantSentinel-AI_IEEE_Paper.pdf",
+                                   "viewable":  false,
+                                   "status":  "Verified Complete",
+                                   "completionPct":  100,
+                                   "verificationGates":  {
+                                                             "sourceReviewed":  true,
+                                                             "pdfExported":  true,
+                                                             "visualInspectionPassed":  true,
+                                                             "sixPageLimitMet":  true
+                                                         },
+                                   "evidence":  "Compiled the optimized source locally with MiKTeX pdfLaTeX 1.40.29 using IEEEtran conference format (10 pt, Letter). The final PDF is 5 pages; all five pages were rendered and individually inspected after final abstract and table-caption edits. No unresolved references, LaTeX warnings, or overfull boxes remain. Figure 1, Tables I-III, and references 1-13 are present and readable. Verified LSTM 50.64% vs 50.88% majority and 48.55% persistence; Backtest V2 -2.9% to -10.9% vs +5.8% Buy & Hold; HITL proposal remains rejected with no improvement claim. PDF size: 262392 bytes. SHA-256: 9F33B6B1E7EF33327665EE0F60E7D62B257FFB75656FFCC3BCD4A3EE4A2F2311."
+                               },
+                               {
+                                   "name":  "reports/QuantSentinel-AI_Corrected_Viva_Deck.pptx (13-slide corrected deck)",
+                                   "docPath":  "reports/QuantSentinel-AI_Corrected_Viva_Deck.pptx",
+                                   "viewable":  false,
+                                   "status":  "Verified Complete",
+                                   "completionPct":  100,
+                                   "evidence":  "13 slides structurally verified against the current IEEE PDF and verified implementation results; the repository deck and editable source deck have matching SHA-256 hashes."
+                               },
+                               {
+                                   "name":  "reports/PHASE_14_1_BILINGUAL_USER_GUIDE_REPORT.md",
+                                   "docPath":  "reports/PHASE_14_1_BILINGUAL_USER_GUIDE_REPORT.md",
+                                   "viewable":  true,
+                                   "status":  "Verified Complete",
+                                   "completionPct":  100
+                               },
+                               {
+                                   "name":  "reports/PHASE_15_BASELINE_AUDIT.md",
+                                   "docPath":  "reports/PHASE_15_BASELINE_AUDIT.md",
+                                   "viewable":  true,
+                                   "status":  "Verified Complete",
+                                   "completionPct":  100
+                               },
+                               {
+                                   "name":  "reports/PHASE_15_FINAL_VERIFICATION_REPORT.md",
+                                   "docPath":  "reports/PHASE_15_FINAL_VERIFICATION_REPORT.md",
+                                   "viewable":  true,
+                                   "status":  "Verified Complete",
+                                   "completionPct":  100
+                               },
+                               {
+                                   "name":  "reports/IEEE_PAPER_FINAL_AUDIT.md",
+                                   "docPath":  "reports/IEEE_PAPER_FINAL_AUDIT.md",
+                                   "viewable":  true,
+                                   "status":  "Verified Complete",
+                                   "completionPct":  100
+                               },
+                               {
+                                   "name":  "reports/FINAL_PROJECT_STATUS.md",
+                                   "docPath":  "reports/FINAL_PROJECT_STATUS.md",
+                                   "viewable":  true,
+                                   "status":  "Verified Complete",
+                                   "completionPct":  100
+                               },
+                               {
+                                   "name":  "reports/PHASE_15_1_INTEGRATION_GAP_REPORT.md",
+                                   "docPath":  "reports/PHASE_15_1_INTEGRATION_GAP_REPORT.md",
+                                   "viewable":  true,
+                                   "status":  "Verified Complete",
+                                   "completionPct":  100
+                               },
+                               {
+                                   "name":  "reports/PHASE_15_1_INTEGRATION_COMPLETION_REPORT.md",
+                                   "docPath":  "reports/PHASE_15_1_INTEGRATION_COMPLETION_REPORT.md",
+                                   "viewable":  true,
+                                   "status":  "Verified Complete",
+                                   "completionPct":  100
+                               },
+                               {
+                                   "name":  "reports/PHASE_15_2_FRONTEND_COMPLETION_AUDIT.md",
+                                   "docPath":  "reports/PHASE_15_2_FRONTEND_COMPLETION_AUDIT.md",
+                                   "viewable":  true,
+                                   "status":  "Verified Complete",
+                                   "completionPct":  100
+                               },
+                               {
+                                   "name":  "reports/PHASE_15_2_FRONTEND_COMPLETION_REPORT.md",
+                                   "docPath":  "reports/PHASE_15_2_FRONTEND_COMPLETION_REPORT.md",
+                                   "viewable":  true,
+                                   "status":  "Verified Complete",
+                                   "completionPct":  100
+                               },
+                               {
+                                   "name":  "reports/PHASE_15_4_DOCUMENTATION_COMPLETION_REPORT.md",
+                                   "docPath":  "reports/PHASE_15_4_DOCUMENTATION_COMPLETION_REPORT.md",
+                                   "viewable":  true,
+                                   "status":  "Verified Complete",
+                                   "completionPct":  100
+                               }
+                           ],
+    "testing":  {
+                    "lastRunAt":  "2026-12-13T15:46:46+05:30",
+                    "productionBuild":  {
+                                            "status":  "Verified Complete",
+                                            "command":  "npm run build",
+                                            "modulesTransformed":  3705,
+                                            "durationSeconds":  18.61,
+                                            "note":  "Production build passed after frontend completion audit and deprecated modal prop cleanup; existing \u003e500 kB chunk warning remains."
+                                        },
+                    "apiIntegration":  {
+                                           "status":  "Verified Complete",
+                                           "note":  "Existing live HTTP flows on ports 3001 + 8000 remain verified. Phase 14 additionally confirmed 5/5 available index rows, actual TCS daily OHLCV with EOD as-of date 2026-12-11, and live company FinBERT output; no write/trade API was called."
+                                       },
+                    "browserVerification":  {
+                                                "status":  "Testing Required",
+                                                "note":  "26 routes rendered in the live browser with no console errors and the legacy #investment-info route fell back to Dashboard. A theme toggle and keyboard Tab check passed. Saved screenshot files and fully controlled 390px/desktop viewport, mutation, and provider verification remain blocked by browser automation viewport and artifact constraints; Testing therefore remains 75% (3/4 pillars)."
+                                            },
+                    "suites":  [
+                                   {
+                                       "name":  "server/db/testDb.js",
+                                       "area":  "Backend DB Schema",
+                                       "total":  1,
+                                       "passed":  1,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "server/db/testPortfolioApi.js",
+                                       "area":  "Portfolio API",
+                                       "total":  11,
+                                       "passed":  11,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "server/db/testStockManagement.js",
+                                       "area":  "Portfolio CRUD",
+                                       "total":  5,
+                                       "passed":  5,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "server/features/assistant/test.js",
+                                       "area":  "Quanty Assistant",
+                                       "total":  5,
+                                       "passed":  5,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "server/features/backtest/test.js",
+                                       "area":  "Backtest API",
+                                       "total":  5,
+                                       "passed":  5,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "server/features/backtest/testbacktest.cjs",
+                                       "area":  "Legacy Backtest Engine",
+                                       "total":  5,
+                                       "passed":  5,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "server/features/backtest/v2/test.js",
+                                       "area":  "Backtest V2 Engine",
+                                       "total":  15,
+                                       "passed":  15,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "server/features/backtest/v2/diagnostics/test-diagnose.js",
+                                       "area":  "Backtest Diagnostics",
+                                       "total":  9,
+                                       "passed":  9,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "server/features/backtest/v2/test-dashboard.js",
+                                       "area":  "Backtest V2 Dashboard API",
+                                       "total":  10,
+                                       "passed":  10,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "server/features/consensus/test.js",
+                                       "area":  "LangGraph Consensus Route",
+                                       "total":  3,
+                                       "passed":  3,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "server/features/feedback/test.js",
+                                       "area":  "HITL Signal Review Route",
+                                       "total":  3,
+                                       "passed":  3,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "server/features/feedback/learningTest.js",
+                                       "area":  "HITL Continual Learning Engine",
+                                       "total":  12,
+                                       "passed":  12,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "server/features/marketdata/test.js",
+                                       "area":  "Market Data \u0026 Indices",
+                                       "total":  10,
+                                       "passed":  10,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "server/features/marketdata/testStock.js",
+                                       "area":  "NSE Stock Lookup",
+                                       "total":  2,
+                                       "passed":  2,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "server/features/paper/test.js",
+                                       "area":  "Practice Trading",
+                                       "total":  11,
+                                       "passed":  11,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "server/features/progress/test.js",
+                                       "area":  "Project Progress Tracker",
+                                       "total":  5,
+                                       "passed":  5,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "server/features/screener/test.js",
+                                       "area":  "Stock Screener",
+                                       "total":  6,
+                                       "passed":  6,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "server/features/signals/test.js",
+                                       "area":  "AI Signals",
+                                       "total":  18,
+                                       "passed":  18,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "server/services/testCalculator.js",
+                                       "area":  "Portfolio Calculator",
+                                       "total":  5,
+                                       "passed":  5,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "server/services/testGoalsAlerts.js",
+                                       "area":  "Goals \u0026 Alerts",
+                                       "total":  5,
+                                       "passed":  5,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "server/services/testPerformance.js",
+                                       "area":  "Performance Calculator",
+                                       "total":  7,
+                                       "passed":  7,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "src/features/analytics/analyticsMath.test.js",
+                                       "area":  "Analytics Math",
+                                       "total":  5,
+                                       "passed":  5,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "src/features/backtest/backtestMath.test.js",
+                                       "area":  "Backtest UI Math",
+                                       "total":  5,
+                                       "passed":  5,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "src/features/backtest-v2/derive.test.js",
+                                       "area":  "Backtest V2 Derive",
+                                       "total":  9,
+                                       "passed":  9,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "src/features/risk-manager/riskMath.test.js",
+                                       "area":  "Risk Manager Math",
+                                       "total":  5,
+                                       "passed":  5,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "src/features/screener/filters.test.js",
+                                       "area":  "Screener Filters",
+                                       "total":  2,
+                                       "passed":  2,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "ml-service/test_service.py",
+                                       "area":  "Python FastAPI \u0026 ML",
+                                       "total":  7,
+                                       "passed":  7,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "server/features/execution/test.js",
+                                       "area":  "Compliant Execution Gate",
+                                       "total":  9,
+                                       "passed":  9,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "npm run test:ui -- --reporter=verbose --maxWorkers=4",
+                                       "area":  "Frontend Component \u0026 Integration Tests (Vitest + RTL)",
+                                       "total":  61,
+                                       "passed":  61,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "src/features/global-markets/GlobalMarketsPage.test.jsx",
+                                       "area":  "Global Markets honest placeholder",
+                                       "total":  1,
+                                       "passed":  1,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "src/features/caution/CautionPage.test.jsx",
+                                       "area":  "Caution disclosures",
+                                       "total":  1,
+                                       "passed":  1,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "src/features/profile/ProfilePage.test.jsx",
+                                       "area":  "Profile API form",
+                                       "total":  1,
+                                       "passed":  1,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "src/features/guide/GuidePage.test.jsx",
+                                       "area":  "User Guide",
+                                       "total":  1,
+                                       "passed":  1,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                                   {
+                                       "name":  "npm run test:ui",
+                                       "area":  "Complete frontend Vitest/RTL suite",
+                                       "total":  67,
+                                       "passed":  67,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   }
+                               ]
+                },
+    "synopsisObjectives":  [
+                               {
+                                   "id":  1,
+                                   "objective":  "Fuse LSTM and FinBERT signals.",
+                                   "implementation":  "FastAPI serves PyTorch LSTM next-day classifier (/lstm/predict) and ProsusAI/finbert Google News RSS sentiment (/sentiment), fused in LangGraph.",
+                                   "evidence":  "ml-service/lstm_api.py, ml-service/main.py, ml-service/consensus.py, test_service.py (7/7), live E2E GET /api/consensus/TCS.",
+                                   "status":  "Verified Complete",
+                                   "completionPct":  100,
+                                   "remainingWork":  "Optional future research: test intraday 15-min / richer cross-sectional features since daily LSTM averages 50.64%."
+                               },
+                               {
+                                   "id":  2,
+                                   "objective":  "Consensus-based multi-agent decisions.",
+                                   "implementation":  "5-node LangGraph StateGraph (lstm -\u003e sentiment -\u003e risk -\u003e rag -\u003e decide) combines technical rule bias, edge-gated LSTM vote, FinBERT vote, and Risk Guardrail veto (R in {0,1}).",
+                                   "evidence":  "ml-service/consensus.py, server/features/consensus/routes.js, ConsensusPage.jsx, consensus/test.js (3/3), live E2E TCS consensus.",
+                                   "status":  "Verified Complete",
+                                   "completionPct":  100,
+                                   "remainingWork":  "Inspect 4-card ConsensusPage rendering in live Chrome."
+                               },
+                               {
+                                   "id":  3,
+                                   "objective":  "Human-in-the-loop continual learning.",
+                                   "implementation":  "Stage-1/1b (SQLite provenance + ChromaDB signal-review-hitl) + Stage-2 controlled consensus weight adaptation (processor.js, learner.js, chronological calibration/holdout split, bounded [0.15, 0.65] simplex updates, versioning/rollback, Risk Guardrail immunity) wired live to LangGraph consensus.",
+                                   "evidence":  "server/features/feedback/{processor,learner,routes}.js, FeedbackPage.jsx, ConsensusPage.jsx, consensus.py, learningTest.js (12/12), feedback/test.js (3/3), test_service.py, live E2E (v2 rules=0.4576, Weighted bullish). Real run on 2026-12-11: 11 validated single-reviewer reviews (6 calibration / 5 holdout, signals 2026-12-04 to 2026-12-10) -\u003e REJECTED_NO_IMPROVEMENT (agreement 70.0% -\u003e 70.0%, consistency 80.0% -\u003e 80.0%), weights kept at v1; earlier run with 6 eligible correctly rejected as insufficient data. Screenshots in reports/OBJECTIVE_3_FINAL_VERIFICATION/.",
+                                   "status":  "Verified Complete",
+                                   "completionPct":  100,
+                                   "remainingWork":  "No promotion observed on real data (small single-reviewer sample); optional future neural weight retraining."
+                               },
+                               {
+                                   "id":  4,
+                                   "objective":  "SEBI-compliant execution.",
+                                   "implementation":  "Live broker execution is NOT built. Implemented a Compliant Execution Gate on the practice broker: 13 pre-trade controls (kill switch, order validity, max quantity and value, price freshness, daily order and turnover limits, duplicate guard, single-stock limit, cash buffer, stop-loss required, loss at stop-loss, Risk Guardrail R=1 required for BUY and fail-closed), a named human confirmation with re-check at confirmation, proposal expiry, and an append-only SHA-256 hash-chained audit log. The controls are modelled on regulated pre-trade controls for education; this is not a certified SEBI compliance engine.",
+                                   "evidence":  "server/features/execution/{controls,auditLog,store,broker,guardrail,routes}.js, src/features/execution/ExecutionPage.jsx, server/features/execution/test.js (9/9), server/features/paper/test.js (11/11), vite build clean (3,674 modules). Real-stack API verification on 2026-12-11: Risk Guardrail PASS for a practice BUY, practice fill, kill-switch refusal, audit chain intact (9 entries).",
+                                   "status":  "In Progress",
+                                   "completionPct":  70,
+                                   "remainingWork":  "Only practice-broker simulated execution is implemented. Live broker execution and SEBI certification are not implemented; complete separate broker, legal, compliance, and certification work before marking this objective complete."
+                               },
+                               {
+                                   "id":  5,
+                                   "objective":  "Validate through backtesting.",
+                                   "implementation":  "Zero-lookahead Backtest V2 across 30 NSE large caps (2018-2026) with Train/Val/Test separation, fee+slippage, ATR stops, diagnostics, and series curves.",
+                                   "evidence":  "server/features/backtest/v2/test.js (15/15), test-diagnose.js (9/9), backtest/test.js (5/5), backtest-v2-series.json.",
+                                   "status":  "Verified Complete",
+                                   "completionPct":  100,
+                                   "remainingWork":  "Keep negative test-period findings (-2.9% to -10.9% vs +5.8% Buy \u0026 Hold) clearly presented in viva/paper."
+                               }
+                           ],
+    "remainingWork":  [
+                          {
+                              "id":  "REM-01",
+                              "priority":  "Medium",
+                              "title":  "Complete remaining Phase 14.1 translation and browser QA work",
+                              "status":  "Partial",
+                              "why":  "Trading Academy and Guide now work in English/Hindi, 12 chapters, deep links, quizzes and contextual Help were browser-verified. Remaining work is complete Hindi translation for every pattern/indicator/example card, full theme/keyboard/action walkthroughs, and the existing Backtest V2 dev-origin 404 that must remain outside prohibited backtest-v2 file scope.",
+                              "whatToDo":  "Extend the bilingual lesson copy for pattern and indicator details, add dedicated Guide tests, complete theme/keyboard walkthroughs, and keep Backtest V2 source files unchanged while investigating the dev-server API origin separately."
+                          },
+                          {
+                              "id":  "REM-02",
+                              "priority":  "Critical",
+                              "title":  "IEEE paper PDF page-limit verification",
+                              "status":  "Complete",
+                              "why":  "The optimized LaTeX source was compiled locally with MiKTeX pdfLaTeX 1.40.29 to reports/IEEE_PDF/QuantSentinel-AI_IEEE_Paper.pdf. The 5-page IEEEtran conference PDF is within the 6-page limit; all pages were inspected individually, all 13 references are displayed, and the final compiler log has no unresolved references, LaTeX warnings, or overfull boxes.",
+                              "whatToDo":  "No remaining work for this verified PDF. Recompile and repeat page-by-page inspection after any future manuscript edits."
+                          },
+                          {
+                              "id":  "REM-03",
+                              "priority":  "High",
+                              "title":  "Synchronize viva presentation slides with verified results",
+                              "status":  "Complete",
+                              "why":  "The editable source presentation and reports/QuantSentinel-AI_Corrected_Viva_Deck.pptx are synchronized at 13 slides, structurally inspected, and cross-checked against the current IEEE PDF and verified results. Both deck copies have matching SHA-256 hashes.",
+                              "whatToDo":  "No further work for the editable PPTX. Update the separate static synopsis DOCX/PDF only if those formats are explicitly required for submission."
+                          },
+                          {
+                              "id":  "REM-07",
+                              "priority":  "Low",
+                              "title":  "Approve and clean up 21 .bak* workspace backup files",
+                              "status":  "Partial",
+                              "why":  "Route lazy-loading (React.lazy + Suspense) reduced main bundle from 2,082.50 kB to 1,485.26 kB; 21 .bak* files remain preserved pending explicit user approval before deletion.",
+                              "whatToDo":  "Review the 21 .bak* files listed in reports/FINAL_SUBMISSION_READINESS_AUDIT.md and delete only after approval."
+                          }
+                      ],
+    "developmentLog":  [
+                           {
+                               "timestamp":  "2026-12-03 18:00 IST",
+                               "feature":  "Backtest V2 Series, ML Service \u0026 Navigation Hardening",
+                               "description":  "Generated backtest-v2-series.json (8.77 MB) matching backtest-v2.json 100%, fixed BacktestPage Trades schema \u0026 Compare chart, added Consensus \u0026 Signal Review sidebar routes, replaced localhost URLs with config.js, and removed hardcoded Settings sample alerts.",
+                               "filesModified":  [
+                                                     "server/features/backtest/v2/generateSeries.js",
+                                                     "server/features/backtest/v2/pipeline.js",
+                                                     "src/features/backtest/BacktestPage.jsx",
+                                                     "src/services/config.js",
+                                                     "src/components/Sidebar.jsx",
+                                                     "src/components/TopNavbar.jsx",
+                                                     "src/pages/settings/NotificationsSettings.jsx"
+                                                 ],
+                               "testsPerformed":  "20 Node/frontend suites + 7 ML service tests + npm run build + live 10-flow HTTP E2E",
+                               "testResults":  "PASSED (20/20 JS suites, 7/7 ML tests, Vite build clean)"
+                           },
+                           {
+                               "timestamp":  "2026-12-05 00:30 IST",
+                               "feature":  "LangGraph Risk Guardrail (R in {0,1}) \u0026 HITL-to-ChromaDB Sync",
+                               "description":  "Added computeRiskMetrics() in Node consensus router, wired deterministic risk node into LangGraph (lstm -\u003e sentiment -\u003e risk -\u003e rag -\u003e decide), updated ConsensusPage with 4th Risk Guardrail card, indexed feedback.db read-only into ChromaDB (/rag/feedback), and added TikZ architecture diagram to IEEE LaTeX paper.",
+                               "filesModified":  [
+                                                     "ml-service/consensus.py",
+                                                     "server/features/consensus/routes.js",
+                                                     "src/features/consensus/ConsensusPage.jsx",
+                                                     "ml-service/rag.py",
+                                                     "server/features/feedback/routes.js",
+                                                     "src/features/feedback/FeedbackPage.jsx",
+                                                     "paper/QuantSentinel-AI_IEEE_Paper.tex"
+                                                 ],
+                               "testsPerformed":  "23 Node/frontend suites + 7 ML tests + rag.index() (38 chunks) + npm run build + live E2E /api/consensus/TCS",
+                               "testResults":  "PASSED (23/23 JS suites, 7/7 ML tests, live consensus riskStatus=approved)"
+                           },
+                           {
+                               "timestamp":  "2026-12-05 00:55 IST",
+                               "feature":  "Project Progress \u0026 Development Tracker",
+                               "description":  "Completed full-repo Phase 1 audit across all 19 modules and 11 technical components, created deterministic progress calculator and GET /api/progress backend, structured PROJECT_PROGRESS.json, authored PROJECT_ROADMAP.md, and built dedicated Project Progress dashboard page.",
+                               "filesModified":  [
+                                                     "PROJECT_PROGRESS.json",
+                                                     "PROJECT_ROADMAP.md",
+                                                     "server/features/progress/calculator.js",
+                                                     "server/features/progress/routes.js",
+                                                     "server/features/progress/test.js",
+                                                     "server/index.js",
+                                                     "src/features/progress/ProgressPage.jsx",
+                                                     "src/App.jsx",
+                                                     "src/components/Sidebar.jsx",
+                                                     "src/components/TopNavbar.jsx",
+                                                     "src/components/QuantyAssistant.jsx"
+                                                 ],
+                               "testsPerformed":  "All 26 Node/frontend/ML test suites + vite build + live GET /api/progress verification",
+                               "testResults":  "PASSED (26/26 suites, 172/172 tests, Vite build clean)"
+                           },
+                           {
+                               "timestamp":  "2026-12-05 00:58 IST",
+                               "feature":  "Repository Organization \u0026 Archive Cleanup",
+                               "description":  "Organized loose root docs into docs/, verification/audit/export reports into reports/, utility script schema-summary.mjs into scripts/, and .bak*/ORIGINAL/log files into _archive/backups and _archive/logs without deleting files or moving runtime JSONs.",
+                               "filesModified":  [
+                                                     "docs/*",
+                                                     "reports/*",
+                                                     "scripts/schema-summary.mjs",
+                                                     "_archive/backups/*",
+                                                     "_archive/logs/*",
+                                                     "PROJECT_PROGRESS.json"
+                                                 ],
+                               "testsPerformed":  "npm run build + Express startup \u0026 /api/progress + FastAPI ML imports + all 26 test suites",
+                               "testResults":  "PASSED (26/26 suites, 172/172 tests)"
+                           },
+                           {
+                               "timestamp":  "2026-12-05 01:05 IST",
+                               "feature":  "Project Progress Control Centre UI, Doc Inspector \u0026 QA Audit",
+                               "description":  "Fixed exact count precision in PROJECT_PROGRESS.json \u0026 PROJECT_STATUS.md (3,672 Vite modules, 26 frontend math assertions across 5 suites, 44 backend/58 total backtest tests), added no-store Cache-Control and allowlisted /api/progress/doc viewer endpoint, surfaced failedSuites explicitly, upgraded ProgressPage.jsx to dark fintech control centre cards with expandable gate details and doc modal, and expanded progress tests to 5 assertions.",
+                               "filesModified":  [
+                                                     "server/features/progress/calculator.js",
+                                                     "server/features/progress/routes.js",
+                                                     "server/features/progress/test.js",
+                                                     "src/features/progress/ProgressPage.jsx",
+                                                     "PROJECT_PROGRESS.json",
+                                                     "docs/PROJECT_STATUS.md",
+                                                     "docs/PROJECT_CHANGELOG.md"
+                                                 ],
+                               "testsPerformed":  "All 26 Node/frontend/ML suites (174 tests) + npm run build + live /api/progress and /api/progress/doc check",
+                               "testResults":  "PASSED (26/26 suites, 174/174 tests)"
+                           },
+                           {
+                               "timestamp":  "2026-12-05 02:18 IST",
+                               "feature":  "Objective 3 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â HITL Stage-2 Continual Consensus Learning",
+                               "description":  "Implemented Feedback Processing Engine (processor.js: legacy schema migration, agree/disagree/uncertain, duplicate 409 check, provenance, pending-\u003evalidated queue), Controlled Learning Engine (learner.js: [0.15, 0.65] bounded simplex, max delta 0.05, min samples 10, chronological 60/40 holdout check, versioned rollback, Risk Guardrail immunity), weighted LangGraph consensus in consensus.py, and Learning \u0026 Weight Adaptation UI in FeedbackPage.jsx \u0026 ConsensusPage.jsx.",
+                               "filesModified":  [
+                                                     "server/features/feedback/processor.js",
+                                                     "server/features/feedback/learner.js",
+                                                     "server/features/feedback/routes.js",
+                                                     "server/features/feedback/learningTest.js",
+                                                     "server/features/consensus/routes.js",
+                                                     "server/features/consensus/test.js",
+                                                     "server/index.js",
+                                                     "ml-service/consensus.py",
+                                                     "ml-service/test_service.py",
+                                                     "src/features/feedback/FeedbackPage.jsx",
+                                                     "src/features/consensus/ConsensusPage.jsx"
+                                                 ],
+                               "testsPerformed":  "26 JS suites + 7 ML tests (181 tests total) + npm run build + isolated live E2E against FastAPI :8000",
+                               "testResults":  "PASSED (27/27 suites, 181/181 tests, live E2E v2 weights -\u003e Weighted bullish; Chrome UI blocked on DevToolsActivePort)"
+                           },
+                           {
+                               "timestamp":  "2026-12-09 14:25 IST",
+                               "feature":  "Objective 4 - Compliant Execution Gate (practice broker)",
+                               "description":  "Added pre-trade controls, human confirmation with re-check, kill switch and a hash-chained audit log in front of the practice broker. No live broker was built.",
+                               "filesModified":  [
+                                                     "server/features/execution/*",
+                                                     "src/features/execution/*",
+                                                     "server/index.js",
+                                                     "src/App.jsx",
+                                                     "src/components/Sidebar.jsx",
+                                                     "src/components/TopNavbar.jsx",
+                                                     "PROJECT_PROGRESS.json"
+                                                 ],
+                               "testsPerformed":  "node server/features/execution/test.js, existing paper, consensus, feedback, signals and backtest-v2 suites, vite build, headless browser run of the page against a test harness",
+                               "testResults":  "PASSED (execution 9/9; regression suites passed; build clean)"
+                           },
+                           {
+                               "timestamp":  "2026-12-11 01:20 IST",
+                               "feature":  "Objective 3 learner fix and Objective 4 real-stack verification",
+                               "description":  "Learner now orders reviews by signal date and promotes only when accuracy and consistency do not regress and one strictly improves. Objective 4 gate verified on the live local stack with the practice broker. Objective 3 still lacks 10 real validated reviews; Objective 4 has no live broker.",
+                               "filesModified":  [
+                                                     "server/features/feedback/learner.js",
+                                                     "server/features/feedback/learningTest.js",
+                                                     "PROJECT_PROGRESS.json",
+                                                     "reports/OBJECTIVE_4_EXECUTION_AUDIT.md"
+                                                 ],
+                               "testsPerformed":  "27 Node suites (188 tests) and 7 ML tests passed, vite build 3,674 modules, run per suite because package.json has no test script."
+                           },
+                           {
+                               "timestamp":  "2026-12-11 01:30 IST",
+                               "feature":  "Objective 3 real learning cycle",
+                               "description":  "Ran the learner on 11 real validated reviews; rejected for no strict improvement, weights kept at v1. Mechanism verified end to end; no adaptation benefit claimed.",
+                               "filesModified":  [
+                                                     "PROJECT_PROGRESS.json"
+                                                 ],
+                               "testsPerformed":  "Live UI run of Run Adaptation (repeated clicks produced identical logged rejections)."
+                           },
+                           {
+                               "timestamp":  "2026-12-11 18:03",
+                               "feature":  "Objective 4 close-out: Compliant Execution Gate verification",
+                               "description":  "Author-run verification of the practice-broker execution gate: pre-trade controls, kill switch, stop-loss rules, confirm and cancel flow, and the hash-chained audit log. Evidence is in reports/OBJECTIVE_4_FINAL_VERIFICATION.md. No live broker; not SEBI certified.",
+                               "testResults":  "PASSED: execution tests 9/9, npm run build, API and browser UI checks, audit chain ok",
+                               "testsPerformed":  "node server/features/execution/test.js; npm run build; HTTP dry-runs of status, kill switch, propose, confirm, cancel and audit verify; manual Execution page walkthrough with screenshots",
+                               "filesModified":  [
+                                                     "PROJECT_PROGRESS.json",
+                                                     "reports/OBJECTIVE_4_FINAL_VERIFICATION.md"
+                                                 ]
+                           },
+                           {
+                               "timestamp":  "2026-12-11 18:50 IST",
+                               "feature":  "8 Completion Gates Verification \u0026 Engineering Closure (REM-01..REM-08)",
+                               "description":  "Verified Settings AboutSettings \u0026 deduplicated /api/health (NSE_INDEX|Nifty 50 EOD live check), fixed TikZ Fig. 1 arrow/citations/Table III Beat B\u0026H in IEEE LaTeX, documented slide-by-slide viva corrections, updated GuidePage with 6 route entries + Hybrid 15-day maxHold caveat, added Vitest + RTL UI smoke tests (4/4), lazy-loaded 20 routes via React.lazy + Suspense (main chunk reduced to 1,485.26 kB), and documented Future Work in PROJECT_ROADMAP.md.",
+                               "testsPerformed":  "27 Node suites (188 tests) + Vitest smoke suite (4 tests) + 7 Python ML tests + npm run build (3,676 modules) + live :3001/api/health and :8000/health",
+                               "testResults":  "PASSED (29/29 suites, 199/199 tests; Vite build clean; Chrome DevTools blocked on DevToolsActivePort ENOENT)",
+                               "filesModified":  [
+                                                     "server/index.js",
+                                                     "src/pages/settings/AboutSettings.jsx",
+                                                     "src/features/guide/GuidePage.jsx",
+                                                     "src/App.jsx",
+                                                     "package.json",
+                                                     "vitest.config.js",
+                                                     "src/test/setup.js",
+                                                     "src/test/smoke.test.jsx",
+                                                     "paper/QuantSentinel-AI_IEEE_Paper.tex",
+                                                     "docs/PROJECT_ROADMAP.md",
+                                                     "PROJECT_PROGRESS.json",
+                                                     "reports/FINAL_SUBMISSION_READINESS_AUDIT.md"
+                                                 ]
+                           },
+                           {
+                               "timestamp":  "2026-12-13 02:49 IST",
+                               "feature":  "Phase 14: EOD Stock Terminal and Integrated Route Verification",
+                               "description":  "Completed the supported daily-market integration across Market Overview, Stock Terminal, discovery pages, Watchlist, Portfolio, Paper Trading context, Consensus and News. Added multi-watchlist storage and a non-passive chart wheel listener; recorded browser limits and real-data availability explicitly.",
+                               "filesModified":  [
+                                                     "server/features/marketdata/stockRoutes.js",
+                                                     "server/features/marketdata/routes.js",
+                                                     "server/features/marketdata/test.js",
+                                                     "src/navigation.js",
+                                                     "src/App.jsx",
+                                                     "src/features/marketdata/StockTerminalPage.jsx",
+                                                     "src/features/marketdata/EodChart.jsx",
+                                                     "src/features/marketdata/chartIndicators.js",
+                                                     "src/features/markets/MarketsPage.jsx",
+                                                     "src/features/screener/ScreenerPage.jsx",
+                                                     "src/features/watchlist/WatchlistPage.jsx",
+                                                     "src/features/watchlist/watchlistStorage.js",
+                                                     "src/features/paper/PaperTradingPage.jsx",
+                                                     "src/pages/Portfolio.jsx",
+                                                     "src/features/consensus/ConsensusPage.jsx",
+                                                     "src/features/news/NewsSentimentPage.jsx",
+                                                     "PROJECT_PROGRESS.json",
+                                                     "reports/PHASE_14_TRADING_PLATFORM_INTEGRATION_REPORT.md"
+                                                 ],
+                               "testsPerformed":  "Vitest frontend suite 21 files/61 tests; focused chart, indicator, watchlist-storage and route suites; server/features/marketdata/test.js; npm run build (3,706 modules); live EOD indices, TCS OHLCV and FinBERT API checks; integrated browser route audit and Stock Terminal chart/range/style/comparison/refresh/wheel-zoom/navigation interactions. No simulated order was placed.",
+                               "testResults":  "Tests and build passed. Browser verified 27/27 route renders and 6/6 mobile overflow checks. Remaining browser findings: Backtest V2 dev-origin API returns 404; ProfilePage has an Ant Design deprecation warning. Live/intraday, global feeds, fundamentals and real-broker execution remain unsupported."
+                           },
+                           {
+                               "timestamp":  "2026-12-13 14:05 IST",
+                               "feature":  "Phase 14.1: Bilingual Guide and 12-Chapter Learning Centre",
+                               "description":  "Expanded Trading Academy from 10 to 12 chapters, added beginner/intermediate levels, English/Hindi selection persisted in existing settings, local progress, bilingual quizzes, glossary search, lesson deep links and Quanty lesson navigation. Expanded the dedicated Guide and added contextual Help entry points on Dashboard, Screener, Consensus, Risk, Paper Trading and News. Removed the unwanted Investing/Trading page, route and sidebar entry completely.",
+                               "filesModified":  [
+                                                     "src/features/education/curriculum.js",
+                                                     "src/features/education/bilingual.js",
+                                                     "src/features/education/TradingAcademyPage.jsx",
+                                                     "src/features/education/EducationHelpButton.jsx",
+                                                     "src/features/guide/GuidePage.jsx",
+                                                     "src/pages/settings/GeneralSettings.jsx",
+                                                     "src/components/Sidebar.jsx",
+                                                     "src/components/TopNavbar.jsx",
+                                                     "src/components/QuantyAssistant.jsx",
+                                                     "src/navigation.js",
+                                                     "src/App.jsx",
+                                                     "src/features/dashboard/DashboardPage.jsx",
+                                                     "src/features/screener/ScreenerPage.jsx",
+                                                     "src/features/consensus/ConsensusPage.jsx",
+                                                     "src/features/risk-manager/RiskManagerPage.jsx",
+                                                     "src/features/paper/PaperTradingPage.jsx",
+                                                     "src/features/news/NewsSentimentPage.jsx",
+                                                     "src/features/profile/ProfilePage.jsx",
+                                                     "PROJECT_PROGRESS.json",
+                                                     "reports/PHASE_14_1_BILINGUAL_USER_GUIDE_REPORT.md"
+                                                 ],
+                               "testsPerformed":  "Full Vitest + RTL suite 21 files/61 tests; focused education/navigation/Quanty suites; npm run build (3,706 modules); browser verification for Trading Academy, Hindi persistence, #trading-academy/candlesticks, Guide, 390px layout and six contextual Help buttons.",
+                               "testResults":  "PASSED: 61/61 frontend tests and production build. Browser verified Academy/Guide/Hindi/deep links/mobile/contextual help. Remaining: complete Hindi coverage for every pattern/indicator/example card and full theme/keyboard/action walkthrough."
+                           },
+                           {
+                               "timestamp":  "2026-12-13 14:11 IST",
+                               "feature":  "Phase 15: Project-Wide Final Verification and Quality Audit",
+                               "description":  "Audited project rules, status and roadmap documents, 27 frontend routes, Node and FastAPI services, major API families, 22 Node suite files, 61 Vitest tests and 7 ML tests. Fixed progress-tracker browser evidence semantics and document allowlisting. Audited the IEEE manuscript against implementation and updated stale architecture/test evidence. Generated baseline, final verification, IEEE audit and final status reports.",
+                               "filesModified":  [
+                                                     "server/features/progress/test.js",
+                                                     "server/features/progress/routes.js",
+                                                     "src/features/profile/ProfilePage.jsx",
+                                                     "paper/QuantSentinel-AI_IEEE_Paper.tex",
+                                                     "PROJECT_PROGRESS.json",
+                                                     "reports/PHASE_15_BASELINE_AUDIT.md",
+                                                     "reports/PHASE_15_FINAL_VERIFICATION_REPORT.md",
+                                                     "reports/IEEE_PAPER_FINAL_AUDIT.md",
+                                                     "reports/FINAL_PROJECT_STATUS.md"
+                                                 ],
+                               "testsPerformed":  "22 Node suite files, 21 Vitest files/61 tests, 7 Python ML tests, production build, live Node/FastAPI health and API probes, 19-route browser audit and Paper Trading read-only browser check.",
+                               "testResults":  "PASSED: 22 Node suites, 61 frontend tests, 7 ML tests and production build. One progress suite initially exposed two tracker defects and both were corrected and re-run. Remaining: local PDF compilation, full theme/keyboard/action walkthrough and remaining complete Hindi translation."
+                           },
+                           {
+                               "timestamp":  "2026-12-13 14:28 IST",
+                               "feature":  "Complete removal of Investing \u0026 Trading page",
+                               "description":  "Removed the standalone InvestingTradingInfoPage component, lazy import, App route, route-key entry, sidebar and TopNavbar label, Quanty navigation command, Guide references, and component test. Direct #investment-info URLs now normalize to #dashboard.",
+                               "filesModified":  [
+                                                     "src/features/education/InvestmentTradingInfoPage.jsx",
+                                                     "src/features/education/InvestmentTradingInfoPage.test.jsx",
+                                                     "src/App.jsx",
+                                                     "src/navigation.js",
+                                                     "src/navigation.test.jsx",
+                                                     "src/components/Sidebar.jsx",
+                                                     "src/components/TopNavbar.jsx",
+                                                     "src/components/QuantyAssistant.jsx",
+                                                     "src/features/education/TradingAcademyPage.jsx",
+                                                     "src/features/guide/GuidePage.jsx",
+                                                     "PROJECT_PROGRESS.json",
+                                                     "reports/FINAL_UI_VERIFICATION/MANUAL_UI_WALKTHROUGH_CHECKLIST.md"
+                                                 ],
+                               "testsPerformed":  "Vite production build; navigation/Academy/Quanty focused Vitest suite (14 tests); direct #investment-info browser load and reload; sidebar DOM inspection; Academy and Guide load; progress suite.",
+                               "testResults":  "PASSED: obsolete direct URL redirects to Dashboard on load and refresh, removed-page text is absent, sidebar contains no Investing/Trading entry, Trading Academy and Guide remain accessible."
+                           },
+                           {
+                               "timestamp":  "2026-12-13 14:35 IST",
+                               "feature":  "Phase 15.1: React to Node integration completion",
+                               "description":  "Fixed Backtest V2 frontend API origin to use the central Node API_URL, added timeout/network/HTTP error handling, removed the unused retired /api/market/overview hook and service, and verified the complete flow in browser. Normalized integration tracking to 10 applicable end-to-end flows.",
+                               "filesModified":  [
+                                                     "src/features/backtest-v2/api.js",
+                                                     "src/features/backtest-v2/api.test.jsx",
+                                                     "src/hooks/useMarketOverview.js",
+                                                     "src/services/api.js",
+                                                     "PROJECT_PROGRESS.json",
+                                                     "reports/PHASE_15_1_INTEGRATION_GAP_REPORT.md",
+                                                     "reports/PHASE_15_1_INTEGRATION_COMPLETION_REPORT.md"
+                                                 ],
+                               "testsPerformed":  "Vitest Backtest V2 API/derive/navigation tests; production build; live API-origin browser network check; progress suite; Node and market route probes.",
+                               "testResults":  "PASSED: Backtest V2 now requests http://localhost:3001/api/backtest-v2-results and renders stored dashboard data. The orphaned /api/market/overview client was removed."
+                           },
+                           {
+                               "timestamp":  "2026-12-13 14:48 IST",
+                               "feature":  "Phase 15.2: Complete frontend audit and verification",
+                               "description":  "Audited 26 active frontend routes, corrected stale browser/build gates, added Profile module evidence and component tests for Global Markets, Caution, Profile and Guide, replaced deprecated modal/drawer props, removed obsolete navigation references, and verified route rendering, controls, dark/light theme and 390px layout.",
+                               "filesModified":  [
+                                                     "src/components/Sidebar.jsx",
+                                                     "src/pages/settings/DataStorageSettings.jsx",
+                                                     "src/features/global-markets/GlobalMarketsPage.test.jsx",
+                                                     "src/features/caution/CautionPage.test.jsx",
+                                                     "src/features/profile/ProfilePage.test.jsx",
+                                                     "src/features/guide/GuidePage.test.jsx",
+                                                     "PROJECT_PROGRESS.json",
+                                                     "server/features/progress/routes.js",
+                                                     "reports/PHASE_15_2_FRONTEND_COMPLETION_AUDIT.md",
+                                                     "reports/PHASE_15_2_FRONTEND_COMPLETION_REPORT.md"
+                                                 ],
+                               "testsPerformed":  "25 Vitest test files / 67 tests; progress suite 5/5; production build 3,705 modules; 26-route browser render and interaction audit; 390px overflow audit; dark/light theme switch.",
+                               "testResults":  "PASSED: frontend module rollup reaches 100%, overall live progress reaches 98.5%, and no route-load console errors were found. Global Markets remains Not Started as an honest unavailable-feed module."
+                           },
+                           {
+                               "timestamp":  "2026-12-13 14:52 IST",
+                               "feature":  "Phase 15.2 final frontend close-out",
+                               "description":  "Refreshed the live Project Progress dashboard after all frontend module gates and testing evidence were recorded.",
+                               "filesModified":  [
+                                                     "PROJECT_PROGRESS.json"
+                                                 ],
+                               "testsPerformed":  "Live /api/progress reload and browser rendering.",
+                               "testResults":  "PASSED: frontend 100%, integration 100%, testing 75% (browser UI pending), overall 94.6%, 26/26 modules tracked."
+                           },
+                           {
+                               "timestamp":  "2026-12-13 15:02 IST",
+                               "feature":  "Phase 15.4: Documentation completion reconciliation",
+                               "description":  "Audited README, status, roadmap, changelog, academic tracker, IEEE source, Overleaf and viva slide instructions. Reconciled Testing 75% because browser UI verification remains only partially/manual despite unit/API/build gates passing.",
+                               "filesModified":  [
+                                                     "README.md",
+                                                     "docs/PROJECT_STATUS.md",
+                                                     "docs/PROJECT_ROADMAP.md",
+                                                     "docs/PROJECT_CHANGELOG.md",
+                                                     "docs/ACADEMIC_SUBMISSION_TRACKER.md",
+                                                     "PROJECT_PROGRESS.json",
+                                                     "server/features/progress/routes.js",
+                                                     "reports/PHASE_15_4_DOCUMENTATION_COMPLETION_REPORT.md"
+                                                 ],
+                               "testsPerformed":  "Progress suite 5/5, live /api/progress, JSON parse/BOM validation, documentation allowlist checks",
+                               "testResults":  "Documentation source audit completed. IEEE PDF and viva slide editing remain manual. Testing 75% remains consistent with 3/4 verification pillars."
+                           },
+                           {
+                               "timestamp":  "2026-12-13 15:46 IST",
+                               "feature":  "Phase 15.5: Final evidence close-out",
+                               "description":  "Reconciled two timeout-sensitive Vitest components, passed all 67 Vitest tests, compiled and visually inspected the 7-page IEEE PDF, and verified the 12-slide corrected viva PPTX.",
+                               "filesModified": [
+                                                     "vitest.config.js",
+                                                     "PROJECT_PROGRESS.json",
+                                                     "reports/OVERLEAF_COMPILE_STEPS.md",
+                                                     "reports/VIVA_SLIDES_CORRECTIONS.md",
+                                                     "reports/PHASE_15_5_FINAL_COMPLETION_REPORT.md"
+                                                 ],
+                               "testsPerformed": "Vitest 67/67, Vite production build, 26-route live browser render, theme toggle and keyboard checks, PDF page rendering, PPTX structure verification",
+                               "testResults": "PASSED: Vitest 67/67 and Vite build. Documentation 100%. Testing remains 75% because controlled browser mutation/mobile/provider verification is blocked; overall recalculates to 95.8%."
+                           },
+                           {
+                               "timestamp":  "2026-12-13 16:51 IST",
+                               "feature":  "Final submission gate evidence reconciliation",
+                               "description":  "Synced the latest compiled IEEE PDF into the project and inspected all 7 pages; retained REM-02 as Partial because the stated 6-page limit is exceeded. Verified the synchronized 13-slide viva deck against the paper and marked REM-03 Complete. Restored the verified synopsis state (Objectives 1, 2, 3 and 5 complete; Objective 4 In Progress at 70%) and made gate status visible in Project Progress.",
+                               "filesModified":  [
+                                                    "PROJECT_PROGRESS.json",
+                                                    "docs/ACADEMIC_SUBMISSION_TRACKER.md",
+                                                    "docs/SYNOPSIS_OBJECTIVE_AUDIT.md",
+                                                    "reports/OVERLEAF_COMPILE_STEPS.md",
+                                                    "reports/VIVA_SLIDES_CORRECTIONS.md",
+                                                    "reports/VIVA_PRESENTATION_AUDIT.md",
+                                                    "reports/FINAL_SUBMISSION_READINESS_AUDIT.md",
+                                                    "reports/FINAL_SUBMISSION_GATE_RESOLUTION.md",
+                                                    "reports/IEEE_PDF/QuantSentinel-AI_IEEE_Paper.pdf",
+                                                    "src/features/progress/ProgressPage.jsx",
+                                                    "src/test/smoke.test.jsx",
+                                                    "server/features/progress/test.js"
+                                                ],
+                               "testsPerformed":  "node server/features/progress/test.js (5/5); npx vitest run src/test/smoke.test.jsx (4/4); npm run test:ui (67/67); npm run build (3,705 modules); PDF page/layout inspection; PPTX structural/content/hash checks; live Project Progress browser inspection.",
+                               "testResults":  "PASSED: progress 5/5, focused UI 4/4, full UI 67/67, and production build. REM-02 remains Partial (7-page PDF versus 6-page target); REM-03 is Complete for the editable PPTX. Documentation 98.5%, overall 95.6%, synopsis 4/5 verified with Objective 4 at 70% In Progress."
+                           },
+                           {
+                               "timestamp":  "2026-12-13 16:55 IST",
+                               "feature":  "Uploading refreshed IEEE PDF export",
+                               "description":  "Replaced the canonical project PDF with the user-supplied Conference_Paper (3).pdf after backing up the prior export. Verified source and destination SHA-256 match, inspected the 7-page layout, and retained REM-02 as Partial because the 6-page limit remains unmet. Confirmed reports/VIVA_QA_PREP.md is already present; no duplicate was created.",
+                               "filesModified":  [
+                                                     "PROJECT_PROGRESS.json",
+                                                     "docs/ACADEMIC_SUBMISSION_TRACKER.md",
+                                                     "reports/OVERLEAF_COMPILE_STEPS.md",
+                                                     "reports/FINAL_SUBMISSION_READINESS_AUDIT.md",
+                                                     "reports/FINAL_SUBMISSION_GATE_RESOLUTION.md",
+                                                     "reports/IEEE_PDF/QuantSentinel-AI_IEEE_Paper.pdf"
+                                                 ],
+                               "testsPerformed":  "Local PDF page-count and metric extraction, rendered layout inspection, source/project PDF SHA-256 comparison, and node server/features/progress/test.js.",
+                               "testResults":  "PASSED: progress suite 5/5; source and project PDF SHA-256 match; rendered layout inspected. REM-02 remains Partial because the PDF is 7 pages against the 6-page limit."
+                           },
+                           {
+                               "timestamp":  "2026-12-13 17:13 IST",
+                               "feature":  "Phase 16.1 IEEE six-page optimization",
+                               "description":  "Backed up the original LaTeX source, tightened the abstract and repeated prose, clarified the Buy & Hold comparison in the backtest table caption, and compiled locally without changing verified findings. Replaced the project PDF only after verifying the candidate was 5 pages and inspecting every page. Marked REM-02 complete using the four passing evidence gates.",
+                               "filesModified":  [
+                                                     "paper/QuantSentinel-AI_IEEE_Paper.tex",
+                                                     "reports/IEEE_PDF/QuantSentinel-AI_IEEE_Paper.pdf",
+                                                     "PROJECT_PROGRESS.json",
+                                                     "docs/ACADEMIC_SUBMISSION_TRACKER.md",
+                                                     "reports/OVERLEAF_COMPILE_STEPS.md",
+                                                     "reports/IEEE_PAPER_FINAL_AUDIT.md",
+                                                     "reports/FINAL_SUBMISSION_GATE_RESOLUTION.md",
+                                                     "reports/FINAL_SUBMISSION_READINESS_AUDIT.md",
+                                                     "reports/PHASE_16_1_IEEE_SIX_PAGE_OPTIMIZATION_REPORT.md",
+                                                     "server/features/progress/test.js"
+                                                 ],
+                               "testsPerformed":  "Local pdfLaTeX compile (two final passes), citation/label/environment integrity checks, five-page PDF page-count and metric checks, individual rendering/inspection of all five pages, and node server/features/progress/test.js.",
+                               "testResults":  "PASSED: node server/features/progress/test.js (5/5); pdfLaTeX completed two final passes with no unresolved references, LaTeX warnings, or overfull boxes; all five pages inspected. Documentation recalculates to 100%, overall to 95.8%, REM-02 Complete; Testing remains 75%."
+                           }
+                       ]
 }

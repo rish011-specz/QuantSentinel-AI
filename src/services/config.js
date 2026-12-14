@@ -1,6 +1,5 @@
 // src/services/config.js
-// Centralised backend and ML service base URLs.
-// Override in .env with VITE_API_URL and VITE_ML_URL when deploying elsewhere.
+// Override in the frontend environment when deploying to different service hosts.
 
 export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
-export const ML_URL = import.meta.env.VITE_ML_URL || 'http://localhost:8000';
+export const ML_URL = import.meta.env.VITE_ML_URL || 'http://127.0.0.1:8000';

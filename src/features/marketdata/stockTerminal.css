@@ -1,0 +1,182 @@
+.qs-stock-terminal {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.qs-terminal-header,
+.qs-terminal-company-line,
+.qs-terminal-price-line,
+.qs-terminal-sentiment-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+}
+
+.qs-terminal-header .ant-typography {
+    margin-bottom: 0;
+}
+
+.qs-terminal-search-card .ant-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.qs-terminal-search {
+    width: min(100%, 560px);
+}
+
+.qs-terminal-recent {
+    font-size: 12px;
+}
+
+.qs-terminal-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+    gap: 14px;
+}
+
+.qs-terminal-identity,
+.qs-terminal-card {
+    min-width: 0;
+    height: 100%;
+}
+
+.qs-terminal-card .ant-card-head {
+    min-height: 48px;
+}
+
+.qs-terminal-card .ant-card-body,
+.qs-terminal-identity .ant-card-body {
+    min-width: 0;
+}
+
+.qs-terminal-compare-search {
+    width: min(100%, 220px);
+}
+
+.qs-terminal-company-line .ant-typography {
+    margin: 0;
+}
+
+.qs-terminal-price-line {
+    justify-content: flex-start;
+    margin: 22px 0;
+}
+
+.qs-terminal-price {
+    color: var(--text-primary);
+    font-size: clamp(24px, 3vw, 36px);
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+
+.qs-terminal-metric-grid,
+.qs-terminal-indicator-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.qs-terminal-metric.ant-card {
+    height: 100%;
+    background: linear-gradient(145deg, var(--bg-card), var(--bg-card-hover));
+}
+
+.qs-terminal-metric .ant-statistic {
+    margin-top: 4px;
+}
+
+.qs-terminal-caption {
+    display: block;
+    margin-top: 3px;
+    font-size: 11px;
+}
+
+.qs-terminal-caveat,
+.qs-terminal-source-note {
+    display: block;
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.qs-terminal-sentiment-summary {
+    justify-content: flex-start;
+    margin-bottom: 12px;
+}
+
+.qs-terminal-article {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.qs-terminal-article:last-of-type {
+    margin-bottom: 12px;
+}
+
+.qs-terminal-article a {
+    color: var(--text-primary);
+    font-weight: 650;
+}
+
+.qs-terminal-article .ant-typography-secondary {
+    font-size: 11px;
+}
+
+.qs-terminal-compare svg {
+    display: block;
+    width: 100%;
+    height: 180px;
+}
+
+.qs-terminal-compare > .ant-space {
+    margin: 6px 0 10px;
+}
+
+.qs-terminal-compare > .ant-typography {
+    display: block;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+    .qs-terminal-overview {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .qs-terminal-header,
+    .qs-terminal-company-line {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .qs-terminal-search {
+        width: 100%;
+    }
+
+    .qs-terminal-metric-grid,
+    .qs-terminal-indicator-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .qs-terminal-compare-card .ant-card-head-wrapper {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .qs-terminal-compare-card .ant-card-extra,
+    .qs-terminal-compare-search {
+        width: 100% !important;
+    }
+}

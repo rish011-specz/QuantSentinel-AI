@@ -1,0 +1,189 @@
+.qs-watchlist-page {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.qs-watchlist-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.qs-watchlist-header .ant-typography {
+    margin: 0;
+}
+
+.qs-watchlist-header .ant-typography-secondary {
+    display: block;
+    margin-top: 5px;
+}
+
+.qs-watchlist-disclosure {
+    border-radius: var(--radius-md);
+}
+
+.qs-watchlist-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+}
+
+.qs-watchlist-stats .ant-card {
+    height: 100%;
+    border-color: var(--border-card);
+    background: linear-gradient(145deg, var(--bg-card), var(--bg-card-hover));
+}
+
+.qs-watchlist-stats .ant-statistic-title {
+    font-size: 11px;
+}
+
+.qs-watchlist-stats .ant-statistic-content {
+    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+}
+
+.qs-watchlist-recent > .ant-card-body {
+    display: flex;
+    min-height: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 8px;
+}
+
+.qs-watchlist-recent .ant-tag {
+    max-width: 100%;
+    overflow: hidden;
+    margin-inline-end: 0;
+    text-overflow: ellipsis;
+}
+
+.qs-watchlist-add-card > .ant-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.qs-watchlist-add-controls {
+    max-width: 520px;
+}
+
+.qs-watchlist-list-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.qs-watchlist-list-controls .ant-input {
+    width: min(100%, 220px);
+}
+
+.qs-watchlist-add-note,
+.qs-watchlist-feed-note {
+    display: block;
+    font-size: 11px;
+}
+
+.qs-watchlist-table-card {
+    min-width: 0;
+}
+
+.qs-watchlist-table-card .ant-card-head {
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.qs-watchlist-table-card .ant-input-search {
+    width: min(100%, 280px);
+}
+
+.qs-watchlist-table-card .ant-table {
+    font-variant-numeric: tabular-nums;
+}
+
+.qs-watchlist-stock,
+.qs-watchlist-number {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+}
+
+.qs-watchlist-stock .ant-typography-secondary,
+.qs-watchlist-number .ant-typography-secondary {
+    font-size: 11px;
+}
+
+.qs-watchlist-sparkline {
+    width: 92px;
+    height: 36px;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--surface-neutral);
+}
+
+.qs-watchlist-detail-note {
+    margin-bottom: 16px;
+}
+
+.qs-watchlist-page .ant-table-tbody > tr > td {
+    transition: background-color var(--transition-fast);
+}
+
+.qs-watchlist-page .ant-table-tbody > tr:hover > td {
+    background: var(--surface-accent) !important;
+}
+
+@media (max-width: 900px) {
+    .qs-watchlist-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+    .qs-watchlist-header {
+        align-items: flex-start;
+    }
+
+    .qs-watchlist-header > .ant-btn {
+        width: 100%;
+    }
+
+    .qs-watchlist-add-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .qs-watchlist-list-controls {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .qs-watchlist-list-controls .ant-select,
+    .qs-watchlist-list-controls .ant-input,
+    .qs-watchlist-list-controls .ant-btn {
+        width: 100%;
+    }
+
+    .qs-watchlist-add-controls > * {
+        width: 100% !important;
+        border-radius: var(--radius-sm) !important;
+    }
+
+    .qs-watchlist-table-card .ant-card-head-wrapper {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .qs-watchlist-table-card .ant-card-extra,
+    .qs-watchlist-table-card .ant-input-search {
+        width: 100%;
+        margin: 0;
+    }
+}

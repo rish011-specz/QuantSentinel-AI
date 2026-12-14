@@ -1,7 +1,7 @@
 # QuantSentinel-AI — Project Status & Demonstration Guide
 
-**Last Updated:** 2026-12-05  
-**Target Submission Date:** 10 December 2026  
+**Last Updated:** 2026-12-13
+**Target Submission Date:** 10 December 2026
 
 ---
 
@@ -9,7 +9,7 @@
 
 | Integration Flow | Status | Verification Evidence |
 |---|---|---|
-| **React → Node.js** | **Working but partially verified** | `npm run build` (`vite build`) passed (`24.91s`, 3,672 modules); frontend math suites pass (`26/26` assertions across 5 files); Node endpoints verified directly via HTTP (`200 OK`). **Browser DOM/click check not completed** (browser subagent quota error `429`). |
+| **React → Node.js** | **Working and verified** | Central `API_URL` uses Node on port 3001. Market, portfolio, screener, paper, consensus, feedback, progress and Backtest V2 browser/API flows are verified; 26 active routes rendered. Full mutation and theme/keyboard action walkthroughs remain manual. |
 | **Node.js → FastAPI** | **Working and verified** | Live E2E call `POST /api/chat` retrieved 3 RAG hits from FastAPI (`ragAvailable: true`, `ragSources: ['glossary.md', 'backtest-results.json', 'backtest-v2.json']`), and `GET /api/consensus/TCS` returned `200 OK` from Node → FastAPI. |
 | **Market Data → LSTM** | **Working and verified** | CSV OHLCV data (`ml-service/data/*.csv`) loaded and validated in `lstm_api.py`; `GET /lstm/predict?symbol=TCS` returned `probUp: 0.4353, asOf: "2026-12-01"`; `GET /lstm/results` returned 10-stock 11-fold walk-forward results (`avg: 0.5064`). |
 | **News → FinBERT** | **Working and verified** | Live E2E `GET /sentiment?company=Tata+Consultancy+Services&must=TCS&limit=3` fetched 3 Google News RSS items and scored them via `ProsusAI/finbert` (`available: true, label: "Neutral", score: 0.0773`); unit tests verify `Unavailable` state when 0 headlines match. |

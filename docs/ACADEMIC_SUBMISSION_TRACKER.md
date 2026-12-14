@@ -11,13 +11,13 @@
 | Deliverable / Requirement | Status | Notes / Evidence |
 |---|---|---|
 | **Original B.Tech Synopsis Located & Audited** | **Complete** | Inspected `QuantSentinel_Synopsis_Filled.pdf` & `SRS.pdf`; documented in `SYNOPSIS_OBJECTIVE_AUDIT.md`. |
-| **Verified Synopsis Objective Completion** | **60.0%** (`3/5` achieved & verified; `1/5` partial HITL contextual loop; `1/5` unimplemented live broker) | Risk Guardrail (`R in {0,1}`) and HITL-to-ChromaDB RAG sync wired and verified; partial/unbuilt scope documented honestly. |
+| **Verified Synopsis Objective Completion** | **80.0% strict verified** (`4/5` objectives verified; Objective 4 remains In Progress at 70%) | Objectives 1, 2, 3 and 5 are Verified Complete. Objective 4 has only a practice-broker Compliant Execution Gate; live broker execution and SEBI certification are not implemented. |
 | **Core Backend & ML Implementation** | **Verified** | `23/23` Node/frontend test suites (`0` failures), `7/7` ML tests, ChromaDB (`38` chunks), and live E2E flows verified. |
 | **Frontend Production Build (`vite build`)** | **Passing** | Built cleanly in `20.35s` (`3,671` modules; single JS chunk warning `2,019.07 kB` non-blocking). |
 | **Backtest V2 Series & Dashboard Charts** | **Complete & Verified** | `backtest-v2-series.json` generated with 100% metric match to `backtest-v2.json`. |
-| **IEEE Research Paper LaTeX Updated** | **Updated & Self-Contained (needs PDF compile)** | Saved at `paper/QuantSentinel-AI_IEEE_Paper.tex` with native TikZ architecture figure (`\ref{fig:arch}`), 5-node consensus, and HITL-to-RAG details; upload directly to Overleaf to compile PDF. |
-| **Live Browser UI Walkthrough** | **Pending (Manual)** | Browser automation blocked by tool quota (`429`); must be visually checked in Chrome before viva. |
-| **Presentation Slides (`Project QuantSentinel -AI Presentation 2.docx` / PDF)** | **Needs Sync** | Update slides to match verified metrics (`50.64%` LSTM, Backtest V2 `-2.9%` to `-10.9%`, Upstox EOD data). |
+| **IEEE Research Paper PDF** | **Complete — 5-page PDF compiled and inspected** | Optimized `paper/QuantSentinel-AI_IEEE_Paper.tex` compiled locally with MiKTeX pdfLaTeX 1.40.29 using IEEEtran conference format. The final `reports/IEEE_PDF/QuantSentinel-AI_IEEE_Paper.pdf` has 5 Letter pages; all pages, Figure 1, Tables I–III, citations and references 1–13 were inspected. No unresolved references, LaTeX warnings, or overfull boxes remain. See `reports/PHASE_16_1_IEEE_SIX_PAGE_OPTIMIZATION_REPORT.md`. |
+| **Live Browser UI Walkthrough** | **Partially Verified** | 26 active routes rendered with 390px/mobile checks and key interactions; full mutation/theme/keyboard/provider walkthrough remains manual. |
+| **Viva Presentation (editable PPTX)** | **Complete — 13-slide deck verified** | `reports/QuantSentinel-AI_Corrected_Viva_Deck.pptx` matches the editable source deck; content was cross-checked against the current IEEE PDF. It preserves LSTM 50.64% vs 50.88% majority baseline and Backtest V2 strategy returns -2.9% to -10.9% vs +5.8% Buy & Hold. Separate static synopsis DOCX/PDF copies were not refreshed. |
 
 ---
 

@@ -7,11 +7,7 @@ const { Option } = Select;
 
 const LANGUAGES = [
   { value: 'en', label: 'English' },
-  { value: 'es', label: 'Español' },
-  { value: 'fr', label: 'Français' },
-  { value: 'de', label: 'Deutsch' },
-  { value: 'ja', label: '日本語' },
-  { value: 'zh', label: '中文' },
+  { value: 'hi', label: 'हिंदी' },
 ];
 
 const TIMEZONES = [

@@ -2,9 +2,10 @@
 // PRACTICE trading: simulated bank, simulated broker wallet and virtual money.
 // Prices are real end-of-day closes. No real order is placed and no real money is involved.
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
     Alert,
+    AutoComplete,
     Button,
     Card,
     Col,
@@ -15,6 +16,7 @@ import {
     Radio,
     Row,
     Segmented,
+    Select,
     Skeleton,
     Space,
     Table,
@@ -23,12 +25,17 @@ import {
     message,
 } from 'antd';
 import dayjs from 'dayjs';
+import { ReloadOutlined, SearchOutlined } from '@ant-design/icons';
+import { fetchStock } from '../marketdata/dataApi';
+import EodChart from '../marketdata/EodChart';
+import EducationHelpButton from '../education/EducationHelpButton';
 import { getAccount, getOrders, placeOrder, previewOrder, reviewOrder, setupAccount, transferMoney } from './paperApi';
+import './paperTrading.css';
 
 const { Title, Text, Paragraph } = Typography;
 
-const GREEN = '#00c853';
-const RED = '#ff3d5a';
+const GREEN = 'var(--accent-green)';
+const RED = 'var(--accent-red)';
 
 const inr = (value) =>
     value === null || value === undefined
@@ -49,13 +56,13 @@ function readLimits() {
 
 function Stat({ title, value, color, caption }) {
     return (
-        <Card size="small" style={{ height: '100%' }}>
-            <Text type="secondary" style={{ fontSize: 12 }}>
+        <Card size="small" className="qs-paper-stat" style={{ height: '100%' }}>
+            <Text className="qs-paper-stat-label" type="secondary">
                 {title}
             </Text>
-            <div style={{ fontSize: 20, fontWeight: 700, color }}>{value}</div>
+            <div className="qs-paper-stat-value" style={{ color }}>{value}</div>
             {caption ? (
-                <Text type="secondary" style={{ fontSize: 11 }}>
+                <Text className="qs-paper-stat-caption" type="secondary">
                     {caption}
                 </Text>
             ) : null}
@@ -66,7 +73,7 @@ function Stat({ title, value, color, caption }) {
 const EMPTY_PREVIEW = { loading: false, error: null, data: null };
 const EMPTY_REVIEW = { loading: false, error: null, text: null };
 
-export default function PaperTradingPage() {
+export default function PaperTradingPage({ onNavigate }) {
     const [state, setState] = useState({ loading: true, error: null, data: null });
     const [orders, setOrders] = useState([]);
     const [startAmount, setStartAmount] = useState(500000);
@@ -75,15 +82,24 @@ export default function PaperTradingPage() {
     const [preview, setPreview] = useState(EMPTY_PREVIEW);
     const [review, setReview] = useState(EMPTY_REVIEW);
     const [language, setLanguage] = useState('english');
+    const [historySearch, setHistorySearch] = useState('');
+    const [historySide, setHistorySide] = useState('all');
     const [busy, setBusy] = useState(false);
+    const [marketContext, setMarketContext] = useState({ loading: false, error: null, data: null });
+    const [marketRange, setMarketRange] = useState('1M');
 
     const load = useCallback(async () => {
+        setState((previous) => ({ ...previous, loading: true, error: null }));
         try {
             const [account, orderData] = await Promise.all([getAccount(), getOrders()]);
             setState({ loading: false, error: null, data: account });
             setOrders(orderData.orders);
+            if (account.setup && account.account?.startingTotal !== null && account.account?.startingTotal !== undefined) {
+                setStartAmount(account.account.startingTotal);
+            }
         } catch (err) {
             setState({ loading: false, error: err.message, data: null });
+            setOrders([]);
         }
     }, []);
 
@@ -91,11 +107,39 @@ export default function PaperTradingPage() {
         load();
     }, [load]);
 
+    useEffect(() => {
+        const symbol = ticket.symbol.trim().toUpperCase();
+        if (!/^[A-Z0-9&-]{1,20}$/.test(symbol)) {
+            setMarketContext({ loading: false, error: null, data: null });
+            return undefined;
+        }
+        const controller = new AbortController();
+        const timer = window.setTimeout(() => {
+            setMarketContext({ loading: true, error: null, data: null });
+            fetchStock(symbol, 'ALL', { signal: controller.signal })
+                .then((data) => setMarketContext({ loading: false, error: null, data }))
+                .catch((error) => {
+                    if (error.name !== 'AbortError') setMarketContext({ loading: false, error: error.message, data: null });
+                });
+        }, 350);
+        return () => {
+            window.clearTimeout(timer);
+            controller.abort();
+        };
+    }, [ticket.symbol]);
+
     const updateTicket = (patch) => {
         setTicket((previous) => ({ ...previous, ...patch }));
         setPreview(EMPTY_PREVIEW);
         setReview(EMPTY_REVIEW);
     };
+
+    const savedSymbols = useMemo(() => {
+        const symbols = [...(state.data?.holdings ?? []), ...orders];
+        return [...new Set(symbols.map((item) => item.symbol).filter(Boolean))]
+            .sort()
+            .map((symbol) => ({ value: symbol, label: `${symbol} · saved practice symbol` }));
+    }, [state.data, orders]);
 
     const payload = () => ({
         symbol: ticket.symbol,
@@ -225,13 +269,24 @@ export default function PaperTradingPage() {
     ];
 
     const orderColumns = [
-        { title: 'When', dataIndex: 'createdAt', render: (value) => dayjs(value).format('DD MMM YYYY, HH:mm') },
-        { title: 'Side', dataIndex: 'side', render: (value) => <Tag color={value === 'BUY' ? 'green' : 'red'}>{value}</Tag> },
-        { title: 'Stock', dataIndex: 'symbol' },
-        { title: 'Qty', dataIndex: 'quantity', align: 'right' },
-        { title: 'Price (close)', dataIndex: 'price', align: 'right', render: inr },
+        {
+            title: 'Executed',
+            dataIndex: 'createdAt',
+            sorter: (a, b) => dayjs(a.createdAt).valueOf() - dayjs(b.createdAt).valueOf(),
+            render: (value) => value ? dayjs(value).format('DD MMM YYYY, HH:mm') : '—',
+        },
+        { title: 'Status', key: 'status', render: () => <Tag color="blue">Executed</Tag> },
+        {
+            title: 'Side',
+            dataIndex: 'side',
+            sorter: (a, b) => String(a.side).localeCompare(String(b.side)),
+            render: (value) => <Tag color={value === 'BUY' ? 'green' : 'red'}>{value}</Tag>,
+        },
+        { title: 'Stock', dataIndex: 'symbol', sorter: (a, b) => String(a.symbol).localeCompare(String(b.symbol)) },
+        { title: 'Qty', dataIndex: 'quantity', align: 'right', sorter: (a, b) => a.quantity - b.quantity },
+        { title: 'Price (close)', dataIndex: 'price', align: 'right', sorter: (a, b) => a.price - b.price, render: inr },
         { title: 'Charges', dataIndex: 'charges', align: 'right', render: inr },
-        { title: 'Close date', dataIndex: 'priceDate', render: (value) => dayjs(value).format('DD MMM YYYY') },
+        { title: 'Price date', dataIndex: 'priceDate', render: (value) => value ? dayjs(value).format('DD MMM YYYY') : '—' },
     ];
 
     const data = state.data;
@@ -262,7 +317,7 @@ export default function PaperTradingPage() {
                         min={1000}
                         max={100000000}
                         step={50000}
-                        addonBefore="₹"
+                        prefix="₹"
                         style={{ width: 200 }}
                     />
                     <Button type="primary" onClick={handleSetup} loading={busy}>
@@ -273,34 +328,71 @@ export default function PaperTradingPage() {
         );
     } else {
         const { account, holdings, totals } = data;
+        const query = historySearch.trim().toLowerCase();
+        const filteredOrders = orders.filter((order) => {
+            const searchableValues = [
+                order.symbol,
+                order.side,
+                order.createdAt,
+                order.priceDate,
+                order.createdAt ? dayjs(order.createdAt).format('DD MMM YYYY') : '',
+                order.priceDate ? dayjs(order.priceDate).format('DD MMM YYYY') : '',
+            ];
+            const matchesSearch =
+                !query || searchableValues.some((value) => String(value ?? '').toLowerCase().includes(query));
+            const matchesSide = historySide === 'all' || order.side === historySide;
+            return matchesSearch && matchesSide;
+        });
+        const hasPositionCostBasis = holdings.every(
+            (holding) =>
+                holding.quantity !== null &&
+                holding.quantity !== undefined &&
+                holding.avgPrice !== null &&
+                holding.avgPrice !== undefined &&
+                Number.isFinite(Number(holding.quantity)) &&
+                Number.isFinite(Number(holding.avgPrice)),
+        );
+        const positionCostBasis = hasPositionCostBasis
+            ? holdings.reduce((sum, holding) => sum + Number(holding.quantity) * Number(holding.avgPrice), 0)
+            : null;
         body = (
             <>
-                <Row gutter={[12, 12]} style={{ marginBottom: 16 }}>
-                    <Col xs={12} md={8} xl={4}>
-                        <Stat title="Practice bank" value={inr(account.bankBalance)} caption="Simulated" />
+                <Row gutter={[12, 12]} className="qs-paper-account-stats">
+                    <Col xs={12} sm={8} xl={6}>
+                        <Stat title="Practice bank" value={inr(account.bankBalance)} caption="Simulated balance" />
                     </Col>
-                    <Col xs={12} md={8} xl={4}>
-                        <Stat title="Broker wallet" value={inr(account.brokerCash)} caption="Simulated cash to trade with" />
+                    <Col xs={12} sm={8} xl={6}>
+                        <Stat title="Available funds" value={inr(account.brokerCash)} caption="Broker wallet · simulated" />
                     </Col>
-                    <Col xs={12} md={8} xl={4}>
-                        <Stat title="Holdings value" value={inr(totals.holdingsValue)} caption="At last close" />
+                    <Col xs={12} sm={8} xl={6}>
+                        <Stat
+                            title="Position cost basis"
+                            value={inr(positionCostBasis)}
+                            caption={hasPositionCostBasis ? 'Quantity × average entry price' : 'Unavailable for one or more positions'}
+                        />
                     </Col>
-                    <Col xs={12} md={8} xl={4}>
-                        <Stat title="Total value" value={inr(totals.totalValue)} caption={totals.totalValue === null ? 'A holding has no price' : 'Bank + wallet + holdings'} />
+                    <Col xs={12} sm={8} xl={6}>
+                        <Stat title="Total simulated value" value={inr(totals.totalValue)} caption={totals.totalValue === null ? 'Unavailable while a holding is unpriced' : 'Bank + wallet + positions'} />
                     </Col>
-                    <Col xs={12} md={8} xl={4}>
-                        <Stat title="Total profit / loss" value={inr(totals.pnl)} color={tone(totals.pnl)} caption={percent(totals.pnlPercent)} />
+                    <Col xs={12} sm={8} xl={6}>
+                        <Stat title="Simulated P&L" value={inr(totals.pnl)} color={tone(totals.pnl)} caption={percent(totals.pnlPercent)} />
                     </Col>
-                    <Col xs={12} md={8} xl={4}>
+                    <Col xs={12} sm={8} xl={6}>
                         <Stat title="Realized profit" value={inr(totals.realizedPnl)} color={tone(totals.realizedPnl)} caption="From sales" />
+                    </Col>
+                    <Col xs={12} sm={8} xl={6}>
+                        <Stat title="Open positions" value={String(holdings.length)} caption="Current simulated holdings" />
+                    </Col>
+                    <Col xs={12} sm={8} xl={6}>
+                        <Stat title="Executions loaded" value={String(orders.length)} caption="History API returns up to 100" />
                     </Col>
                 </Row>
 
-                <Row gutter={[16, 16]}>
+                <Row gutter={[16, 16]} className="qs-paper-trading-grid">
                     <Col xs={24} xl={10}>
-                        <Card size="small" title="Move practice money" style={{ marginBottom: 16 }}>
+                        <Card size="small" title="Move practice money" className="qs-paper-section-card">
                             <Space wrap>
-                                <InputNumber value={transferAmount} onChange={setTransferAmount} min={1} step={10000} addonBefore="₹" style={{ width: 170 }} />
+                                <InputNumber aria-label="Transfer amount" value={transferAmount} onChange={setTransferAmount} min={1} step={10000} prefix="₹" style={{ width: 170 }} />
                                 <Button onClick={() => handleTransfer('toBroker')} loading={busy}>
                                     Bank to broker
                                 </Button>
@@ -310,7 +402,7 @@ export default function PaperTradingPage() {
                             </Space>
                         </Card>
 
-                        <Card size="small" title="Order ticket (practice)">
+                        <Card size="small" title="Order ticket (practice)" className="qs-paper-section-card">
                             <Space direction="vertical" style={{ width: '100%' }} size={12}>
                                 <Radio.Group
                                     optionType="button"
@@ -322,10 +414,29 @@ export default function PaperTradingPage() {
                                         { label: 'Sell', value: 'SELL' },
                                     ]}
                                 />
-                                <Input
-                                    placeholder="NSE symbol, for example TCS"
+                                <AutoComplete
+                                    aria-label="Search or enter an NSE symbol"
+                                    options={savedSymbols}
+                                    filterOption={(input, option) =>
+                                        String(option?.value ?? '').toLowerCase().includes(input.toLowerCase())
+                                    }
                                     value={ticket.symbol}
-                                    onChange={(event) => updateTicket({ symbol: event.target.value.toUpperCase() })}
+                                    onChange={(value) => updateTicket({ symbol: value.toUpperCase() })}
+                                >
+                                    <Input
+                                        aria-label="Search or enter an NSE symbol"
+                                        prefix={<SearchOutlined />}
+                                        placeholder="Search saved symbols or enter an NSE symbol"
+                                    />
+                                </AutoComplete>
+                                <Text type="secondary" className="qs-paper-field-hint">
+                                    Saved practice symbols are suggestions; any NSE symbol can be entered and is validated by the order preview.
+                                </Text>
+                                <Alert
+                                    type="info"
+                                    showIcon
+                                    message="Execution type: immediate practice fill at the latest available EOD close"
+                                    description="Limit orders and exchange stop-loss orders are not supported. The optional stop-price input is only a simulator risk check; it does not place an exit order."
                                 />
                                 <InputNumber
                                     placeholder="Quantity (whole shares)"
@@ -337,11 +448,11 @@ export default function PaperTradingPage() {
                                 />
                                 {ticket.side === 'BUY' ? (
                                     <InputNumber
-                                        placeholder="Stop-loss price (optional)"
+                                        placeholder="Risk-check stop price (optional)"
                                         value={ticket.stopPrice}
                                         onChange={(value) => updateTicket({ stopPrice: value })}
                                         min={0}
-                                        addonBefore="₹"
+                                        prefix="₹"
                                         style={{ width: '100%' }}
                                     />
                                 ) : null}
@@ -364,10 +475,38 @@ export default function PaperTradingPage() {
                                 </Space>
                             </Space>
                         </Card>
+
+                        <Card size="small" title="Selected stock · daily market context" className="qs-paper-section-card">
+                            {marketContext.loading ? (
+                                <Skeleton active paragraph={{ rows: 4 }} />
+                            ) : marketContext.error ? (
+                                <Alert type="warning" showIcon message="Daily chart unavailable" description={marketContext.error} />
+                            ) : marketContext.data ? (
+                                <>
+                                    <div className="qs-paper-chart-heading">
+                                        <div>
+                                            <Text strong>{marketContext.data.name} ({marketContext.data.symbol})</Text>
+                                            <Text type="secondary">Latest close · EOD {dayjs(marketContext.data.stats.asOf).format('DD MMM YYYY')} · not live</Text>
+                                        </div>
+                                        <Button size="small" onClick={() => onNavigate?.('stock-terminal', marketContext.data.symbol)}>
+                                            Open stock terminal
+                                        </Button>
+                                    </div>
+                                    <EodChart
+                                        candles={marketContext.data.candles}
+                                        symbol={marketContext.data.symbol}
+                                        range={marketRange}
+                                        onRangeChange={setMarketRange}
+                                    />
+                                </>
+                            ) : (
+                                <Empty description="Enter a valid NSE symbol to view its actual daily price history." />
+                            )}
+                        </Card>
                     </Col>
 
                     <Col xs={24} xl={14}>
-                        <Card size="small" title="Order check" style={{ marginBottom: 16 }}>
+                        <Card size="small" title="Order check" className="qs-paper-section-card">
                             {preview.error ? (
                                 <Alert type="error" showIcon message={preview.error} />
                             ) : preview.loading ? (
@@ -376,7 +515,7 @@ export default function PaperTradingPage() {
                                 <>
                                     <Row gutter={[12, 12]} style={{ marginBottom: 12 }}>
                                         <Col xs={12} md={6}>
-                                            <Stat title={`${pv.symbol} last close`} value={inr(pv.price)} caption={`${pv.name ?? ''} · ${dayjs(pv.priceDate).format('DD MMM YYYY')}`} />
+                                            <Stat title={`${pv.symbol} last close`} value={inr(pv.price)} caption={`${pv.name ?? ''} · EOD ${dayjs(pv.priceDate).format('DD MMM YYYY')}`} />
                                         </Col>
                                         <Col xs={12} md={6}>
                                             <Stat title="Order value" value={inr(pv.value)} caption={`Charges ${inr(pv.charges)} (0.1% demo)`} />
@@ -436,32 +575,100 @@ export default function PaperTradingPage() {
                     </Col>
                 </Row>
 
-                <Card size="small" title="Practice holdings" style={{ marginBottom: 16 }}>
-                    {holdings.length === 0 ? (
-                        <Empty description="No holdings yet. Move money to the broker wallet and place a practice order." />
-                    ) : (
-                        <Table rowKey="symbol" size="small" columns={holdingColumns} dataSource={holdings} pagination={false} scroll={{ x: 800 }} />
-                    )}
+                <Row gutter={[16, 16]} className="qs-paper-positions-grid">
+                    <Col xs={24} xl={16}>
+                        <Card size="small" title="Open positions" className="qs-paper-section-card">
+                            {holdings.length === 0 ? (
+                                <Empty description="No open positions in this practice account." />
+                            ) : (
+                                <Table rowKey="symbol" size="small" columns={holdingColumns} dataSource={holdings} pagination={false} scroll={{ x: 800 }} />
+                            )}
+                        </Card>
+                    </Col>
+                    <Col xs={24} xl={8}>
+                        <Card size="small" title="Pending orders" className="qs-paper-section-card qs-paper-pending-card">
+                            <Alert
+                                type="info"
+                                showIcon
+                                message="Pending orders are not supported"
+                                description="The simulator executes a confirmed practice order immediately at the available end-of-day close."
+                            />
+                        </Card>
+                    </Col>
+                </Row>
+
+                <Card size="small" title="Executed trades" className="qs-paper-section-card">
+                    <Row gutter={[12, 12]}>
+                        <Col xs={12} md={8}>
+                            <Stat title="Buy executions loaded" value={String(orders.filter((order) => order.side === 'BUY').length)} caption="From returned order history" />
+                        </Col>
+                        <Col xs={12} md={8}>
+                            <Stat title="Sell executions loaded" value={String(orders.filter((order) => order.side === 'SELL').length)} caption="From returned order history" />
+                        </Col>
+                        <Col xs={24} md={8}>
+                            <Stat
+                                title="Most recent execution"
+                                value={orders[0]?.createdAt ? dayjs(orders[0].createdAt).format('DD MMM YYYY') : 'No executions'}
+                                caption="Based on returned order history"
+                            />
+                        </Col>
+                    </Row>
                 </Card>
 
                 <Card
                     size="small"
-                    title="Practice orders"
+                    title="Transaction history"
+                    className="qs-paper-section-card"
                     extra={
-                        <Popconfirm title="Start again?" description="This deletes the practice account and its orders." okText="Start again" onConfirm={handleSetup}>
+                        <Popconfirm
+                            title="Reset practice account?"
+                            description={`This deletes this practice account, its positions and order history, then creates a fresh account with ${inr(account.startingTotal)}.`}
+                            okText="Reset account"
+                            onConfirm={handleSetup}
+                        >
                             <Button size="small" danger>
                                 Reset practice account
                             </Button>
                         </Popconfirm>
                     }
                 >
+                    <div className="qs-paper-history-toolbar">
+                        <Input
+                            aria-label="Search transaction history"
+                            allowClear
+                            prefix={<SearchOutlined />}
+                            placeholder="Search symbol or date"
+                            value={historySearch}
+                            onChange={(event) => setHistorySearch(event.target.value)}
+                        />
+                        <Select
+                            aria-label="Filter transaction side"
+                            value={historySide}
+                            onChange={setHistorySide}
+                            options={[
+                                { value: 'all', label: 'All sides' },
+                                { value: 'BUY', label: 'Buy' },
+                                { value: 'SELL', label: 'Sell' },
+                            ]}
+                        />
+                    </div>
                     {orders.length === 0 ? (
-                        <Empty description="No orders yet." />
+                        <Empty description="No practice executions yet." />
+                    ) : filteredOrders.length === 0 ? (
+                        <Empty description="No executions match these filters." />
                     ) : (
-                        <Table rowKey="id" size="small" columns={orderColumns} dataSource={orders} pagination={{ pageSize: 10, hideOnSinglePage: true, showSizeChanger: false }} scroll={{ x: 700 }} />
+                        <Table
+                            rowKey="id"
+                            size="small"
+                            columns={orderColumns}
+                            dataSource={filteredOrders}
+                            pagination={{ pageSize: 10, hideOnSinglePage: true, showSizeChanger: false }}
+                            scroll={{ x: 850 }}
+                        />
                     )}
-                    <Text type="secondary" style={{ display: 'block', marginTop: 8, fontSize: 12 }}>
-                        Resetting uses the starting balance in the box where you created the account (currently {inr(startAmount)}).
+                    <Text type="secondary" className="qs-paper-history-note">
+                        The API returns at most the latest 100 orders; older transaction history is not available on this page.
+                        All listed orders are executions, not pending orders.
                     </Text>
                 </Card>
             </>
@@ -469,17 +676,27 @@ export default function PaperTradingPage() {
     }
 
     return (
-        <div className="qs-content fade-in">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' }}>
+        <div className="qs-content fade-in qs-paper-page">
+            <div className="qs-paper-header">
                 <Title level={3} style={{ margin: 0 }}>
-                    Practice Trading
+                    Paper Trading
                 </Title>
                 <Tag color="gold">DEMO · SIMULATED MONEY</Tag>
+                <Button
+                    className="qs-paper-refresh"
+                    icon={<ReloadOutlined />}
+                    onClick={load}
+                    loading={state.loading}
+                >
+                    Refresh
+                </Button>
+                <EducationHelpButton onNavigate={onNavigate} lesson="paper-trading" label="Paper Trading guide" />
+                <Button onClick={() => onNavigate?.('trading-academy')}>Trading Academy</Button>
             </div>
             <Alert
                 type="warning"
                 showIcon
-                style={{ marginBottom: 16 }}
+                className="qs-paper-caveat"
                 message="Practice mode: simulated bank, simulated broker and virtual money. No real order is placed."
                 description="Stock prices are real end-of-day closes from Upstox's public data, and orders fill at the last close. Charges are a demo assumption of 0.1%. Connecting a real broker would need the broker's own approved login and the required regulatory steps. Educational information only, not investment advice."
             />

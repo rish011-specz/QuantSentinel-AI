@@ -40,6 +40,8 @@ import { API_URL } from '../../services/config';
 const { Title, Text, Paragraph } = Typography;
 
 const STATUS_COLOR = {
+    Complete: 'success',
+    Partial: 'warning',
     'Not Started': 'default',
     'In Progress': 'processing',
     'Implemented': 'cyan',
@@ -243,7 +245,12 @@ export default function ProgressPage() {
     const build = data.testing.productionBuild;
     const apiInt = data.testing.apiIntegration;
     const browser = data.testing.browserVerification;
-    const criticalTasks = (data.remainingWork ?? []).filter((r) => r.priority === 'Critical' || r.priority === 'High');
+    const pendingTasks = (data.remainingWork ?? []).filter((r) => r.status !== 'Complete');
+    const criticalTasks = pendingTasks.filter((r) => r.priority === 'Critical' || r.priority === 'High');
+    const documentationItems = data.documentationItems ?? [];
+    const incompleteDocumentation = documentationItems.filter((d) => d.status !== 'Verified Complete').length;
+    const documentationHint = `${documentationItems.length - incompleteDocumentation}/${documentationItems.length} verified; ${incompleteDocumentation} incomplete`;
+    const inProgressSynopsisObjective = (data.synopsisObjectives ?? []).find((objective) => objective.status === 'In Progress');
 
     const moduleCols = [
         {
@@ -392,16 +399,16 @@ export default function ProgressPage() {
                 </Col>
                 <Col xs={24} sm={12} xl={6}>
                     <Card size="small" style={CARD_STYLE}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                            <Progress type="circle" percent={computed.synopsis.strictPct} size={76} strokeColor="#00e676" />
-                            <div>
-                                <Text type="secondary" style={{ fontSize: 12 }}>Synopsis Objectives</Text>
-                                <div style={{ fontSize: 22, fontWeight: 700, fontFamily: 'var(--font-mono)' }}>{computed.synopsis.verified} / {computed.synopsis.total}</div>
-                                <Text type="secondary" style={{ fontSize: 11 }}>
-                                    {computed.synopsis.inProgress} In Progress · {computed.synopsis.notStarted} Not Started
-                                </Text>
-                            </div>
+                        <Text type="secondary" style={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                            Synopsis Objectives
+                        </Text>
+                        <div style={{ fontSize: 18, fontWeight: 700, fontFamily: 'var(--font-mono)', marginTop: 6 }}>
+                            {computed.synopsis.completed}/{computed.synopsis.total} COMPLETED — {computed.synopsis.strictPct}%
                         </div>
+                        <Progress percent={computed.synopsis.strictPct} showInfo={false} strokeColor="#00e676" style={{ margin: '8px 0 2px' }} />
+                        <Text type="secondary" style={{ fontSize: 11 }}>
+                            {computed.synopsis.remaining} {computed.synopsis.remaining === 1 ? 'objective' : 'objectives'} remaining · {computed.synopsis.inProgress} In Progress
+                        </Text>
                     </Card>
                 </Col>
                 <Col xs={24} sm={12} xl={6}>
@@ -423,25 +430,63 @@ export default function ProgressPage() {
                         <Statistic
                             title="Critical / High Pending"
                             value={criticalTasks.length}
-                            suffix={`/ ${data.remainingWork.length} total`}
+                            suffix={`/ ${pendingTasks.length} pending`}
                             valueStyle={{ color: '#ff9800', fontFamily: 'var(--font-mono)' }}
                         />
                         <Space wrap size={4} style={{ marginTop: 10 }}>
-                            <Tag color="red">{data.remainingWork.filter((r) => r.priority === 'Critical').length} Critical</Tag>
-                            <Tag color="orange">{data.remainingWork.filter((r) => r.priority === 'High').length} High</Tag>
-                            <Tag color="blue">{data.remainingWork.filter((r) => r.priority === 'Medium').length} Med</Tag>
+                            <Tag color="red">{pendingTasks.filter((r) => r.priority === 'Critical').length} Critical</Tag>
+                            <Tag color="orange">{pendingTasks.filter((r) => r.priority === 'High').length} High</Tag>
+                            <Tag color="blue">{pendingTasks.filter((r) => r.priority === 'Medium').length} Med</Tag>
+                            <Tag color={PRIORITY_COLOR.Low}>{pendingTasks.filter((r) => r.priority === 'Low').length} Low</Tag>
                         </Space>
                     </Card>
                 </Col>
             </Row>
 
+            {inProgressSynopsisObjective ? (
+                <Card
+                    size="small"
+                    style={{
+                        ...CARD_STYLE,
+                        marginBottom: 16,
+                        borderLeft: '3px solid #1677ff',
+                    }}
+                    title={(
+                        <Space wrap size={8}>
+                            <SafetyCertificateOutlined style={{ color: '#1677ff' }} />
+                            <span>{inProgressSynopsisObjective.id === 4 ? 'SEBI COMPLIANT EXECUTION' : inProgressSynopsisObjective.objective}</span>
+                        </Space>
+                    )}
+                    extra={<Tag color={STATUS_COLOR[inProgressSynopsisObjective.status]}>{inProgressSynopsisObjective.status}</Tag>}
+                >
+                    <Row gutter={[16, 8]} align="middle">
+                        <Col xs={24} md={8}>
+                            <Text strong>Implementation progress</Text>
+                            <div style={{ fontSize: 22, fontWeight: 700, fontFamily: 'var(--font-mono)', marginTop: 4 }}>
+                                {inProgressSynopsisObjective.completionPct}%
+                            </div>
+                            <Progress percent={inProgressSynopsisObjective.completionPct} showInfo={false} strokeColor="#1677ff" />
+                        </Col>
+                        <Col xs={24} md={16}>
+                            <Text strong>Remaining</Text>
+                            <Paragraph type="secondary" style={{ margin: '4px 0 0' }}>
+                                {inProgressSynopsisObjective.remainingWork}
+                            </Paragraph>
+                            <Text type="secondary" style={{ fontSize: 12 }}>
+                                Educational controls on the simulated practice broker only; no live broker execution or SEBI certification.
+                            </Text>
+                        </Col>
+                    </Row>
+                </Card>
+            ) : null}
+
             <Row gutter={[12, 12]} style={{ marginBottom: 16 }}>
                 <Col xs={24} sm={12} lg={8} xl={4}><PillarCard label="Frontend" pct={cats.frontendPct} hint="20 UI routes; Chrome walkthrough pending" /></Col>
                 <Col xs={24} sm={12} lg={8} xl={4}><PillarCard label="Backend" pct={cats.backendPct} hint="Express, SQLite, Upstox, Backtest V2" /></Col>
                 <Col xs={24} sm={12} lg={8} xl={4}><PillarCard label="AI / ML" pct={cats.aiMlPct} hint="LSTM, FinBERT, LangGraph, RAG; HITL stage-2 open" /></Col>
-                <Col xs={24} sm={12} lg={8} xl={4}><PillarCard label="Integration" pct={cats.integrationPct} hint="9/10 flows 100%; React->Node 50%" /></Col>
+                <Col xs={24} sm={12} lg={8} xl={4}><PillarCard label="Integration" pct={cats.integrationPct} hint="10/10 flows 100%; React→Node verified" /></Col>
                 <Col xs={24} sm={12} lg={8} xl={4}><PillarCard label="Testing" pct={cats.testingPct} hint="Unit + E2E + Build (3/4); Browser UI blocked" /></Col>
-                <Col xs={24} sm={12} lg={8} xl={4}><PillarCard label="Documentation" pct={cats.documentationPct} hint="5 repo docs verified; Overleaf PDF & slides open" /></Col>
+                <Col xs={24} sm={12} lg={8} xl={4}><PillarCard label="Documentation" pct={cats.documentationPct} hint={documentationHint} /></Col>
             </Row>
 
             {/* Quick Priority Strip */}
@@ -686,9 +731,9 @@ export default function ProgressPage() {
                     },
                     {
                         key: 'remaining',
-                        label: `Remaining Work (${data.remainingWork.length})`,
+                        label: `Submission Gates (${data.remainingWork.length})`,
                         children: (
-                            <Card size="small" style={CARD_STYLE}>
+                            <Card size="small" style={CARD_STYLE} title="Submission Gates and Remaining Work">
                                 <Space style={{ marginBottom: 12 }}>
                                     <Text type="secondary">Priority:</Text>
                                     <Select
@@ -699,7 +744,7 @@ export default function ProgressPage() {
                                     />
                                 </Space>
                                 {filteredRemaining.length === 0 ? (
-                                    <Empty description="No pending tasks match this priority." />
+                                    <Empty description="No submission gates match this priority." />
                                 ) : (
                                     <Table
                                         size="small"
@@ -710,7 +755,8 @@ export default function ProgressPage() {
                                         columns={[
                                             { title: 'ID', dataIndex: 'id', key: 'id', width: 85 },
                                             { title: 'Priority', dataIndex: 'priority', key: 'priority', width: 100, render: (p) => <Tag color={PRIORITY_COLOR[p]}>{p}</Tag> },
-                                            { title: 'Pending Task', dataIndex: 'title', key: 'title', width: 240, render: (v) => <Text strong>{v}</Text> },
+                                            { title: 'Status', dataIndex: 'status', key: 'status', width: 110, render: (st) => <Tag color={STATUS_COLOR[st] || 'default'}>{st || 'Partial'}</Tag> },
+                                            { title: 'Submission / Remaining Gate', dataIndex: 'title', key: 'title', width: 260, render: (v) => <Text strong>{v}</Text> },
                                             { title: 'Why Needed', dataIndex: 'why', key: 'why', render: (v) => <Text style={{ fontSize: 12 }}>{v}</Text> },
                                             { title: 'Action Required', dataIndex: 'whatToDo', key: 'whatToDo', render: (v) => <Text type="secondary" style={{ fontSize: 12 }}>{v}</Text> },
                                         ]}

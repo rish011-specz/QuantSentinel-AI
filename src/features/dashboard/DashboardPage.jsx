@@ -18,17 +18,24 @@ import {
     message,
     theme,
 } from 'antd';
-import { ReloadOutlined } from '@ant-design/icons';
+import {
+    ArrowDownOutlined,
+    ArrowRightOutlined,
+    ArrowUpOutlined,
+    MessageOutlined,
+    ReloadOutlined,
+} from '@ant-design/icons';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import dayjs from 'dayjs';
-import { fetchHoldings } from '../../services/portfolioApi';
+import { fetchHoldings, fetchTransactions } from '../../services/portfolioApi';
 import { fetchIndexHistory, fetchIndices, fetchPortfolioAnalytics, refreshPrices } from '../marketdata/dataApi';
 import NewsSentimentPanel from '../../components/NewsSentimentPanel';
+import EducationHelpButton from '../education/EducationHelpButton';
 
 const { Title, Text } = Typography;
 
-const GREEN = '#00c853';
-const RED = '#ff3d5a';
+const GREEN = 'var(--accent-green)';
+const RED = 'var(--accent-red)';
 const RANGES = ['1M', '3M', '6M', '1Y'];
 
 const round2 = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
@@ -56,18 +63,18 @@ function KpiCard({ title, value, color, caption }) {
     return (
         <Card
             size="small"
+            className="qs-kpi-card"
             style={{
                 height: '100%',
-                borderLeft: `4px solid ${color || '#1677ff'}`,
-                boxShadow: '0 4px 16px rgba(22,119,255,0.15)',
+                borderLeft: `3px solid ${color || 'var(--border-active)'}`,
             }}
         >
-            <Text type="secondary" style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.6 }}>
+            <Text className="qs-kpi-label" type="secondary">
                 {title}
             </Text>
-            <div style={{ fontSize: 26, fontWeight: 800, marginTop: 4, color }}>{value}</div>
+            <div className="qs-kpi-value" style={{ color }}>{value}</div>
             {caption ? (
-                <Text type="secondary" style={{ fontSize: 12 }}>
+                <Text className="qs-kpi-caption" type="secondary">
                     {caption}
                 </Text>
             ) : null}
@@ -132,19 +139,19 @@ function PortfolioSection({ holdingsState, analytics, refreshing, onRefreshPrice
     }
 
     return (
-        <div>
-            <Row gutter={[16, 16]}>
-                <Col xs={24} sm={12} xl={6}>
+        <div className="qs-dashboard-portfolio">
+            <Row gutter={[12, 12]}>
+                <Col xs={24} sm={12} md={8} xl={4}>
                     <KpiCard
                         title="Portfolio value"
                         value={formatInr(totals.currentValue)}
                         caption={totals.allPriced ? 'From your latest prices' : 'Some holdings have no price yet'}
                     />
                 </Col>
-                <Col xs={24} sm={12} xl={6}>
+                <Col xs={24} sm={12} md={8} xl={4}>
                     <KpiCard title="Total invested" value={formatInr(totals.invested)} caption={`${holdings.length} holdings`} />
                 </Col>
-                <Col xs={24} sm={12} xl={6}>
+                <Col xs={24} sm={12} md={8} xl={4}>
                     <KpiCard
                         title="Unrealized P&L"
                         value={formatSignedInr(totals.unrealized)}
@@ -152,7 +159,7 @@ function PortfolioSection({ holdingsState, analytics, refreshing, onRefreshPrice
                         caption="On holdings that have a price"
                     />
                 </Col>
-                <Col xs={24} sm={12} xl={6}>
+                <Col xs={24} sm={12} md={8} xl={4}>
                     <KpiCard
                         title="Realized P&L"
                         value={formatSignedInr(summary.totalRealizedPnl)}
@@ -160,18 +167,18 @@ function PortfolioSection({ holdingsState, analytics, refreshing, onRefreshPrice
                         caption="From completed sales"
                     />
                 </Col>
-                <Col xs={24} sm={12} xl={6}>
+                <Col xs={24} sm={12} md={8} xl={4}>
                     <KpiCard title="Last session P&L" value={todayValue} color={todayColor} caption={todayCaption} />
                 </Col>
-                <Col xs={24} sm={12} xl={6}>
+                <Col xs={24} sm={12} md={8} xl={4}>
                     <KpiCard title="Available cash" value="Not tracked" color="var(--text-muted)" caption="Cash is not recorded yet" />
                 </Col>
             </Row>
-            <div style={{ marginTop: 12 }}>
+            <div className="qs-dashboard-refresh">
                 <Button icon={<ReloadOutlined />} onClick={onRefreshPrices} loading={refreshing}>
                     Refresh prices (last close)
                 </Button>
-                <Text type="secondary" style={{ marginLeft: 12, fontSize: 12 }}>
+                <Text type="secondary">
                     The first refresh can take up to a minute while the NSE stock list downloads.
                 </Text>
             </div>
@@ -199,21 +206,28 @@ function IndicesSection({ state, onRetry }) {
         );
     }
     return (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 16 }}>
+        <div className="qs-dashboard-index-grid">
             {state.data.indices.map((index) => (
-                <Card size="small" key={index.id}>
-                    <Text type="secondary" style={{ fontSize: 12 }}>
+                <Card size="small" key={index.id} className="qs-index-card">
+                    <Text className="qs-index-label" type="secondary">
                         {index.label}
                     </Text>
                     {index.available ? (
                         <>
-                            <div style={{ fontSize: 22, fontWeight: 700, marginTop: 4 }}>{formatNumber(index.close)}</div>
-                            <div style={{ color: pnlColor(index.change), fontWeight: 600 }}>
+                            <div className="qs-index-value">{formatNumber(index.close)}</div>
+                            <div
+                                className={`qs-index-change ${
+                                    index.change > 0 ? 'is-positive' : index.change < 0 ? 'is-negative' : 'is-neutral'
+                                }`}
+                                style={{ color: pnlColor(index.change) }}
+                            >
+                                {index.change > 0 ? <ArrowUpOutlined aria-hidden="true" /> : null}
+                                {index.change < 0 ? <ArrowDownOutlined aria-hidden="true" /> : null}
                                 {index.change > 0 ? '+' : ''}
                                 {formatNumber(index.change)} ({index.changePercent > 0 ? '+' : ''}
                                 {index.changePercent}%)
                             </div>
-                            <Text type="secondary" style={{ fontSize: 11 }}>
+                            <Text className="qs-index-date" type="secondary">
                                 Close · {dayjs(index.asOf).format('DD MMM YYYY')}
                             </Text>
                             {index.note ? (
@@ -284,10 +298,11 @@ function IndexChart({ indices }) {
 
     return (
         <Card
+            className="qs-dashboard-card qs-index-chart-card"
             title="Index chart (daily closes)"
             extra={
-                <Space wrap>
-                    <Select value={indexId} onChange={setIndexId} options={options} style={{ width: 180 }} />
+                <Space className="qs-index-chart-controls" wrap>
+                    <Select value={indexId} onChange={setIndexId} options={options} />
                     <Segmented options={RANGES} value={range} onChange={setRange} />
                 </Space>
             }
@@ -307,16 +322,18 @@ function IndexChart({ indices }) {
                             {data.changePercent}% over {range}
                         </Text>
                     </div>
-                    <div style={{ width: '100%', height: 280 }}>
+                    <div className="qs-index-chart-plot">
                         <ResponsiveContainer width="100%" height="100%">
                             <AreaChart data={data.candles} margin={{ top: 10, right: 16, bottom: 0, left: 0 }}>
-                                <CartesianGrid strokeDasharray="3 3" stroke={token.colorBorderSecondary} />
+                                <CartesianGrid vertical={false} strokeDasharray="3 4" stroke={token.colorBorderSecondary} />
                                 <XAxis
                                     dataKey="date"
                                     tickFormatter={(value) => dayjs(value).format('DD MMM')}
                                     tick={axisTick}
                                     stroke={token.colorBorderSecondary}
                                     minTickGap={30}
+                                    axisLine={false}
+                                    tickLine={false}
                                 />
                                 <YAxis
                                     domain={['auto', 'auto']}
@@ -324,19 +341,32 @@ function IndexChart({ indices }) {
                                     tick={axisTick}
                                     stroke={token.colorBorderSecondary}
                                     width={70}
+                                    axisLine={false}
+                                    tickLine={false}
                                 />
                                 <Tooltip
                                     labelFormatter={(value) => dayjs(value).format('DD MMM YYYY')}
                                     formatter={(value) => [formatNumber(value), 'Close']}
+                                    cursor={{ stroke: token.colorBorderSecondary, strokeDasharray: '3 3' }}
                                     contentStyle={{
                                         background: token.colorBgElevated,
                                         border: `1px solid ${token.colorBorder}`,
-                                        borderRadius: 8,
+                                        borderRadius: 10,
+                                        boxShadow: 'var(--shadow-card)',
                                     }}
                                     itemStyle={{ color: token.colorText }}
                                     labelStyle={{ color: token.colorText }}
                                 />
-                                <Area type="monotone" dataKey="close" stroke={color} fill={color} fillOpacity={0.15} strokeWidth={2} dot={false} />
+                                <Area
+                                    type="monotone"
+                                    dataKey="close"
+                                    stroke={color}
+                                    fill={color}
+                                    fillOpacity={0.12}
+                                    strokeWidth={2.25}
+                                    dot={false}
+                                    activeDot={{ r: 4, strokeWidth: 2, stroke: token.colorBgContainer }}
+                                />
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>
@@ -390,58 +420,243 @@ function TopHoldings({ holdingsState }) {
     ];
 
     return (
-        <Card title="Top holdings" size="small">
+        <Card title="Top holdings" size="small" className="qs-dashboard-card">
             <Table rowKey="stockId" size="small" columns={columns} dataSource={rows} pagination={false} scroll={{ x: 500 }} />
         </Card>
     );
 }
 
-function FeaturedSection({ title, subtitle, children }) {
-    const { token } = theme.useToken();
+function WatchlistSection({ holdingsState, onNavigate }) {
+    const { loading, error, holdings } = holdingsState;
+
+    if (loading) {
+        return (
+            <Card title="Watchlist" size="small">
+                <Skeleton active paragraph={{ rows: 4 }} />
+            </Card>
+        );
+    }
+
+    if (error) {
+        return (
+            <Card title="Watchlist" size="small">
+                <Alert type="error" showIcon message="Could not load watchlist" description={error} />
+            </Card>
+        );
+    }
+
     return (
-        <div
-            style={{
-                marginBottom: 24,
-                padding: 2,
-                borderRadius: 16,
-                background: 'linear-gradient(135deg, #1677ff, #00d4ff, #7c4dff)',
-                boxShadow: '0 8px 32px rgba(22,119,255,0.3)',
-            }}
+        <Card
+            id="dashboard-watchlist"
+            title="Watchlist"
+            size="small"
+            className="qs-dashboard-card"
+            extra={<Button type="link" size="small" onClick={() => onNavigate?.('portfolio')}>Manage holdings</Button>}
         >
-            <div style={{ borderRadius: 14, padding: 20, background: token.colorBgContainer }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                    <Title level={4} style={{ margin: 0 }}>
-                        {title}
-                    </Title>
-                    <span
-                        style={{
-                            padding: '2px 10px',
-                            borderRadius: 999,
-                            fontSize: 11,
-                            fontWeight: 700,
-                            color: '#fff',
-                            background: 'linear-gradient(90deg, #1677ff, #7c4dff)',
-                        }}
-                    >
-                        AI · FinBERT
-                    </span>
+            {holdings.length === 0 ? (
+                <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No holdings yet. Add an investment from the Portfolio page." />
+            ) : (
+                <div>
+                    {holdings.slice(0, 6).map((holding) => (
+                        <div
+                            key={holding.stockId}
+                            style={{
+                                display: 'grid',
+                                gridTemplateColumns: 'minmax(120px, 1fr) auto',
+                                gap: 12,
+                                alignItems: 'center',
+                                padding: '10px 0',
+                                borderBottom: '1px solid var(--border-subtle)',
+                            }}
+                        >
+                            <div>
+                                <Text strong>{holding.symbol}</Text>
+                                <div><Text type="secondary" style={{ fontSize: 12 }}>{holding.companyName}</Text></div>
+                            </div>
+                            <div style={{ textAlign: 'right' }}>
+                                <div style={{ fontWeight: 700 }}>{formatInr(holding.currentValue ?? holding.avgPrice)}</div>
+                                <Text type={holding.currentValue === null ? 'secondary' : undefined} style={{ fontSize: 11 }}>
+                                    {holding.currentValue === null ? 'Last close unavailable' : 'Latest value'}
+                                </Text>
+                            </div>
+                        </div>
+                    ))}
                 </div>
-                <Text type="secondary" style={{ display: 'block', margin: '4px 0 12px', fontSize: 13 }}>
-                    {subtitle}
-                </Text>
-                {children}
-            </div>
-        </div>
+            )}
+        </Card>
     );
 }
 
-export default function DashboardPage() {
+function RiskOverview({ analytics, onNavigate }) {
+    const risk = analytics.data?.risk;
+    const available = Boolean(risk?.available);
+    const metrics = [
+        { label: 'Annual volatility', data: risk?.volatility, value: (data) => `${data.annualPercent}%` },
+        { label: 'Sharpe ratio', data: risk?.sharpe, value: (data) => data.value },
+        { label: 'Max drawdown', data: risk?.maxDrawdown, value: (data) => `${data.percent}%` },
+        { label: 'Market beta', data: risk?.beta, value: (data) => data.value },
+    ];
+    return (
+        <Card
+            title="Risk overview"
+            size="small"
+            className="qs-dashboard-card"
+            extra={<Button type="link" size="small" onClick={() => onNavigate?.('risk')}>Open Risk Manager</Button>}
+        >
+            {analytics.loading ? (
+                <Skeleton active paragraph={{ rows: 3 }} />
+            ) : analytics.error ? (
+                <Alert type="error" showIcon message="Could not load risk analytics" description={analytics.error} />
+            ) : available ? (
+                <div className="qs-risk-metrics">
+                    {metrics.map((metric) => (
+                        <div className="qs-risk-metric" key={metric.label}>
+                            <Text type="secondary">{metric.label}</Text>
+                            <Text strong>{metric.data?.available ? metric.value(metric.data) : '—'}</Text>
+                            {!metric.data?.available && metric.data?.reason ? (
+                                <Text className="qs-risk-reason" type="secondary">{metric.data.reason}</Text>
+                            ) : null}
+                        </div>
+                    ))}
+                </div>
+            ) : (
+                <Alert
+                    type="info"
+                    showIcon
+                    message="Risk metrics unavailable"
+                    description={risk?.reason ?? 'Risk data requires enough valid price history.'}
+                />
+            )}
+        </Card>
+    );
+}
+
+function MarketInsights({ indicesState, holdingsState, onNavigate }) {
+    const availableIndices = indicesState.data?.indices?.filter((index) => index.available) ?? [];
+    const gaining = availableIndices.filter((index) => index.changePercent > 0).length;
+    const declining = availableIndices.filter((index) => index.changePercent < 0).length;
+    const unpriced = holdingsState.holdings.filter((holding) => holding.currentValue === null).length;
+
+    return (
+        <Card
+            title="Market insights"
+            size="small"
+            className="qs-dashboard-card"
+            extra={<Button type="link" size="small" onClick={() => onNavigate?.('consensus')}>Open AI Consensus</Button>}
+        >
+            {indicesState.loading || holdingsState.loading ? (
+                <Skeleton active paragraph={{ rows: 4 }} />
+            ) : (
+                <div className="qs-market-insights">
+                    <div className="qs-market-insight">
+                        <span
+                            className={`qs-insight-indicator ${
+                                availableIndices.length === 0
+                                    ? 'is-neutral'
+                                    : declining > gaining ? 'is-caution' : 'is-positive'
+                            }`}
+                        />
+                        <div>
+                            <Text strong>
+                                {availableIndices.length > 0
+                                    ? `${gaining} advancing · ${declining} declining`
+                                    : 'Index overview unavailable'}
+                            </Text>
+                            <Text className="qs-market-insight-caption" type="secondary">
+                                {availableIndices.length > 0
+                                    ? 'Based on the latest index closes.'
+                                    : indicesState.error ?? 'No index closes are available.'}
+                            </Text>
+                        </div>
+                    </div>
+                    <div className="qs-market-insight">
+                        <span className={`qs-insight-indicator ${unpriced > 0 ? 'is-caution' : 'is-neutral'}`} />
+                        <div>
+                            <Text strong>
+                                {holdingsState.holdings.length === 0
+                                    ? 'No holdings recorded'
+                                    : `${unpriced} of ${holdingsState.holdings.length} holdings unpriced`}
+                            </Text>
+                            <Text className="qs-market-insight-caption" type="secondary">
+                                {holdingsState.holdings.length === 0
+                                    ? 'Add an investment to see portfolio insights.'
+                                    : unpriced > 0
+                                        ? 'Refresh prices to try the latest available close.'
+                                        : 'All recorded holdings have a latest value.'}
+                            </Text>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </Card>
+    );
+}
+
+function DashboardAssistantPanel({ assistantName, onNavigate }) {
+    return (
+        <Card className="qs-dashboard-assistant">
+            <div className="qs-dashboard-assistant-heading">
+                <div>
+                    <Text className="qs-dashboard-assistant-eyebrow" type="secondary">EDUCATION &amp; APP HELP</Text>
+                    <Text className="qs-dashboard-assistant-title">{assistantName}</Text>
+                </div>
+            </div>
+            <Text className="qs-dashboard-assistant-message" type="secondary">
+                Ask general market questions or get help navigating QuantSentinel-AI.
+            </Text>
+            <Button type="primary" icon={<MessageOutlined />} onClick={() => onNavigate?.('assistant')} block>
+                Open Quanty <ArrowRightOutlined />
+            </Button>
+        </Card>
+    );
+}
+
+function RecentActivity({ state, onNavigate }) {
+    return (
+        <Card
+            title="Recent activity"
+            size="small"
+            className="qs-dashboard-card"
+            extra={<Button type="link" size="small" onClick={() => onNavigate?.('portfolio')}>View portfolio</Button>}
+        >
+            {state.loading ? (
+                <Skeleton active paragraph={{ rows: 4 }} />
+            ) : state.error ? (
+                <Alert type="error" showIcon message="Could not load transactions" description={state.error} />
+            ) : state.transactions.length === 0 ? (
+                <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No transactions recorded yet." />
+            ) : (
+                <Table
+                    size="small"
+                    rowKey="id"
+                    pagination={false}
+                    scroll={{ x: 480 }}
+                    columns={[
+                        { title: 'Date', dataIndex: 'trade_date', width: 100, render: (value) => dayjs(value).format('DD MMM YYYY') },
+                        { title: 'Activity', key: 'activity', render: (_, row) => (
+                            <div>
+                                <Text strong>{row.type}</Text>
+                                <div><Text type="secondary" style={{ fontSize: 12 }}>{row.symbol}</Text></div>
+                            </div>
+                        ) },
+                        { title: 'Quantity', dataIndex: 'quantity', align: 'right' },
+                        { title: 'Price', dataIndex: 'price', align: 'right', render: (value) => formatInr(value) },
+                    ]}
+                    dataSource={[...state.transactions].sort((a, b) => String(b.trade_date).localeCompare(String(a.trade_date))).slice(0, 5)}
+                />
+            )}
+        </Card>
+    );
+}
+
+export default function DashboardPage({ onNavigate, assistantName = 'Quanty', assistantEnabled = true }) {
     const [holdingsState, setHoldingsState] = useState({
         loading: true,
         error: null,
         holdings: [],
         summary: { totalRealizedPnl: 0 },
     });
+    const [activityState, setActivityState] = useState({ loading: true, error: null, transactions: [] });
     const [analytics, setAnalytics] = useState({ loading: true, error: null, data: null });
     const [indicesState, setIndicesState] = useState({ loading: true, error: null, data: null });
     const [refreshing, setRefreshing] = useState(false);
@@ -472,11 +687,21 @@ export default function DashboardPage() {
         }
     }, []);
 
+    const loadActivity = useCallback(async () => {
+        try {
+            const data = await fetchTransactions();
+            setActivityState({ loading: false, error: null, transactions: data.transactions ?? [] });
+        } catch (err) {
+            setActivityState({ loading: false, error: err.message, transactions: [] });
+        }
+    }, []);
+
     useEffect(() => {
         loadHoldings();
         loadAnalytics();
         loadIndices();
-    }, [loadHoldings, loadAnalytics, loadIndices]);
+        loadActivity();
+    }, [loadHoldings, loadAnalytics, loadIndices, loadActivity]);
 
     const handleRefreshPrices = async () => {
         setRefreshing(true);
@@ -496,37 +721,31 @@ export default function DashboardPage() {
     };
 
     return (
-        <div className="qs-content fade-in">
-            <div style={{ marginBottom: 16 }}>
-                <Title
-                    level={2}
-                    style={{
-                        margin: 0,
-                        background: 'linear-gradient(90deg, #1677ff, #00d4ff)',
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent',
-                    }}
-                >
-                    Dashboard
-                </Title>
-                <Text type="secondary">Your portfolio, market closes and AI news sentiment in one place</Text>
+        <div className="qs-content fade-in qs-dashboard">
+            <header className="qs-dashboard-header">
+                <div>
+                    <Title level={2} className="qs-dashboard-title">
+                        Dashboard
+                    </Title>
+                    <Text type="secondary">Your portfolio, market closes and AI news sentiment in one place</Text>
+                </div>
+                <Space wrap>
+                    <EducationHelpButton onNavigate={onNavigate} lesson="market-basics" label="Dashboard guide" />
+                    <div className="qs-dashboard-data-badge">
+                        <span />
+                        END-OF-DAY DATA
+                    </div>
+                </Space>
+            </header>
+            <div className="qs-dashboard-disclaimer">
+                Prices use Upstox’s public daily closes. No live feed or simulated market data.
             </div>
-            <Alert
-                type="info"
-                showIcon
-                style={{ marginBottom: 16 }}
-                message="Prices here are end-of-day closes from Upstox's public data. There is no live feed."
-                description="Everything on this page comes from your own portfolio records and real index closes. Nothing is simulated."
-            />
 
-            <FeaturedSection
-                title="📰 AI News Sentiment"
-                subtitle="Latest Google News headlines scored by FinBERT. Pick a company to see the mood."
-            >
-                <NewsSentimentPanel />
-            </FeaturedSection>
-
-            <div style={{ marginBottom: 20 }}>
+            <section className="qs-dashboard-section">
+                <div className="qs-dashboard-section-header">
+                    <Title level={5}>Portfolio overview</Title>
+                    <Text type="secondary">Personal holdings and recorded transactions</Text>
+                </div>
                 <PortfolioSection
                     holdingsState={holdingsState}
                     analytics={analytics}
@@ -534,23 +753,51 @@ export default function DashboardPage() {
                     onRefreshPrices={handleRefreshPrices}
                     onRetry={() => { loadHoldings(); loadAnalytics(); }}
                 />
-            </div>
+            </section>
 
-            <div style={{ marginBottom: 20 }}>
-                <Title level={5}>Market indices (last close)</Title>
+            <section className="qs-dashboard-section qs-dashboard-market-section">
+                <div className="qs-dashboard-section-header">
+                    <Title level={5}>Market overview</Title>
+                    <Text type="secondary">Major indices · latest available close</Text>
+                </div>
                 <IndicesSection state={indicesState} onRetry={loadIndices} />
+            </section>
+
+            <div className="qs-dashboard-content-grid">
+                <div className="qs-dashboard-primary">
+                    <IndexChart indices={indicesState.data?.indices} />
+                    <TopHoldings holdingsState={holdingsState} />
+                </div>
+
+                <aside className="qs-dashboard-rail">
+                    {assistantEnabled ? <DashboardAssistantPanel assistantName={assistantName} onNavigate={onNavigate} /> : null}
+                    <MarketInsights
+                        indicesState={indicesState}
+                        holdingsState={holdingsState}
+                        onNavigate={onNavigate}
+                    />
+                    <RiskOverview analytics={analytics} onNavigate={onNavigate} />
+                    <WatchlistSection holdingsState={holdingsState} onNavigate={onNavigate} />
+                </aside>
             </div>
 
-            <Row gutter={[16, 16]}>
-                <Col xs={24} xl={14}>
-                    <IndexChart indices={indicesState.data?.indices} />
-                </Col>
-                <Col xs={24} xl={10}>
-                    <TopHoldings holdingsState={holdingsState} />
-                </Col>
-            </Row>
+            <Card
+                className="qs-news-card qs-dashboard-card qs-dashboard-news"
+                id="dashboard-news-sentiment"
+                title="News sentiment"
+                extra={<span className="qs-news-card-meta">Google News · FinBERT</span>}
+            >
+                <Text type="secondary" className="qs-dashboard-news-intro">
+                    Latest company headlines and model sentiment. Pick a symbol to refresh the analysis.
+                </Text>
+                <NewsSentimentPanel />
+            </Card>
 
-            <Text type="secondary" style={{ display: 'block', marginTop: 24, fontSize: 12 }}>
+            <div className="qs-dashboard-activity">
+                <RecentActivity state={activityState} onNavigate={onNavigate} />
+            </div>
+
+            <Text type="secondary" className="qs-dashboard-footnote">
                 Educational information only. This is not investment advice. Prices: Upstox daily candles, end of day. News sentiment: Google News headlines scored by FinBERT (last 7 days).
             </Text>
         </div>

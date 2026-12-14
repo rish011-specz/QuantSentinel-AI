@@ -2,7 +2,9 @@
 
 **Audit Date:** 2026-12-11 (IST)  
 **Target Synopsis Objective:** Objective 3 — *Human-in-the-loop continual learning*  
-**Verdict:** **PARTIALLY COMPLETE**
+**Historical verdict at the initial audit snapshot:** **PARTIALLY COMPLETE**
+
+> **Superseding status note (2026-12-13):** The counts and run outcomes below describe the earlier audit snapshot. Later project evidence records a run on 11 validated single-reviewer reviews (6 calibration, 5 holdout) that returned `REJECTED_NO_IMPROVEMENT`; agreement remained 70.0%, consistency remained 80.0%, and active weights stayed at v1. The workflow is considered **Verified Complete as an implemented and verified review/adaptation pipeline**, not as evidence that adaptation improves decisions. Neural-network retraining from human feedback remains unimplemented. See `PROJECT_PROGRESS.json` and `reports/VIVA_PRESENTATION_AUDIT.md` for the later result.
 
 ---
 
